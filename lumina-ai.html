@@ -16,7 +16,7 @@
       try { if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return; sessionStorage.setItem('lumina-coi-reloaded', '1'); } catch (e) {}
       location.reload();
     }
-    navigator.serviceWorker.register('coi-sw.js?v=3', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+    navigator.serviceWorker.register('coi-sw.js?v=4', { scope: './', updateViaCache: 'none' }).then(function (reg) {
       if (navigator.serviceWorker.controller) { reloadOnce(); return; }
       navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
       return navigator.serviceWorker.ready.then(function () {
@@ -954,9 +954,8 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
             <div class="settings-col">
               <section class="panel setting-card">
                 <h3>Модель и движок</h3>
-                <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите настоящую локальную LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ, папка <code>site/llm/</code>) — или Ollama на этом компьютере.</p>
+                <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите онлайн-LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ) — они один раз скачиваются с Hugging Face и сохраняются в кэше браузера. На компьютере также доступна Ollama.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
-                <label class="radio-card"><input type="radio" name="provider" value="wllama"><span class="rc-body"><strong>Локальная LLM в браузере · Qwen2.5 14B / Coder / 7B / 3B / 1.5B</strong><small>Пять настоящих моделей из папки <code>llm/</code> (Q6_K / Q5_K_M / Q4_K_M, от 0,99 до 12,1 ГБ). Полностью офлайн, без установки. Запуск через локальный сервер LUMINA-LLM.</small></span></label>
                 <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию. Один раз выбранная модель сохраняется в постоянный кэш браузера (Cache Storage) и при следующих заходах загружается за 1–3 секунды, без повторного скачивания и без интернета. По умолчанию на всех устройствах выбрана самая быстрая Qwen2.5 0.5B Q2_K — 0,34 ГБ (15–60 секунд) и 1.5B Q4_K_M — 0,99 ГБ (≈1–2 минуты); 3B Q2_K — 1,27 ГБ и 3B Q5_K_M — 2,2 ГБ. На компьютере доступны также 7B, Coder 7B и 14B — их скачивание дольше (6–12 ГБ).</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
                   <label class="field-label" for="wllama-model">Модель (переключение с выгрузкой предыдущей)</label>
@@ -976,7 +975,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                     <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="cloud-check">Проверить все 5 моделей · 27,9 ГБ</button><span class="ollama-status" id="cloud-status">Не проверено</span></div>
                     <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. По умолчанию на всех устройствах (ПК, iPhone, Android) выбрана Qwen2.5 0.5B Q2_K — 0,34 ГБ, самая быстрая загрузка (15–60 с). Если нужны более точные ответы — выберите 1.5B Q4_K_M (0,99 ГБ, ≈1–2 минуты): она тоже скачивается один раз. Любая выбранная модель сохраняется в постоянном кэше браузера (Cache Storage) и при следующем заходе загружается из него за 1–3 секунды, без интернета и без повторного скачивания. Очистить сохранённые модели можно кнопкой «Очистить всё» в разделе «Данные».</p>
                   </div>
-                  <p class="hint">Движок wllama 4.1 и пять моделей Qwen2.5 лежат в <code>site/llm/</code> (всего ≈27,9 ГБ). Модели работают в браузере через WebAssembly, интернет не нужен; первая загрузка 7B занимает около 40 с, 14B — около 80 с, затем модель кэшируется в OPFS браузера. Модели больше 4 ГБ требуют многопоточного wasm — <code>site/LUMINA-LLM.bat</code> поднимает локальный сервер с COOP/COEP и Range-запросами. При открытии одиночного файла из <code>file://</code> провайдер недоступен, отвечает встроенный движок.</p>
+                  <p class="hint">Движок wllama 4.1 работает в браузере через WebAssembly. В онлайн-версии выбранная модель один раз скачивается с Hugging Face и сохраняется в Cache Storage (повторно не скачивается). Для полностью офлайн-работы на компьютере скачайте сборку 30 ГБ из раздела «Скачать» этого сайта. Локальный провайдер <code>site/llm/</code> в онлайн-версии отключён, чтобы не было ошибок 404.</p>
                 </div>
                 <label class="radio-card"><input type="radio" name="provider" value="ollama"><span class="rc-body"><strong>Ollama на этом компьютере</strong><small>Настоящая локальная языковая модель через localhost. Интернет не нужен.</small></span></label>
                 <div class="ollama-box" id="ollama-box" hidden>
@@ -18170,6 +18169,9 @@ iPhone проще в использовании и обновляется год
       return coarse && (Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 820);
     } catch (e) { return false; }
   }
+  function isHostedWeb() {
+    return location.protocol !== 'file:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  }
   function isIOSDevice() {
     try {
       var ua = String(navigator.userAgent || '');
@@ -18327,6 +18329,7 @@ iPhone проще в использовании и обновляется год
     if (location.protocol === 'file:') return Promise.reject(new Error('для локальной LLM запустите LUMINA через локальный сервер: site/LUMINA-LLM.bat'));
     if (typeof WebAssembly !== 'object') return Promise.reject(new Error('браузер не поддерживает WebAssembly'));
     var base = llmBaseUrl();
+    var cloudMode = state.settings.provider === 'cloud' || (isHostedWeb() && state.settings.provider === 'wllama');
     var run = (async function () {
       try {
         if (localLlm.instance) { var old = localLlm.instance; localLlm.instance = null; localLlm.loaded = false; localLlm.loadedId = null; localLlm.loadedSource = null; try { if (typeof old.exit === 'function') await old.exit(); } catch (e) {} }
@@ -18353,7 +18356,7 @@ iPhone проще в использовании и обновляется год
             if (typeof onProgress === 'function') onProgress(pct);
           }
         };
-        var useMobileBlobCache = state.settings.provider === 'cloud' && (isMobileDevice() || (cfg.bytes || 0) <= 2600000000) && typeof caches !== 'undefined' && typeof ReadableStream !== 'undefined';
+        var useMobileBlobCache = cloudMode && (isMobileDevice() || (cfg.bytes || 0) <= 2600000000) && typeof caches !== 'undefined' && typeof ReadableStream !== 'undefined';
         if (useMobileBlobCache) {
           try {
             var cachedBlob = await getCachedCloudModel(cfg);
@@ -18377,7 +18380,7 @@ iPhone проще в использовании и обновляется год
             await w.loadModelFromUrl(cfg.remote, loadOpts);
           }
         } else {
-          var modelUrl = state.settings.provider === 'cloud' ? cfg.remote : (base + cfg.file);
+          var modelUrl = cloudMode ? cfg.remote : (base + cfg.file);
           setWllamaStatus('Загружаю модель ' + (state.settings.provider === 'cloud' ? 'с Hugging Face: ' : '') + cfg.label + ' (' + cfg.mb + ' МБ' + (state.settings.provider === 'cloud' ? ' из сети, первый раз' : '') + ')…', '');
           await w.loadModelFromUrl(modelUrl, loadOpts);
         }
@@ -19428,6 +19431,7 @@ iPhone проще в использовании и обновляется год
   }
   function syncSettingsUI() {
     if (['builtin', 'ollama', 'wllama', 'cloud'].indexOf(state.settings.provider) === -1) state.settings.provider = 'builtin';
+    if (isHostedWeb() && state.settings.provider === 'wllama') { state.settings.provider = 'cloud'; saveState(); }
     $$('input[name="provider"]').forEach(function (r) { r.checked = r.value === state.settings.provider; });
     $('#ollama-box').hidden = state.settings.provider !== 'ollama';
     var wbox = $('#wllama-box');
