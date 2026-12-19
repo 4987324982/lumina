@@ -957,23 +957,23 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                 <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите настоящую локальную LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ, папка <code>site/llm/</code>) — или Ollama на этом компьютере.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
                 <label class="radio-card"><input type="radio" name="provider" value="wllama"><span class="rc-body"><strong>Локальная LLM в браузере · Qwen2.5 14B / Coder / 7B / 3B / 1.5B</strong><small>Пять настоящих моделей из папки <code>llm/</code> (Q6_K / Q5_K_M / Q4_K_M, от 0,99 до 12,1 ГБ). Полностью офлайн, без установки. Запуск через локальный сервер LUMINA-LLM.</small></span></label>
-                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию и кэшируются в OPFS. На телефоне автоматически включается быстрая мобильная 1.5B Q2_K — всего 0,68 ГБ (обычно 1–2 минуты на 4G, потом загрузка из кэша мгновенная); есть также 3B Q2_K 1,27 ГБ. Тяжёлые 7B / 14B доступны только на компьютере.</small></span></label>
+                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию и кэшируются в OPFS. На телефоне автоматически включается рекомендованная Qwen2.5 1.5B Q4_K_M (0,99 ГБ, около 1,5 минуты на проверочном ПК и заметно меньше после кэша; на 4G зависит от скорости сети); есть экспресс-режим 1.5B Q2_K (0,68 ГБ) и 3B Q2_K (1,27 ГБ). Тяжёлые 7B / 14B доступны только на компьютере.</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
                   <label class="field-label" for="wllama-model">Модель (переключение с выгрузкой предыдущей)</label>
                   <select class="input" id="wllama-model">
-                    <option value="1.5b-m">Qwen2.5 1.5B Q2_K · 0,68 ГБ · мобильная, самая быстрая (≈1–1,5 ГБ ОЗУ)</option>
+                    <option value="1.5b-m">Qwen2.5 1.5B Q2_K · 0,68 ГБ · экспресс-режим для телефона (быстрее, но менее точные ответы; ≈1–1,5 ГБ ОЗУ)</option>
                     <option value="3b-m">Qwen2.5 3B Q2_K · 1,27 ГБ · мобильная, баланс скорости и качества (≈2–2,5 ГБ ОЗУ)</option>
                     <option value="14b">Qwen2.5 14B Q6_K · 12,1 ГБ · максимум качества (≈14–16 ГБ ОЗУ, только ПК)</option>
                     <option value="coder7b">Qwen2.5 Coder 7B Q6_K · 6,3 ГБ · специализация на коде (≈8–10 ГБ ОЗУ, только ПК)</option>
                     <option value="7b">Qwen2.5 7B Q6_K · 6,3 ГБ · универсальная (≈8–10 ГБ ОЗУ, только ПК)</option>
                     <option value="3b">Qwen2.5 3B Q5_K_M · 2,2 ГБ · баланс скорости и качества (≈4–5 ГБ ОЗУ)</option>
-                    <option value="1.5b">Qwen2.5 1.5B Q4_K_M · 0,99 ГБ · быстрая, лучше качество (≈2 ГБ ОЗУ)</option>
+                    <option value="1.5b">Qwen2.5 1.5B Q4_K_M · 0,99 ГБ · оптимальная для телефона и ПК (≈2 ГБ ОЗУ)</option>
                   </select>
                   <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="wllama-load">Загрузить модель</button><span class="ollama-status" id="wllama-status">Не загружена</span></div>
                   <p class="hint" id="wllama-info"></p>
                   <div id="cloud-box" hidden>
                     <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="cloud-check">Проверить все 5 моделей · 27,9 ГБ</button><span class="ollama-status" id="cloud-status">Не проверено</span></div>
-                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. На телефоне доступны лёгкие Q2_K-кванты: 1.5B — 0,68 ГБ (самая быстрая) и 3B — 1,27 ГБ; на компьютере — 1.5B 0,99 ГБ, 3B 2,2 ГБ, 7B 6,3 ГБ и 14B 12,1 ГБ. Повторно модель берётся из кэша браузера мгновенно. Скачивание идёт в фоне вкладки — не закрывайте её и не давайте устройству засыпать.</p>
+                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. На телефоне доступны: Qwen2.5 1.5B Q4_K_M — 0,99 ГБ (рекомендуется, загрузилась за 88 с на проверке), экспресс 1.5B Q2_K — 0,68 ГБ (за 66 с, но ответы менее точные) и 3B Q2_K — 1,27 ГБ (для телефонов с 4+ ГБ ОЗУ). На компьютере — все пять моделей до 14B. Повторно модель берётся из кэша браузера мгновенно. Скачивание идёт в фоне вкладки — не закрывайте её и не давайте устройству засыпать.</p>
                   </div>
                   <p class="hint">Движок wllama 4.1 и пять моделей Qwen2.5 лежат в <code>site/llm/</code> (всего ≈27,9 ГБ). Модели работают в браузере через WebAssembly, интернет не нужен; первая загрузка 7B занимает около 40 с, 14B — около 80 с, затем модель кэшируется в OPFS браузера. Модели больше 4 ГБ требуют многопоточного wasm — <code>site/LUMINA-LLM.bat</code> поднимает локальный сервер с COOP/COEP и Range-запросами. При открытии одиночного файла из <code>file://</code> провайдер недоступен, отвечает встроенный движок.</p>
                 </div>
@@ -18176,7 +18176,7 @@ iPhone проще в использовании и обновляется год
     Array.prototype.forEach.call(sel.options, function (o) {
       var c = LLM_MODELS[o.value];
       if (!c) return;
-      var hide = mob ? (!c.mobileOnly && ['14b', 'coder7b', '7b'].indexOf(o.value) !== -1) : !!c.mobileOnly;
+      var hide = mob ? (!c.mobileOnly && ['14b', 'coder7b', '7b', '3b'].indexOf(o.value) !== -1) : !!c.mobileOnly;
       o.hidden = hide; o.disabled = hide;
     });
   }
@@ -18184,16 +18184,16 @@ iPhone проще в использовании и обновляется год
   function llmModelId() {
     var id = state.settings.llmModel;
     var mob = isMobileDevice();
-    if (mob && state.settings.provider === 'cloud' && (!LLM_MODELS[id] || ['14b', 'coder7b', '7b'].indexOf(id) !== -1)) id = '1.5b-m';
+    if (mob && state.settings.provider === 'cloud' && (!LLM_MODELS[id] || ['14b', 'coder7b', '7b', '3b'].indexOf(id) !== -1)) id = '1.5b';
     if (!mob && LLM_MODELS[id] && LLM_MODELS[id].mobileOnly) id = id === '1.5b-m' ? '1.5b' : '3b';
     if (!LLM_MODELS[id]) {
       if (!id) {
         var hc = navigator.hardwareConcurrency || 4;
         var mem = (navigator.deviceMemory || 8);
-        if (state.settings.provider === 'cloud') id = mob ? '1.5b-m' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b');
+        if (state.settings.provider === 'cloud') id = mob ? '1.5b' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b');
         else id = (hc >= 8 && mem >= 8) ? '7b' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b');
       } else {
-        id = mob ? '1.5b-m' : '7b';
+        id = mob ? '1.5b' : '7b';
       }
       state.settings.llmModel = id;
     } else if (state.settings.llmModel !== id) {
@@ -18293,7 +18293,7 @@ iPhone проще в использовании и обновляется год
         localLlm.loadedSource = null;
         llmLoad = { mid: null, pct: 0 };
         var emsg = (err && err.message) || String(err);
-        if (state.settings.provider === 'cloud') emsg += (isMobileDevice() ? ' — выберите мобильную Qwen2.5 1.5B Q2_K (0,68 ГБ) или 3B Q2_K (1,27 ГБ); 7B/14B на телефоне не запустятся.' : ' — проверьте интернет, место на диске и что вкладка не спит; можно выбрать модель полегче (1.5B или 3B).');
+        if (state.settings.provider === 'cloud') emsg += (isMobileDevice() ? ' — выберите для телефона Qwen2.5 1.5B Q4_K_M (0,99 ГБ) или экспресс 1.5B Q2_K (0,68 ГБ); 7B/14B на телефоне не запустятся.' : ' — проверьте интернет, место на диске и что вкладка не спит; можно выбрать модель полегче (1.5B или 3B).');
         setWllamaStatus('Ошибка загрузки: ' + emsg, 'err');
         renderLlmInfo();
         throw err;
@@ -19455,7 +19455,7 @@ iPhone проще в использовании и обновляется год
           this.value = llmModelId();
           return;
         }
-        var mid = LLM_MODELS[this.value] ? this.value : (isMobileDevice() ? '1.5b-m' : '7b');
+        var mid = LLM_MODELS[this.value] ? this.value : (isMobileDevice() ? '1.5b' : '7b');
         state.settings.llmModel = mid;
         saveState();
         var cfg = LLM_MODELS[mid];
@@ -19509,7 +19509,7 @@ iPhone проще в использовании и обновляется год
             rows.push((ok ? '✓' : '✗') + ' ' + cfg.label + ' — ' + (ok ? (len / 1000000000).toFixed(2).replace('.', ',') + ' ГБ' : 'недоступна (HTTP ' + res.status + ')'));
           } catch (e) { rows.push('✗ ' + cfg.label + ' — ошибка сети'); }
         }
-        statusEl.textContent = 'Доступно ' + okCount + ' из 5 · ' + (totalBytes / 1000000000).toFixed(2).replace('.', ',') + ' ГБ' + (isMobileDevice() ? ' · на телефоне быстрые 1.5B Q2_K (0,68 ГБ) и 3B Q2_K (1,27 ГБ)' : '');
+        statusEl.textContent = 'Доступно ' + okCount + ' из 5 · ' + (totalBytes / 1000000000).toFixed(2).replace('.', ',') + ' ГБ' + (isMobileDevice() ? ' · для телефона рекомендуется 1.5B Q4_K_M (0,99 ГБ), экспресс 1.5B Q2_K — 0,68 ГБ' : '');
         statusEl.className = 'ollama-status ' + (okCount === 5 ? 'ok' : 'err');
         infoEl.innerHTML = rows.join('<br>');
         btn.disabled = false;
