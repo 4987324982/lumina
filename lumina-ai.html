@@ -18241,7 +18241,7 @@ iPhone проще в использовании и обновляется год
     var pctText = (llmLoad && llmLoad.mid === mid) ? ' ' + llmLoad.pct + '%' : '';
     var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? ('загружается…' + pctText) : 'не загружена');
     var mem = cfg.mem || '≈2 ГБ ОЗУ';
-    var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face; постоянный кэш браузера (Cache Storage)' : 'источник: папка llm/';
+    var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face; постоянный кэш браузера (Cache Storage / OPFS)' : 'источник: папка llm/';
     var mobNote = cfg.mobileOnly ? ' · мобильная лёгкая модель: быстрее скачивается, меньше занимает ОЗУ и сохраняется в кэше браузера' : (isMobileDevice() && state.settings.provider === 'cloud' ? ' · на телефоне тяжёлые 7B/14B скрыты как слишком тяжёлые' : '');
     var shownLabel = String(cfg.label).replace(' (iPhone)', '');
     el.textContent = 'Выбрано: ' + shownLabel + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + mobNote + '.';
@@ -18341,7 +18341,7 @@ iPhone проще в использовании и обновляется год
             if (typeof onProgress === 'function') onProgress(pct);
           }
         };
-        var useMobileBlobCache = state.settings.provider === 'cloud' && typeof caches !== 'undefined' && typeof ReadableStream !== 'undefined';
+        var useMobileBlobCache = state.settings.provider === 'cloud' && (isMobileDevice() || (cfg.bytes || 0) <= 2600000000) && typeof caches !== 'undefined' && typeof ReadableStream !== 'undefined';
         if (useMobileBlobCache) {
           try {
             var cachedBlob = await getCachedCloudModel(cfg);
