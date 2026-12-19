@@ -957,7 +957,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                 <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите настоящую локальную LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ, папка <code>site/llm/</code>) — или Ollama на этом компьютере.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
                 <label class="radio-card"><input type="radio" name="provider" value="wllama"><span class="rc-body"><strong>Локальная LLM в браузере · Qwen2.5 14B / Coder / 7B / 3B / 1.5B</strong><small>Пять настоящих моделей из папки <code>llm/</code> (Q6_K / Q5_K_M / Q4_K_M, от 0,99 до 12,1 ГБ). Полностью офлайн, без установки. Запуск через локальный сервер LUMINA-LLM.</small></span></label>
-                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять настоящих моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (Q6_K / Q5_K_M / Q4_K_M, всего 27,84 ГБ) загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Ничего не нужно устанавливать — выберите модель и напишите сообщение.</small></span></label>
+                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять настоящих моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (Q6_K / Q5_K_M / Q4_K_M, всего 27,84 ГБ) загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. По умолчанию выбрана быстрая 3B (2,2 ГБ), при первом запросе она скачивается — смотрите прогресс под кнопкой «Загрузить модель». Тяжёлые 7B / 14B — для мощного ПК.</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
                   <label class="field-label" for="wllama-model">Модель (переключение с выгрузкой предыдущей)</label>
                   <select class="input" id="wllama-model">
@@ -971,7 +971,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                   <p class="hint" id="wllama-info"></p>
                   <div id="cloud-box" hidden>
                     <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="cloud-check">Проверить все 5 моделей · 27,9 ГБ</button><span class="ollama-status" id="cloud-status">Не проверено</span></div>
-                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Первая загрузка 1.5B — ≈1 ГБ, 7B — 6,3 ГБ, 14B — 12,1 ГБ. Для 14B нужно 14–16 ГБ ОЗУ.</p>
+                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Первая загрузка 1.5B — ≈1 ГБ, 3B — 2,2 ГБ, 7B — 6,3 ГБ, 14B — 12,1 ГБ; повторно модель берётся из кэша браузера. Для 14B нужно 14–16 ГБ ОЗУ. Скорость зависит от интернета: на 2,2 ГБ может уйти 5–6 минут, на 6,3 ГБ — до 10–20 минут. Скачивание идёт в фоне вкладки — не закрывайте её и не давайте компьютеру засыпать.</p>
                   </div>
                   <p class="hint">Движок wllama 4.1 и пять моделей Qwen2.5 лежат в <code>site/llm/</code> (всего ≈27,9 ГБ). Модели работают в браузере через WebAssembly, интернет не нужен; первая загрузка 7B занимает около 40 с, 14B — около 80 с, затем модель кэшируется в OPFS браузера. Модели больше 4 ГБ требуют многопоточного wasm — <code>site/LUMINA-LLM.bat</code> поднимает локальный сервер с COOP/COEP и Range-запросами. При открытии одиночного файла из <code>file://</code> провайдер недоступен, отвечает встроенный движок.</p>
                 </div>
@@ -18157,7 +18157,7 @@ iPhone проще в использовании и обновляется год
       if (!id) {
         var hc = navigator.hardwareConcurrency || 4;
         var mem = (navigator.deviceMemory || 8);
-        id = (hc >= 8 && mem >= 8) ? '7b' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b');
+        id = state.settings.provider === 'cloud' ? (hc >= 4 && mem >= 4 ? '3b' : '1.5b') : ((hc >= 8 && mem >= 8) ? '7b' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b'));
       } else {
         id = '7b';
       }
@@ -18166,6 +18166,7 @@ iPhone проще в использовании и обновляется год
     return id;
   }
   var localLlm = { instance: null, loadPromise: null, loaded: false, loadedId: null, loadedSource: null, busy: false, abortCtrl: null, mod: null };
+  var llmLoad = { mid: null, pct: 0 };
   function isWebLlmProvider(p) { return p === 'wllama' || p === 'cloud'; }
 
   function llmBaseUrl() {
@@ -18184,7 +18185,8 @@ iPhone проще в использовании и обновляется год
     var cfg = LLM_MODELS[mid];
     var hc = navigator.hardwareConcurrency || 4;
     var threads = Math.max(2, Math.min(cfg.threadsCap, hc));
-    var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? 'загружается…' : 'не загружена');
+    var pctText = (llmLoad && llmLoad.mid === mid) ? ' ' + llmLoad.pct + '%' : '';
+    var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? ('загружается…' + pctText) : 'не загружена');
     var mem = cfg.mem || '≈2 ГБ ОЗУ';
     var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face, кэш OPFS' : 'источник: папка llm/';
     el.textContent = 'Выбрано: ' + cfg.label + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + '.';
@@ -18234,7 +18236,9 @@ iPhone проще в использовании и обновляется год
           progressCallback: function (p) {
             if (!p || !p.total) return;
             var pct = Math.min(100, Math.round(p.loaded / p.total * 100));
-            setWllamaStatus('Загрузка модели ' + cfg.label + ': ' + pct + '%', '');
+            llmLoad = { mid: mid, pct: pct };
+            setWllamaStatus('Загрузка модели ' + cfg.label + ': ' + pct + '%' + (state.settings.provider === 'cloud' ? ' — идёт скачивание с Hugging Face, не закрывайте вкладку' : ''), '');
+            renderLlmInfo();
             if (typeof onProgress === 'function') onProgress(pct);
           }
         });
@@ -18252,7 +18256,10 @@ iPhone проще в использовании и обновляется год
         localLlm.loaded = false;
         localLlm.loadedId = null;
         localLlm.loadedSource = null;
-        setWllamaStatus('Ошибка загрузки: ' + ((err && err.message) || err), 'err');
+        llmLoad = { mid: null, pct: 0 };
+        var emsg = (err && err.message) || String(err);
+        if (state.settings.provider === 'cloud') emsg += ' — проверьте интернет, место на диске и что вкладка не спит; для 7B/14B надёжнее Chrome/Edge на компьютере. Можно выбрать модель полегче (1.5B или 3B).';
+        setWllamaStatus('Ошибка загрузки: ' + emsg, 'err');
         renderLlmInfo();
         throw err;
       }
