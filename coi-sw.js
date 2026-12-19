@@ -1,5 +1,5 @@
-/* COI service worker: добавляет COOP/COEP на GitHub Pages,
-   чтобы включить SharedArrayBuffer и многопоточный WebAssembly (wllama). */
+﻿/* COI service worker: РґРѕР±Р°РІР»СЏРµС‚ COOP/COEP РЅР° GitHub Pages,
+   С‡С‚РѕР±С‹ РІРєР»СЋС‡РёС‚СЊ SharedArrayBuffer Рё РјРЅРѕРіРѕРїРѕС‚РѕС‡РЅС‹Р№ WebAssembly (wllama). */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {
   event.waitUntil(self.clients.claim());
@@ -29,7 +29,8 @@ self.addEventListener('fetch', function (event) {
         headers: headers
       });
     }).catch(function (err) {
-      return new Response('Сеть недоступна: ' + (err && err.message || err), { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response('РЎРµС‚СЊ РЅРµРґРѕСЃС‚СѓРїРЅР°: ' + (err && err.message || err), { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     })
   );
 });
+
