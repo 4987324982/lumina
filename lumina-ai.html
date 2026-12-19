@@ -18233,8 +18233,8 @@ iPhone проще в использовании и обновляется год
     var pctText = (llmLoad && llmLoad.mid === mid) ? ' ' + llmLoad.pct + '%' : '';
     var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? ('загружается…' + pctText) : 'не загружена');
     var mem = cfg.mem || '≈2 ГБ ОЗУ';
-    var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face, кэш OPFS' : 'источник: папка llm/';
-    var mobNote = cfg.mobileOnly ? ' · мобильный облегчённый квант (Q2_K): быстрее скачивается и меньше занимает ОЗУ' : (isMobileDevice() && state.settings.provider === 'cloud' ? ' · на телефоне 7B/14B скрыты как слишком тяжёлые' : '');
+    var srcText = state.settings.provider === 'cloud' ? (isMobileDevice() ? 'источник: Hugging Face; постоянный кэш браузера (Cache Storage)' : 'источник: Hugging Face, кэш OPFS') : 'источник: папка llm/';
+    var mobNote = cfg.mobileOnly ? ' · мобильная лёгкая модель: быстрее скачивается, меньше занимает ОЗУ и сохраняется в кэше браузера' : (isMobileDevice() && state.settings.provider === 'cloud' ? ' · на телефоне тяжёлые 7B/14B скрыты как слишком тяжёлые' : '');
     el.textContent = 'Выбрано: ' + cfg.label + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + mobNote + '.';
   }
   async function unloadLocalModel() {
