@@ -957,21 +957,23 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                 <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите настоящую локальную LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ, папка <code>site/llm/</code>) — или Ollama на этом компьютере.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
                 <label class="radio-card"><input type="radio" name="provider" value="wllama"><span class="rc-body"><strong>Локальная LLM в браузере · Qwen2.5 14B / Coder / 7B / 3B / 1.5B</strong><small>Пять настоящих моделей из папки <code>llm/</code> (Q6_K / Q5_K_M / Q4_K_M, от 0,99 до 12,1 ГБ). Полностью офлайн, без установки. Запуск через локальный сервер LUMINA-LLM.</small></span></label>
-                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять настоящих моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (Q6_K / Q5_K_M / Q4_K_M, всего 27,84 ГБ) загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. По умолчанию выбрана быстрая 3B (2,2 ГБ), при первом запросе она скачивается — смотрите прогресс под кнопкой «Загрузить модель». Тяжёлые 7B / 14B — для мощного ПК.</small></span></label>
+                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию и кэшируются в OPFS. На телефоне автоматически включается быстрая мобильная 1.5B Q2_K — всего 0,68 ГБ (обычно 1–2 минуты на 4G, потом загрузка из кэша мгновенная); есть также 3B Q2_K 1,27 ГБ. Тяжёлые 7B / 14B доступны только на компьютере.</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
                   <label class="field-label" for="wllama-model">Модель (переключение с выгрузкой предыдущей)</label>
                   <select class="input" id="wllama-model">
-                    <option value="14b">Qwen2.5 14B Q6_K · 12,1 ГБ · максимум качества (≈14–16 ГБ ОЗУ)</option>
-                    <option value="coder7b">Qwen2.5 Coder 7B Q6_K · 6,3 ГБ · специализация на коде (≈8–10 ГБ ОЗУ)</option>
-                    <option value="7b">Qwen2.5 7B Q6_K · 6,3 ГБ · универсальная (≈8–10 ГБ ОЗУ)</option>
+                    <option value="1.5b-m">Qwen2.5 1.5B Q2_K · 0,68 ГБ · мобильная, самая быстрая (≈1–1,5 ГБ ОЗУ)</option>
+                    <option value="3b-m">Qwen2.5 3B Q2_K · 1,27 ГБ · мобильная, баланс скорости и качества (≈2–2,5 ГБ ОЗУ)</option>
+                    <option value="14b">Qwen2.5 14B Q6_K · 12,1 ГБ · максимум качества (≈14–16 ГБ ОЗУ, только ПК)</option>
+                    <option value="coder7b">Qwen2.5 Coder 7B Q6_K · 6,3 ГБ · специализация на коде (≈8–10 ГБ ОЗУ, только ПК)</option>
+                    <option value="7b">Qwen2.5 7B Q6_K · 6,3 ГБ · универсальная (≈8–10 ГБ ОЗУ, только ПК)</option>
                     <option value="3b">Qwen2.5 3B Q5_K_M · 2,2 ГБ · баланс скорости и качества (≈4–5 ГБ ОЗУ)</option>
-                    <option value="1.5b">Qwen2.5 1.5B Q4_K_M · 0,99 ГБ · самая быстрая (≈2 ГБ ОЗУ)</option>
+                    <option value="1.5b">Qwen2.5 1.5B Q4_K_M · 0,99 ГБ · быстрая, лучше качество (≈2 ГБ ОЗУ)</option>
                   </select>
                   <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="wllama-load">Загрузить модель</button><span class="ollama-status" id="wllama-status">Не загружена</span></div>
                   <p class="hint" id="wllama-info"></p>
                   <div id="cloud-box" hidden>
                     <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="cloud-check">Проверить все 5 моделей · 27,9 ГБ</button><span class="ollama-status" id="cloud-status">Не проверено</span></div>
-                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Первая загрузка 1.5B — ≈1 ГБ, 3B — 2,2 ГБ, 7B — 6,3 ГБ, 14B — 12,1 ГБ; повторно модель берётся из кэша браузера. Для 14B нужно 14–16 ГБ ОЗУ. Скорость зависит от интернета: на 2,2 ГБ может уйти 5–6 минут, на 6,3 ГБ — до 10–20 минут. Скачивание идёт в фоне вкладки — не закрывайте её и не давайте компьютеру засыпать.</p>
+                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. На телефоне доступны лёгкие Q2_K-кванты: 1.5B — 0,68 ГБ (самая быстрая) и 3B — 1,27 ГБ; на компьютере — 1.5B 0,99 ГБ, 3B 2,2 ГБ, 7B 6,3 ГБ и 14B 12,1 ГБ. Повторно модель берётся из кэша браузера мгновенно. Скачивание идёт в фоне вкладки — не закрывайте её и не давайте устройству засыпать.</p>
                   </div>
                   <p class="hint">Движок wllama 4.1 и пять моделей Qwen2.5 лежат в <code>site/llm/</code> (всего ≈27,9 ГБ). Модели работают в браузере через WebAssembly, интернет не нужен; первая загрузка 7B занимает около 40 с, 14B — около 80 с, затем модель кэшируется в OPFS браузера. Модели больше 4 ГБ требуют многопоточного wasm — <code>site/LUMINA-LLM.bat</code> поднимает локальный сервер с COOP/COEP и Range-запросами. При открытии одиночного файла из <code>file://</code> провайдер недоступен, отвечает встроенный движок.</p>
                 </div>
@@ -18148,19 +18150,53 @@ iPhone проще в использовании и обновляется год
     'coder7b': { id: 'coder7b', label: 'Qwen2.5 Coder 7B Q6_K', file: 'qwen2.5-coder-7b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-7B-Instruct-Q6_K.gguf', bytes: 6254199584, mb: 6254, n_ctx: 8192, n_threads: 8, max_tokens: 768, threadsCap: 8, temp: 0.2, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-Coder-7B-Instruct — специализированной модели для программирования. Отвечай на языке пользователя, пиши рабочий и понятный код в блоках ```язык, объясняй кратко и по делу, не выдумывай фактов и API. Не говори, что ты облачная модель.' },
     '7b': { id: '7b', label: 'Qwen2.5 7B Q6_K', file: 'qwen2.5-7b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q6_K.gguf', bytes: 6254199488, mb: 6254, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-7B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
     '3b': { id: '3b', label: 'Qwen2.5 3B Q5_K_M', file: 'qwen2.5-3b-instruct-q5_k_m.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q5_K_M.gguf', bytes: 2224815264, mb: 2225, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈4–5 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-3B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
-    '1.5b': { id: '1.5b', label: 'Qwen2.5 1.5B Q4_K_M', file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf', bytes: 986048768, mb: 986, n_ctx: 2048, n_threads: 6, max_tokens: 384, threadsCap: 6, temp: 0.4, mem: '≈2 ГБ ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-1.5B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' }
+    '1.5b': { id: '1.5b', label: 'Qwen2.5 1.5B Q4_K_M', file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf', bytes: 986048768, mb: 986, n_ctx: 2048, n_threads: 6, max_tokens: 384, threadsCap: 6, temp: 0.4, mem: '≈2 ГБ ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-1.5B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
+    '1.5b-m': { id: '1.5b-m', label: 'Qwen2.5 1.5B Q2_K (мобильная)', file: 'qwen2.5-1.5b-instruct-q2_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q2_K.gguf', bytes: 676304992, mb: 676, n_ctx: 1024, n_threads: 4, max_tokens: 300, threadsCap: 4, temp: 0.4, mem: '≈1–1,5 ГБ ОЗУ', mobileOnly: true, sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на лёгкой мобильной модели Qwen2.5-1.5B-Instruct Q2_K. Отвечай на языке пользователя, кратко и по делу, без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
+    '3b-m': { id: '3b-m', label: 'Qwen2.5 3B Q2_K (мобильная)', file: 'qwen2.5-3b-instruct-q2_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q2_K.gguf', bytes: 1274756256, mb: 1275, n_ctx: 1024, n_threads: 4, max_tokens: 320, threadsCap: 4, temp: 0.4, mem: '≈2–2,5 ГБ ОЗУ', mobileOnly: true, sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на лёгкой мобильной модели Qwen2.5-3B-Instruct Q2_K. Отвечай на языке пользователя, кратко и по делу, без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' }
   };
+  function isMobileDevice() {
+    try {
+      var ua = String(navigator.userAgent || '');
+      if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+      if (/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile|Windows Phone/i.test(ua)) return true;
+      if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true;
+      var coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      return coarse && (Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 820);
+    } catch (e) { return false; }
+  }
+  function llmThreads(cfg) {
+    var hc = navigator.hardwareConcurrency || 4;
+    if (isMobileDevice()) return Math.max(2, Math.min(4, hc));
+    return Math.max(2, Math.min(cfg.threadsCap, hc));
+  }
+  function applyMobileModelOptions() {
+    var sel = $('#wllama-model');
+    if (!sel) return;
+    var mob = isMobileDevice();
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var c = LLM_MODELS[o.value];
+      if (!c) return;
+      var hide = mob ? (!c.mobileOnly && ['14b', 'coder7b', '7b'].indexOf(o.value) !== -1) : !!c.mobileOnly;
+      o.hidden = hide; o.disabled = hide;
+    });
+  }
   var LLM_ORDER = ['14b', 'coder7b', '7b', '3b', '1.5b'];
   function llmModelId() {
     var id = state.settings.llmModel;
+    var mob = isMobileDevice();
+    if (mob && state.settings.provider === 'cloud' && (!LLM_MODELS[id] || ['14b', 'coder7b', '7b'].indexOf(id) !== -1)) id = '1.5b-m';
+    if (!mob && LLM_MODELS[id] && LLM_MODELS[id].mobileOnly) id = id === '1.5b-m' ? '1.5b' : '3b';
     if (!LLM_MODELS[id]) {
       if (!id) {
         var hc = navigator.hardwareConcurrency || 4;
         var mem = (navigator.deviceMemory || 8);
-        id = state.settings.provider === 'cloud' ? (hc >= 4 && mem >= 4 ? '3b' : '1.5b') : ((hc >= 8 && mem >= 8) ? '7b' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b'));
+        if (state.settings.provider === 'cloud') id = mob ? '1.5b-m' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b');
+        else id = (hc >= 8 && mem >= 8) ? '7b' : (hc >= 4 && mem >= 4 ? '3b' : '1.5b');
       } else {
-        id = '7b';
+        id = mob ? '1.5b-m' : '7b';
       }
+      state.settings.llmModel = id;
+    } else if (state.settings.llmModel !== id) {
       state.settings.llmModel = id;
     }
     return id;
@@ -18183,13 +18219,13 @@ iPhone проще в использовании и обновляется год
     if (!el) return;
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
-    var hc = navigator.hardwareConcurrency || 4;
-    var threads = Math.max(2, Math.min(cfg.threadsCap, hc));
+    var threads = llmThreads(cfg);
     var pctText = (llmLoad && llmLoad.mid === mid) ? ' ' + llmLoad.pct + '%' : '';
     var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? ('загружается…' + pctText) : 'не загружена');
     var mem = cfg.mem || '≈2 ГБ ОЗУ';
     var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face, кэш OPFS' : 'источник: папка llm/';
-    el.textContent = 'Выбрано: ' + cfg.label + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + '.';
+    var mobNote = cfg.mobileOnly ? ' · мобильный облегчённый квант (Q2_K): быстрее скачивается и меньше занимает ОЗУ' : (isMobileDevice() && state.settings.provider === 'cloud' ? ' · на телефоне 7B/14B скрыты как слишком тяжёлые' : '');
+    el.textContent = 'Выбрано: ' + cfg.label + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + mobNote + '.';
   }
   async function unloadLocalModel() {
     if (localLlm.busy) return;
@@ -18227,10 +18263,9 @@ iPhone проще в использовании и обновляется год
         if (typeof w.setCompat === 'function') w.setCompat(null);
         var modelUrl = state.settings.provider === 'cloud' ? cfg.remote : (base + cfg.file);
         setWllamaStatus('Загружаю модель ' + cfg.label + ' (' + cfg.mb + ' МБ' + (state.settings.provider === 'cloud' ? ' из сети, первый раз' : '') + ')…', '');
-        var hc = navigator.hardwareConcurrency || 4;
         await w.loadModelFromUrl(modelUrl, {
           n_ctx: cfg.n_ctx,
-          n_threads: Math.max(2, Math.min(cfg.threadsCap, hc)),
+          n_threads: llmThreads(cfg),
           n_gpu_layers: 0,
           useCache: true,
           progressCallback: function (p) {
@@ -18258,7 +18293,7 @@ iPhone проще в использовании и обновляется год
         localLlm.loadedSource = null;
         llmLoad = { mid: null, pct: 0 };
         var emsg = (err && err.message) || String(err);
-        if (state.settings.provider === 'cloud') emsg += ' — проверьте интернет, место на диске и что вкладка не спит; для 7B/14B надёжнее Chrome/Edge на компьютере. Можно выбрать модель полегче (1.5B или 3B).';
+        if (state.settings.provider === 'cloud') emsg += (isMobileDevice() ? ' — выберите мобильную Qwen2.5 1.5B Q2_K (0,68 ГБ) или 3B Q2_K (1,27 ГБ); 7B/14B на телефоне не запустятся.' : ' — проверьте интернет, место на диске и что вкладка не спит; можно выбрать модель полегче (1.5B или 3B).');
         setWllamaStatus('Ошибка загрузки: ' + emsg, 'err');
         renderLlmInfo();
         throw err;
@@ -19251,6 +19286,7 @@ iPhone проще в использовании и обновляется год
     var wbox = $('#wllama-box');
     if (wbox) wbox.hidden = !isWebLlmProvider(state.settings.provider);
     var cbox = $('#cloud-box'); if (cbox) cbox.hidden = state.settings.provider !== 'cloud';
+    applyMobileModelOptions();
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
     var llmSel = $('#wllama-model');
@@ -19379,8 +19415,10 @@ iPhone проще в использовании и обновляется год
           setOllamaStatus(state.settings.ollamaModel ? 'Выбрана модель: ' + state.settings.ollamaModel : 'Не проверено', '');
           toast('Ollama: проверьте соединение и выберите модель', 'info');
         } else if (isWebLlmProvider(this.value)) {
+          applyMobileModelOptions();
           var mid = llmModelId();
           var cfg = LLM_MODELS[mid];
+          var selNow = $('#wllama-model'); if (selNow) selNow.value = mid;
           if (this.value === 'wllama' && location.protocol === 'file:') {
             setWllamaStatus('Нужен локальный сервер: site/LUMINA-LLM.bat', 'err');
             toast('Локальная LLM не работает из file:// — запустите site/LUMINA-LLM.bat', 'info');
@@ -19417,7 +19455,7 @@ iPhone проще в использовании и обновляется год
           this.value = llmModelId();
           return;
         }
-        var mid = LLM_MODELS[this.value] ? this.value : '7b';
+        var mid = LLM_MODELS[this.value] ? this.value : (isMobileDevice() ? '1.5b-m' : '7b');
         state.settings.llmModel = mid;
         saveState();
         var cfg = LLM_MODELS[mid];
@@ -19444,7 +19482,7 @@ iPhone проще в использовании и обновляется год
         btn.disabled = true;
         try {
           var cfg = LLM_MODELS[llmModelId()];
-          await loadLocalModel(function (pct) { setWllamaStatus('Загрузка модели ' + cfg.label + ': ' + pct + '%', ''); });
+          await loadLocalModel(function (pct) { setWllamaStatus('Загрузка модели ' + cfg.label + ': ' + pct + '%' + (state.settings.provider === 'cloud' ? ' — идёт скачивание с Hugging Face, не закрывайте вкладку' : ''), ''); });
           toast('Локальная модель ' + cfg.label + ' загружена', 'ok');
           renderLlmInfo();
         } catch (err) {
@@ -19471,7 +19509,7 @@ iPhone проще в использовании и обновляется год
             rows.push((ok ? '✓' : '✗') + ' ' + cfg.label + ' — ' + (ok ? (len / 1000000000).toFixed(2).replace('.', ',') + ' ГБ' : 'недоступна (HTTP ' + res.status + ')'));
           } catch (e) { rows.push('✗ ' + cfg.label + ' — ошибка сети'); }
         }
-        statusEl.textContent = 'Доступно ' + okCount + ' из 5 · ' + (totalBytes / 1000000000).toFixed(2).replace('.', ',') + ' ГБ';
+        statusEl.textContent = 'Доступно ' + okCount + ' из 5 · ' + (totalBytes / 1000000000).toFixed(2).replace('.', ',') + ' ГБ' + (isMobileDevice() ? ' · на телефоне быстрые 1.5B Q2_K (0,68 ГБ) и 3B Q2_K (1,27 ГБ)' : '');
         statusEl.className = 'ollama-status ' + (okCount === 5 ? 'ok' : 'err');
         infoEl.innerHTML = rows.join('<br>');
         btn.disabled = false;
