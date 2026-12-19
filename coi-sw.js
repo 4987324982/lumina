@@ -1,4 +1,5 @@
-﻿/* COI service worker: РґРѕР±Р°РІР»СЏРµС‚ COOP/COEP РЅР° GitHub Pages,
+/* COI service worker v3 */
+/* COI service worker: РґРѕР±Р°РІР»СЏРµС‚ COOP/COEP РЅР° GitHub Pages,
    С‡С‚РѕР±С‹ РІРєР»СЋС‡РёС‚СЊ SharedArrayBuffer Рё РјРЅРѕРіРѕРїРѕС‚РѕС‡РЅС‹Р№ WebAssembly (wllama). */
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (event) {

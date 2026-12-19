@@ -16,7 +16,7 @@
       try { if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return; sessionStorage.setItem('lumina-coi-reloaded', '1'); } catch (e) {}
       location.reload();
     }
-    navigator.serviceWorker.register('coi-sw.js?v=2', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+    navigator.serviceWorker.register('coi-sw.js?v=3', { scope: './', updateViaCache: 'none' }).then(function (reg) {
       if (navigator.serviceWorker.controller) { reloadOnce(); return; }
       navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
       return navigator.serviceWorker.ready.then(function () {
@@ -18276,7 +18276,15 @@ iPhone проще в использовании и обновляется год
     var cache = await getCloudCache();
     if (!cache) throw new Error('Cache Storage недоступен');
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
-    var res = await fetch(cfg.remote, { cache: 'no-store' });
+    var res = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var reqUrl = attempt === 0 ? cfg.remote : (cfg.remote + (cfg.remote.indexOf('?') === -1 ? '?' : '&') + 'retry=' + attempt);
+      try { res = await fetch(reqUrl, { cache: 'no-store' }); } catch (fe) { res = null; }
+      if (res && res.ok) break;
+      if (res && [404, 429, 500, 502, 503].indexOf(res.status) === -1) break;
+      await new Promise(function (r) { setTimeout(r, 1200); });
+    }
+    if (!res) throw new Error('нет соединения с Hugging Face');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var total = Number(res.headers.get('content-length') || cfg.bytes) || cfg.bytes;
     var loaded = 0, lastPct = -1;
@@ -18386,6 +18394,9 @@ iPhone проще в использовании и обновляется год
         localLlm.loadedSource = null;
         llmLoad = { mid: null, pct: 0 };
         var emsg = (err && err.message) || String(err);
+        if (state.settings.provider === 'cloud' && /HTTP 404|нет соединения/.test(emsg)) {
+          try { var cc0 = await getCloudCache(); if (cc0) await cc0.delete(cloudCacheKey(cfg)); } catch (e) {}
+        }
         if (state.settings.provider === 'cloud') emsg += (isMobileDevice() ? ' — попробуйте самую лёгкую Qwen2.5 0.5B Q2_K (0,34 ГБ); 7B/14B на телефоне не запустятся.' : ' — проверьте интернет, место на диске и что вкладка не спит; можно выбрать модель полегче (0.5B или 1.5B).');
         setWllamaStatus('Ошибка загрузки: ' + emsg, 'err');
         renderLlmInfo();
