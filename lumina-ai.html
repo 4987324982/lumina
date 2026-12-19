@@ -16,7 +16,7 @@
       try { if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return; sessionStorage.setItem('lumina-coi-reloaded', '1'); } catch (e) {}
       location.reload();
     }
-    navigator.serviceWorker.register('coi-sw.js?v=4', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+    navigator.serviceWorker.register('coi-sw.js?v=5', { scope: './', updateViaCache: 'none' }).then(function (reg) {
       if (navigator.serviceWorker.controller) { reloadOnce(); return; }
       navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
       return navigator.serviceWorker.ready.then(function () {
@@ -18589,7 +18589,7 @@ iPhone проще в использовании и обновляется год
         reply = E.generate({ prompt: text, modelId: state.model, hasImage: !!imageDataUrl, imageDataUrl: imageDataUrl, history: historyForEngine, lastImage: ui.lastImageMetaModel === state.model ? ui.lastImageMeta : null });
         if (cloudWarmingUp) {
           var wcfg = LLM_MODELS[llmModelId()];
-          reply.text = '*Qwen2.5 ' + String(wcfg.label).replace(' (iPhone)', '') + ' (' + wcfg.mb + ' МБ) ещё сохраняется в кэш браузера в фоне — прогресс виден в настройках. Отвечаю мгновенно встроенным движком; как только модель будет готова, следующие ответы пойдут через неё.*\n\n' + reply.text;
+          reply.text = '*Модель ' + String(wcfg.label).replace(' (iPhone)', '') + ' (' + wcfg.mb + ' МБ) ещё сохраняется в кэш браузера в фоне — прогресс виден в настройках. Отвечаю мгновенно встроенным движком; как только модель будет готова, следующие ответы пойдут через неё.*\n\n' + reply.text;
           reply.tools = ['qwen:warming'].concat(reply.tools || []);
         }
       } catch (err) {

@@ -1,4 +1,4 @@
-/* COI service worker v4:
+/* COI service worker v5:
    1) добавляет COOP/COEP на GitHub Pages для SharedArrayBuffer / wllama;
    2) страхует старые закэшированные версии страницы: если они запросят
       локальные /lumina/llm/qwen2.5-*.gguf (которых нет на GitHub Pages),
