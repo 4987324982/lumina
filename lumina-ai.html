@@ -17771,7 +17771,11 @@ iPhone проще в использовании и обновляется год
     var raw = readRaw();
     if (raw) { state = mergeState(defaultState(), JSON.parse(raw)); hadSavedState = true; }
   } catch (e) { state = defaultState(); hadSavedState = false; }
-  if (!hadSavedState && /[?&]llm=1(?:&|$)/.test(location.search) && location.protocol !== 'file:') { var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); state.settings.provider = isLocalHost ? 'wllama' : 'cloud'; }
+  if (!hadSavedState && location.protocol !== 'file:') {
+    var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    var hasLlmParam = /[?&]llm=1(?:&|$)/.test(location.search);
+    state.settings.provider = isLocalHost ? (hasLlmParam ? 'wllama' : 'builtin') : 'cloud';
+  }
   if (state.activeChatId && !state.chats.some(function (c) { return c.id === state.activeChatId; })) state.activeChatId = null;
 
   var saveTimer = null;
@@ -18407,6 +18411,29 @@ iPhone проще в использовании и обновляется год
     run.then(function () {}, function () {});
     return run;
   }
+  var autoPreloadStarted = false;
+  function startAutoCloudLoad() {
+    if (autoPreloadStarted) return;
+    if (state.settings.provider !== 'cloud' || location.protocol === 'file:') return;
+    if (localLlm.loaded || localLlm.loadPromise) return;
+    var cfg0 = LLM_MODELS[llmModelId()];
+    if (!cfg0 || (cfg0.bytes || 0) > 1000000000) return;
+    autoPreloadStarted = true;
+    var run = function () {
+      if (state.settings.provider !== 'cloud' || localLlm.loaded || localLlm.loadPromise) return;
+      loadLocalModel().then(function () {
+        if (state.settings.provider === 'cloud') toast('Qwen готова — следующие ответы идут через неё', 'ok');
+      }, function (err) {
+        autoPreloadStarted = false;
+        console.warn('LUMINA auto preload:', err);
+      });
+    };
+    if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then(function () { if (window.crossOriginIsolated) run(); else setTimeout(run, 800); }, function () { setTimeout(run, 800); });
+    } else {
+      setTimeout(run, 250);
+    }
+  }
   async function askWllama(chat, onStatus, onToken) {
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
@@ -18494,6 +18521,17 @@ iPhone проще в использовании и обновляется год
     var reply;
     var useOllama = state.settings.provider === 'ollama' && state.settings.ollamaModel && !imageDataUrl;
     var useWllama = isWebLlmProvider(state.settings.provider) && !imageDataUrl;
+    var cloudWarmingUp = false;
+    if (useWllama && state.settings.provider === 'cloud' && location.protocol !== 'file:') {
+      var curMid = llmModelId();
+      var cloudReady = localLlm.loaded && localLlm.instance && localLlm.loadedId === curMid && localLlm.loadedSource === 'cloud:' + curMid;
+      if (!cloudReady) {
+        cloudWarmingUp = true;
+        useWllama = false;
+        startAutoCloudLoad();
+        toast('Qwen ещё готовится в фоне — отвечаю сразу встроенным движком', 'info');
+      }
+    }
     if (ui.stopRequested) {
       asst.pending = false; asst.text = 'Генерация остановлена.'; asst.tools = ['stopped'];
       finishReply(chat, asst, idx, null);
@@ -18546,6 +18584,11 @@ iPhone проще в использовании и обновляется год
       }
       try {
         reply = E.generate({ prompt: text, modelId: state.model, hasImage: !!imageDataUrl, imageDataUrl: imageDataUrl, history: historyForEngine, lastImage: ui.lastImageMetaModel === state.model ? ui.lastImageMeta : null });
+        if (cloudWarmingUp) {
+          var wcfg = LLM_MODELS[llmModelId()];
+          reply.text = '*Qwen2.5 ' + String(wcfg.label).replace(' (iPhone)', '') + ' (' + wcfg.mb + ' МБ) ещё сохраняется в кэш браузера в фоне — прогресс виден в настройках. Отвечаю мгновенно встроенным движком; как только модель будет готова, следующие ответы пойдут через неё.*\n\n' + reply.text;
+          reply.tools = ['qwen:warming'].concat(reply.tools || []);
+        }
       } catch (err) {
         reply = { text: 'Не удалось обработать запрос: ' + (err && err.message ? err.message : 'неизвестная ошибка') + '.', tools: ['error'] };
       }
@@ -19399,7 +19442,8 @@ iPhone проще в использовании и обновляется год
       if (state.settings.provider === 'wllama' && location.protocol === 'file:') setWllamaStatus('Нужен локальный сервер: site/LUMINA-LLM.bat', 'err');
       else if (state.settings.provider === 'cloud' && location.protocol === 'file:') setWllamaStatus('Онлайн-LLM: откройте сайт по https', 'err');
       else if (localLlm.loaded && localLlm.loadedId === mid) setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
-      else setWllamaStatus((state.settings.provider === 'cloud' ? 'Онлайн-LLM' : 'Не загружена') + ' — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
+      else if (state.settings.provider === 'cloud') setWllamaStatus('Онлайн-LLM — ' + cfg.label + ' (' + cfg.mb + ' МБ) загружается в фоне — прогресс появится здесь', '');
+      else setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
     }
     renderLlmInfo();
     $('#set-motion').checked = !!state.settings.motion;
@@ -19535,8 +19579,8 @@ iPhone проще в использовании и обновляется год
               setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
               toast('Включена онлайн-LLM ' + cfg.label, 'ok');
             } else {
-              setWllamaStatus('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится из сети при первом запросе', '');
-              toast('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', 'info');
+              setWllamaStatus('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится автоматически в фоне', '');
+              toast('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) — загружаю в фоне', 'info');
             }
           } else if (localLlm.loaded && localLlm.loadedId === mid) {
             setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
@@ -19546,6 +19590,7 @@ iPhone проще в использовании и обновляется год
             toast('Локальная LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', 'info');
           }
           if (localLlm.instance && !localLlm.busy && localLlm.loadedSource && localLlm.loadedSource !== this.value + ':' + mid) unloadLocalModel();
+          if (this.value === 'cloud') startAutoCloudLoad();
           renderLlmInfo();
         } else {
           toast('Включён встроенный офлайн-движок', 'ok');
@@ -19822,6 +19867,7 @@ iPhone проще в использовании и обновляется год
     renderMessagesAll();
     setView('chat');
     if (state.activeChatId) { renderMessagesAll(); scrollBottom(true); }
+    startAutoCloudLoad();
     updateFsUI();
     // prevent accidental unload loss
     window.addEventListener('beforeunload', function () { try { saveNow(); } catch (e) {} });
