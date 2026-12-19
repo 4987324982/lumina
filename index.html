@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LUMINA вЂ” РїРѕР»РЅР°СЏ РѕС„Р»Р°Р№РЅ-СЃР±РѕСЂРєР° 30 Р“Р‘</title>
-<meta name="description" content="LUMINA вЂ” Р»РѕРєР°Р»СЊРЅС‹Р№ РР-Р°СЃСЃРёСЃС‚РµРЅС‚ Р±РµР· РёРЅС‚РµСЂРЅРµС‚Р°. РџРѕР»РЅР°СЏ РѕС„Р»Р°Р№РЅ-СЃР±РѕСЂРєР° 30 Р“Р‘: СЃР°Р№С‚, 5 Р»РѕРєР°Р»СЊРЅС‹С… LLM Qwen2.5, РёСЃС…РѕРґРЅРёРєРё Рё РёРЅСЃС‚СЂСѓРєС†РёСЏ РїРѕ СЃР±РѕСЂРєРµ.">
+<title>LUMINA — полная офлайн-сборка 30 ГБ</title>
+<meta name="description" content="LUMINA — локальный ИИ-ассистент без интернета. Полная офлайн-сборка 30 ГБ: сайт, 5 локальных LLM Qwen2.5, исходники и инструкция по сборке.">
 <style>
 :root{--bg:#070a13;--panel:#0f1528;--panel2:#131b33;--line:rgba(130,160,255,.18);--text:#eef2ff;--muted:#9ca8cf;--accent:#7c9cff;--accent2:#48d6c8;--warn:#ffcf70;--radius:18px}
 *{box-sizing:border-box}
@@ -68,101 +68,100 @@ footer a{color:#9fb1e7}
 <body>
 <div class="wrap">
 <header>
-  <a class="logo" href="./" style="color:var(--text);text-decoration:none"><span class="logo-mark" aria-hidden="true"></span>LUMINA <span style="font-weight:400;color:var(--muted);letter-spacing:.02em">В· Р»РѕРєР°Р»СЊРЅС‹Р№ РР Р±РµР· РёРЅС‚РµСЂРЅРµС‚Р°</span></a>
-  <nav aria-label="РќР°РІРёРіР°С†РёСЏ">
-    <a href="#download">РЎРєР°С‡Р°С‚СЊ СЃР±РѕСЂРєСѓ</a>
-    <a href="#assembly">РљР°Рє СЃРѕР±СЂР°С‚СЊ</a>
-    <a href="#source">РСЃС…РѕРґРЅРёРєРё</a>
+  <a class="logo" href="./" style="color:var(--text);text-decoration:none"><span class="logo-mark" aria-hidden="true"></span>LUMINA <span style="font-weight:400;color:var(--muted);letter-spacing:.02em">· локальный ИИ без интернета</span></a>
+  <nav aria-label="Навигация">
+    <a href="#download">Скачать сборку</a>
+    <a href="#assembly">Как собрать</a>
+    <a href="#source">Исходники</a>
     <a href="https://github.com/4987324982/lumina" rel="noopener">GitHub</a>
   </nav>
 </header>
 
 <main>
 <section class="hero">
-  <div class="badge"><i></i> РџРѕР»РЅР°СЏ СЃР±РѕСЂРєР° РѕРїСѓР±Р»РёРєРѕРІР°РЅР° В· GitHub Pages + GitHub Releases</div>
-  <h1>LUMINA вЂ” <span>РІРµСЃСЊ РїСЂРѕРµРєС‚ 30 Р“Р‘</span> РЅР° Р±РµСЃРїР»Р°С‚РЅРѕРј С…РѕСЃС‚РёРЅРіРµ</h1>
-  <p class="lead">РћС„Р»Р°Р№РЅ-Р°СЃСЃРёСЃС‚РµРЅС‚ В«РІСЃС‘ РІ РѕРґРЅРѕРјВ»: С‡Р°С‚, СЃС‚СѓРґРёСЏ РёР·РѕР±СЂР°Р¶РµРЅРёР№, РєРѕРґ-СЃС‚СѓРґРёСЏ, Р±Р°Р·Р° Р·РЅР°РЅРёР№ РёР· 774 С‚РµРј Рё РїСЏС‚СЊ РЅР°СЃС‚РѕСЏС‰РёС… Р»РѕРєР°Р»СЊРЅС‹С… LLM Qwen2.5 РїСЂСЏРјРѕ РІ Р±СЂР°СѓР·РµСЂРµ. РЎР°Р№С‚ РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ Р·РґРµСЃСЊ, Р° 16 С‡Р°СЃС‚РµР№ РїРѕР»РЅРѕР№ СЃР±РѕСЂРєРё (в‰€27,9 Р“Р‘) СЃРєР°С‡РёРІР°СЋС‚СЃСЏ СЃ GitHub Releases.</p>
+  <div class="badge"><i></i> Полная сборка опубликована · GitHub Pages + GitHub Releases</div>
+  <h1>LUMINA — <span>весь проект 30 ГБ</span> на бесплатном хостинге</h1>
+  <p class="lead">Офлайн-ассистент «всё в одном»: чат, студия изображений, код-студия, база знаний из 774 тем и пять настоящих локальных LLM Qwen2.5 прямо в браузере. Сайт открывается здесь, а 16 частей полной сборки (≈27,9 ГБ) скачиваются с GitHub Releases.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="./lumina-ai.html?llm=1&v=12">РћС‚РєСЂС‹С‚СЊ LUMINA СЃ РјРѕРґРµР»СЏРјРё</a>
-    <a class="btn btn-ghost" href="#download">в†“ РЎРєР°С‡Р°С‚СЊ РІСЃРµ С‡Р°СЃС‚Рё</a>
-    <a class="btn btn-ghost" href="https://github.com/4987324982/lumina/releases/tag/v1.0-full-30gb" rel="noopener">Р РµР»РёР· РЅР° GitHub в†—</a>
+    <a class="btn btn-primary" href="./lumina-ai.html?llm=1&v=13">Открыть LUMINA с моделями</a>
+    <a class="btn btn-ghost" href="#download">↓ Скачать все части</a>
+    <a class="btn btn-ghost" href="https://github.com/4987324982/lumina/releases/tag/v1.0-full-30gb" rel="noopener">Релиз на GitHub ↗</a>
   </div>
   <div class="stats">
-    <div class="stat"><b>27,85 Р“Р‘</b><small>16 ZIP-С‡Р°СЃС‚РµР№, РєР°Р¶РґР°СЏ &lt; 1,81 Р“Р‘</small></div>
-    <div class="stat"><b>5 LLM</b><small>Qwen2.5 14B В· Coder 7B В· 7B В· 3B В· 1.5B</small></div>
-    <div class="stat"><b>0 Р·Р°РїСЂРѕСЃРѕРІ</b><small>РІ РёРЅС‚РµСЂРЅРµС‚ РІРѕ РІСЂРµРјСЏ СЂР°Р±РѕС‚С‹</small></div>
-    <div class="stat"><b>100% Р±РµСЃРїР»Р°С‚РЅРѕ</b><small>GitHub Pages + GitHub Releases</small></div>
+    <div class="stat"><b>27,85 ГБ</b><small>16 ZIP-частей, каждая &lt; 1,81 ГБ</small></div>
+    <div class="stat"><b>5 LLM</b><small>Qwen2.5 14B · Coder 7B · 7B · 3B · 1.5B</small></div>
+    <div class="stat"><b>0 запросов</b><small>в интернет во время работы</small></div>
+    <div class="stat"><b>100% бесплатно</b><small>GitHub Pages + GitHub Releases</small></div>
   </div>
 </section>
 
 <section id="download">
-  <h2>РЎРєР°С‡Р°С‚СЊ РїРѕР»РЅСѓСЋ СЃР±РѕСЂРєСѓ 30 Р“Р‘</h2>
-  <p class="sub">Р’СЃРµ 16 С‡Р°СЃС‚РµР№ Р»РµР¶Р°С‚ РІ РѕРґРЅРѕРј СЂРµР»РёР·Рµ <code>v1.0-full-30gb</code>. РЎРєР°С‡Р°Р№С‚Рµ РёС… РІ РѕРґРЅСѓ РїР°РїРєСѓ. Р’ РїРµСЂРІРѕР№ С‡Р°СЃС‚Рё вЂ” СЃР°РјРѕ РїСЂРёР»РѕР¶РµРЅРёРµ, СЃРєСЂРёРїС‚С‹ СЃР±РѕСЂРєРё Рё РЅР°С‡Р°Р»Рѕ РјРѕРґРµР»РµР№; РІ РѕСЃС‚Р°Р»СЊРЅС‹С… вЂ” РїСЂРѕРґРѕР»Р¶РµРЅРёРµ РјРѕРґРµР»РµР№.</p>
+  <h2>Скачать полную сборку 30 ГБ</h2>
+  <p class="sub">Все 16 частей лежат в одном релизе <code>v1.0-full-30gb</code>. Скачайте их в одну папку. В первой части — само приложение, скрипты сборки и начало моделей; в остальных — продолжение моделей.</p>
   <div class="panel">
     <div class="panel-head">
-      <h3>Р§Р°СЃС‚Рё СЃР±РѕСЂРєРё</h3>
-      <span>27 854 771 960 Р±Р°Р№С‚ В· SHA-256 РІ <a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/SHA256SUMS.txt" rel="noopener">SHA256SUMS.txt</a></span>
+      <h3>Части сборки</h3>
+      <span>27 854 771 960 байт · SHA-256 в <a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/SHA256SUMS.txt" rel="noopener">SHA256SUMS.txt</a></span>
     </div>
     <div id="parts">
-      <div class="part"><span class="n">01</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part01-core.zip">lumina-site-30gb-part01-core.zip</a><span class="size">1,76 Р“Р‘ В· СЏРґСЂРѕ</span></div>
-      <div class="part"><span class="n">02</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part02.zip">lumina-site-30gb-part02.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">03</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part03.zip">lumina-site-30gb-part03.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">04</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part04.zip">lumina-site-30gb-part04.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">05</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part05.zip">lumina-site-30gb-part05.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">06</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part06.zip">lumina-site-30gb-part06.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">07</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part07.zip">lumina-site-30gb-part07.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">08</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part08.zip">lumina-site-30gb-part08.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">09</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part09.zip">lumina-site-30gb-part09.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">10</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part10.zip">lumina-site-30gb-part10.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">11</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part11.zip">lumina-site-30gb-part11.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">12</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part12.zip">lumina-site-30gb-part12.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">13</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part13.zip">lumina-site-30gb-part13.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">14</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part14.zip">lumina-site-30gb-part14.zip</a><span class="size">1,80 Р“Р‘</span></div>
-      <div class="part"><span class="n">15</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part15.zip">lumina-site-30gb-part15.zip</a><span class="size">0,99 Р“Р‘</span></div>
-      <div class="part"><span class="n">16</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part16.zip">lumina-site-30gb-part16.zip</a><span class="size">1,71 Р“Р‘</span></div>
+      <div class="part"><span class="n">01</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part01-core.zip">lumina-site-30gb-part01-core.zip</a><span class="size">1,76 ГБ · ядро</span></div>
+      <div class="part"><span class="n">02</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part02.zip">lumina-site-30gb-part02.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">03</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part03.zip">lumina-site-30gb-part03.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">04</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part04.zip">lumina-site-30gb-part04.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">05</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part05.zip">lumina-site-30gb-part05.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">06</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part06.zip">lumina-site-30gb-part06.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">07</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part07.zip">lumina-site-30gb-part07.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">08</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part08.zip">lumina-site-30gb-part08.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">09</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part09.zip">lumina-site-30gb-part09.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">10</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part10.zip">lumina-site-30gb-part10.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">11</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part11.zip">lumina-site-30gb-part11.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">12</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part12.zip">lumina-site-30gb-part12.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">13</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part13.zip">lumina-site-30gb-part13.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">14</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part14.zip">lumina-site-30gb-part14.zip</a><span class="size">1,80 ГБ</span></div>
+      <div class="part"><span class="n">15</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part15.zip">lumina-site-30gb-part15.zip</a><span class="size">0,99 ГБ</span></div>
+      <div class="part"><span class="n">16</span><a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/lumina-site-30gb-part16.zip">lumina-site-30gb-part16.zip</a><span class="size">1,71 ГБ</span></div>
     </div>
   </div>
-  <div class="note"><b>РџРѕС‡РµРјСѓ С‡Р°СЃС‚Рё?</b> GitHub РѕРіСЂР°РЅРёС‡РёРІР°РµС‚ РѕРґРёРЅ С„Р°Р№Р» СЂРµР»РёР·Р° РґРІСѓРјСЏ РіРёРіР°Р±Р°Р№С‚Р°РјРё, Р° РјРѕРґРµР»Рё Qwen2.5 14B (12,1 Р“Р‘) Рё 7B (6,3 Р“Р‘) Р±РѕР»СЊС€Рµ СЌС‚РѕРіРѕ Р»РёРјРёС‚Р°. РџРѕСЌС‚РѕРјСѓ СЃР±РѕСЂРєР° СЂР°Р·Р±РёС‚Р° РЅР° 16 СЃС‚Р°РЅРґР°СЂС‚РЅС‹С… ZIP-Р°СЂС…РёРІРѕРІ (Р±РµР· ZIP64) вЂ” РєР°Р¶РґС‹Р№ РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ РѕР±С‹С‡РЅС‹Рј РџСЂРѕРІРѕРґРЅРёРєРѕРј Windows. РџРѕСЃР»Рµ СЂР°СЃРїР°РєРѕРІРєРё Рё СЃРєР»РµР№РєРё РїРѕР»СѓС‡Р°РµС‚СЃСЏ РїР°РїРєР° <code>site/</code> СЃ РїРѕР»РЅРѕС†РµРЅРЅС‹Рј РѕС„Р»Р°Р№РЅ-СЃР°Р№С‚РѕРј Рё РІСЃРµРјРё РїСЏС‚СЊСЋ РјРѕРґРµР»СЏРјРё.</div>
+  <div class="note"><b>Почему части?</b> GitHub ограничивает один файл релиза двумя гигабайтами, а модели Qwen2.5 14B (12,1 ГБ) и 7B (6,3 ГБ) больше этого лимита. Поэтому сборка разбита на 16 стандартных ZIP-архивов (без ZIP64) — каждый открывается обычным Проводником Windows. После распаковки и склейки получается папка <code>site/</code> с полноценным офлайн-сайтом и всеми пятью моделями.</div>
 </section>
 
 <section id="assembly">
-  <h2>РљР°Рє СЃРѕР±СЂР°С‚СЊ Р·Р° 4 С€Р°РіР°</h2>
-  <p class="sub">РќСѓР¶РЅС‹ С‚РѕР»СЊРєРѕ Р±СЂР°СѓР·РµСЂ Рё РѕРєРѕР»Рѕ 56 Р“Р‘ СЃРІРѕР±РѕРґРЅРѕРіРѕ РјРµСЃС‚Р° (16 Р°СЂС…РёРІРѕРІ + СЂР°СЃРїР°РєРѕРІР°РЅРЅР°СЏ СЃР±РѕСЂРєР°; РїРѕСЃР»Рµ СЃР±РѕСЂРєРё Р°СЂС…РёРІС‹ РјРѕР¶РЅРѕ СѓРґР°Р»РёС‚СЊ).</p>
+  <h2>Как собрать за 4 шага</h2>
+  <p class="sub">Нужны только браузер и около 56 ГБ свободного места (16 архивов + распакованная сборка; после сборки архивы можно удалить).</p>
   <div class="grid">
-    <div class="card"><span class="num">1</span><h3>РЎРєР°С‡Р°Р№С‚Рµ 16 С‡Р°СЃС‚РµР№</h3><p>РџРѕРјРµСЃС‚РёС‚Рµ РІСЃРµ Р°СЂС…РёРІС‹ <code>lumina-site-30gb-part*.zip</code> РІ РѕРґРЅСѓ РїР°РїРєСѓ, РЅР°РїСЂРёРјРµСЂ <code>C:\LUMINA-30GB</code>.</p></div>
-    <div class="card"><span class="num">2</span><h3>Р Р°СЃРїР°РєСѓР№С‚Рµ РІ РѕРґРЅСѓ РїР°РїРєСѓ</h3><p>РљР°Р¶РґС‹Р№ Р°СЂС…РёРІ вЂ” РѕР±С‹С‡РЅС‹Р№ ZIP. Р Р°СЃРїР°РєСѓР№С‚Рµ РІСЃРµ 16 РІ С‚Сѓ Р¶Рµ РїР°РїРєСѓ. РћРґРёРЅР°РєРѕРІС‹Рµ С„Р°Р№Р»С‹ СЃР°Р№С‚Р° РїСЂРѕСЃС‚Рѕ РїРµСЂРµР·Р°РїРёС€СѓС‚СЃСЏ РѕРґРёРЅР°РєРѕРІС‹Рј СЃРѕРґРµСЂР¶РёРјС‹Рј.</p></div>
-    <div class="card"><span class="num">3</span><h3>Р—Р°РїСѓСЃС‚РёС‚Рµ JOIN-MODELS.bat</h3><p>РЎРєСЂРёРїС‚ РёР· РїРµСЂРІРѕР№ С‡Р°СЃС‚Рё СЃРєР»РµРёС‚ С„СЂР°РіРјРµРЅС‚С‹ <code>llm\_parts</code> РІ РїРѕР»РЅРѕС†РµРЅРЅС‹Рµ GGUF Рё СЃРІРµСЂРёС‚ SHA-256 РєР°Р¶РґРѕР№ РјРѕРґРµР»Рё.</p></div>
+    <div class="card"><span class="num">1</span><h3>Скачайте 16 частей</h3><p>Поместите все архивы <code>lumina-site-30gb-part*.zip</code> в одну папку, например <code>C:\LUMINA-30GB</code>.</p></div>
+    <div class="card"><span class="num">2</span><h3>Распакуйте в одну папку</h3><p>Каждый архив — обычный ZIP. Распакуйте все 16 в ту же папку. Одинаковые файлы сайта просто перезапишутся одинаковым содержимым.</p></div>
+    <div class="card"><span class="num">3</span><h3>Запустите JOIN-MODELS.bat</h3><p>Скрипт из первой части склеит фрагменты <code>llm\_parts</code> в полноценные GGUF и сверит SHA-256 каждой модели.</p></div>
   </div>
   <pre>cd C:\LUMINA-30GB
 Get-ChildItem .\lumina-site-30gb-part*.zip | ForEach-Object { Expand-Archive -LiteralPath $_.FullName -DestinationPath . -Force }
 .\JOIN-MODELS.bat
 .\LUMINA-LLM.bat</pre>
-  <p class="sub" style="margin-top:18px">РџРѕСЃР»Рµ СЃР±РѕСЂРєРё Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ Р»РѕРєР°Р»СЊРЅС‹Р№ СЃРµСЂРІРµСЂ <code>lumina-server.exe</code> РЅР° <code>127.0.0.1:41873</code> Рё РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ РѕРєРЅРѕ LUMINA СЃ СѓР¶Рµ РІС‹Р±СЂР°РЅРЅРѕР№ Р»РѕРєР°Р»СЊРЅРѕР№ LLM. РџРѕРґСЂРѕР±РЅР°СЏ РёРЅСЃС‚СЂСѓРєС†РёСЏ вЂ” РІ <a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/README-PARTS.txt" rel="noopener">README-PARTS.txt</a> Рё <a href="#docs">РґРѕРєСѓРјРµРЅС‚Р°С†РёРё</a>. РўСЂРµР±РѕРІР°РЅРёСЏ Рє РћР—РЈ: 14B вЂ” 14вЂ“16 Р“Р‘, 7B вЂ” 8вЂ“10 Р“Р‘, 3B вЂ” 4вЂ“5 Р“Р‘, 1.5B вЂ” РѕРєРѕР»Рѕ 2 Р“Р‘.</p>
+  <p class="sub" style="margin-top:18px">После сборки запускается локальный сервер <code>lumina-server.exe</code> на <code>127.0.0.1:41873</code> и открывается окно LUMINA с уже выбранной локальной LLM. Подробная инструкция — в <a href="https://github.com/4987324982/lumina/releases/download/v1.0-full-30gb/README-PARTS.txt" rel="noopener">README-PARTS.txt</a> и <a href="#docs">документации</a>. Требования к ОЗУ: 14B — 14–16 ГБ, 7B — 8–10 ГБ, 3B — 4–5 ГБ, 1.5B — около 2 ГБ.</p>
 </section>
 
 <section id="source">
-  <h2>Р§С‚Рѕ РІРЅСѓС‚СЂРё Рё РіРґРµ РёСЃС…РѕРґРЅРёРєРё</h2>
-  <p class="sub">Р’ СЂРµРїРѕР·РёС‚РѕСЂРёРё вЂ” Р»С‘РіРєР°СЏ РѕРЅР»Р°Р№РЅ-РІРµСЂСЃРёСЏ, РёСЃС…РѕРґРЅС‹Р№ РєРѕРґ Рё РґРѕРєСѓРјРµРЅС‚Р°С†РёСЏ; С‚СЏР¶С‘Р»С‹Рµ С„Р°Р№Р»С‹ РјРѕРґРµР»РµР№ РІС‹РЅРµСЃРµРЅС‹ РІ GitHub Releases.</p>
+  <h2>Что внутри и где исходники</h2>
+  <p class="sub">В репозитории — лёгкая онлайн-версия, исходный код и документация; тяжёлые файлы моделей вынесены в GitHub Releases.</p>
   <div class="grid">
-    <div class="card"><h3>РћРЅР»Р°Р№РЅ-РІРµСЂСЃРёСЏ СЃ РїСЏС‚СЊСЋ LLM</h3><p><a href="./lumina-ai.html?llm=1&v=12">lumina-ai.html</a> (в‰€2,3 РњР‘): С‡Р°С‚, РіСЂР°С„РёРєР°, РєРѕРґ-СЃС‚СѓРґРёСЏ, Р±Р°Р·Р° Р·РЅР°РЅРёР№ Рё РїСЏС‚СЊ РјРѕРґРµР»РµР№ Qwen2.5 вЂ” РґРІРёР¶РѕРє wllama Р»РµР¶РёС‚ РЅР° СЃР°Р№С‚Рµ, Р° РІСЃРµ 27,9 Р“Р‘ РјРѕРґРµР»РµР№ Р·Р°РіСЂСѓР¶Р°СЋС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂ СЃ Hugging Face РїРѕ С‚СЂРµР±РѕРІР°РЅРёСЋ. <b>РќР° РІСЃРµС… СѓСЃС‚СЂРѕР№СЃС‚РІР°С… вЂ” РџРљ, iPhone Рё Android вЂ” РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ РІС‹Р±СЂР°РЅР° Qwen2.5 0.5B Q2_K: 0,34 Р“Р‘, РїРµСЂРІР°СЏ Р·Р°РіСЂСѓР·РєР° РѕРєРѕР»Рѕ 30вЂ“60 СЃРµРєСѓРЅРґ.</b> РЎРєР°С‡Р°РЅРЅР°СЏ РјРѕРґРµР»СЊ РѕРґРёРЅ СЂР°Р· СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ РІ РїРѕСЃС‚РѕСЏРЅРЅРѕРј РєСЌС€Рµ Р±СЂР°СѓР·РµСЂР° (Cache Storage) Рё РїСЂРё СЃР»РµРґСѓСЋС‰РёС… Р·Р°С…РѕРґР°С… Р·Р°РіСЂСѓР¶Р°РµС‚СЃСЏ Р·Р° 1вЂ“3 СЃРµРєСѓРЅРґС‹ Р±РµР· РїРѕРІС‚РѕСЂРЅРѕРіРѕ СЃРєР°С‡РёРІР°РЅРёСЏ Рё Р±РµР· РёРЅС‚РµСЂРЅРµС‚Р°. Р”Р»СЏ РєР°С‡РµСЃС‚РІР° РјРѕР¶РЅРѕ РІС‹Р±СЂР°С‚СЊ 1.5B Q4_K_M (0,99 Р“Р‘, в‰€1вЂ“2 РјРёРЅСѓС‚С‹), 1.5B Q2_K (0,68 Р“Р‘) Рё 3B Q2_K (1,27 Р“Р‘); РЅР° РєРѕРјРїСЊСЋС‚РµСЂРµ РґРѕСЃС‚СѓРїРЅС‹ РІСЃРµ РјРѕРґРµР»Рё РґРѕ 14B, РЅР° С‚РµР»РµС„РѕРЅРµ С‚СЏР¶С‘Р»С‹Рµ 7B/14B СЃРєСЂС‹С‚С‹. Р‘РµР· <code>?llm=1</code> вЂ” <a href="./lumina-ai.html">РІСЃС‚СЂРѕРµРЅРЅС‹Р№ РѕС„Р»Р°Р№РЅ-РґРІРёР¶РѕРє</a>. Р—РµСЂРєР°Р»Рѕ: <a href="https://neiromozhovay.netlify.app/" rel="noopener">neiromozhovay.netlify.app</a>.</p></div>
-    <div class="card"><h3>РСЃС…РѕРґРЅРёРєРё</h3><p>РџР°РїРєР° <a href="https://github.com/4987324982/lumina/tree/main/source" rel="noopener">source/</a>: <code>lumina/</code> (HTML/CSS/JS), <code>app/lumina-server.cs</code>, Р»Р°СѓРЅС‡РµСЂС‹ Рё <a href="https://github.com/4987324982/lumina/blob/main/docs/PROJECT-README.md" rel="noopener">РїРѕР»РЅС‹Р№ README РїСЂРѕРµРєС‚Р°</a>.</p></div>
-    <div class="card"><h3>Р”РѕРєСѓРјРµРЅС‚Р°С†РёСЏ Рё Р°СЂС…РёРІС‹</h3><p><a href="./assembly/README-PARTS.txt">README-PARTS.txt</a>, <a href="./assembly/SHA256SUMS.txt">SHA256SUMS.txt</a>, <a href="./assembly/MANIFEST.json">MANIFEST.json</a> Рё <a href="./lumina-changed-sources.zip">lumina-changed-sources.zip</a> (РёР·РјРµРЅС‘РЅРЅС‹Рµ РёСЃС…РѕРґРЅРёРєРё, в‰€0,8 РњР‘).</p></div>
+    <div class="card"><h3>Онлайн-версия с пятью LLM</h3><p><a href="./lumina-ai.html?llm=1&v=13">lumina-ai.html</a> (≈2,3 МБ): чат, графика, код-студия, база знаний и пять моделей Qwen2.5 — движок wllama лежит на сайте, а все 27,9 ГБ моделей загружаются в браузер с Hugging Face по требованию. <b>На всех устройствах — ПК, iPhone и Android — по умолчанию выбрана Qwen2.5 0.5B Q2_K: 0,34 ГБ, первая загрузка около 30–60 секунд.</b> Скачанная модель один раз сохраняется в постоянном кэше браузера (Cache Storage) и при следующих заходах загружается за 1–3 секунды без повторного скачивания и без интернета. Для качества можно выбрать 1.5B Q4_K_M (0,99 ГБ, ≈1–2 минуты), 1.5B Q2_K (0,68 ГБ) и 3B Q2_K (1,27 ГБ); на компьютере доступны все модели до 14B, на телефоне они тоже доступны — для них нужно 8–16 ГБ ОЗУ, но скачать и попробовать можно. Без <code>?llm=1</code> — <a href="./lumina-ai.html">встроенный офлайн-движок</a>. Зеркало: <a href="https://neiromozhovay.netlify.app/" rel="noopener">neiromozhovay.netlify.app</a>.</p></div>
+    <div class="card"><h3>Исходники</h3><p>Папка <a href="https://github.com/4987324982/lumina/tree/main/source" rel="noopener">source/</a>: <code>lumina/</code> (HTML/CSS/JS), <code>app/lumina-server.cs</code>, лаунчеры и <a href="https://github.com/4987324982/lumina/blob/main/docs/PROJECT-README.md" rel="noopener">полный README проекта</a>.</p></div>
+    <div class="card"><h3>Документация и архивы</h3><p><a href="./assembly/README-PARTS.txt">README-PARTS.txt</a>, <a href="./assembly/SHA256SUMS.txt">SHA256SUMS.txt</a>, <a href="./assembly/MANIFEST.json">MANIFEST.json</a> и <a href="./lumina-changed-sources.zip">lumina-changed-sources.zip</a> (изменённые исходники, ≈0,8 МБ).</p></div>
   </div>
   <div class="meta">
-    <span class="pill">LUMINA 1.1</span><span class="pill">wllama 4.1.0</span><span class="pill">Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B</span><span class="pill">774 С‚РµРјС‹ Р±Р°Р·С‹ Р·РЅР°РЅРёР№</span><span class="pill">С‚РѕР»СЊРєРѕ Р»РѕРєР°Р»СЊРЅС‹Рµ РґР°РЅРЅС‹Рµ</span>
+    <span class="pill">LUMINA 1.1</span><span class="pill">wllama 4.1.0</span><span class="pill">Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B</span><span class="pill">774 темы базы знаний</span><span class="pill">только локальные данные</span>
   </div>
 </section>
 
 <section id="docs">
-  <h2>Р§РµСЃС‚РЅРѕ Рѕ С…РѕСЃС‚РёРЅРіРµ</h2>
-  <p class="sub">GitHub Pages Р±РµСЃРїР»Р°С‚РЅРѕ РѕС‚РґР°С‘С‚ СЃС‚Р°С‚РёС‡РµСЃРєРёРµ СЃР°Р№С‚С‹, РїРѕСЌС‚РѕРјСѓ РЅР° РЅС‘Рј Р»РµР¶Р°С‚ РїСЂРёР»РѕР¶РµРЅРёРµ LUMINA Рё РґРІРёР¶РѕРє wllama, Р° РїРѕР»РЅР°СЏ СЃР±РѕСЂРєР° 27,9 Р“Р‘ (16 ZIP-С‡Р°СЃС‚РµР№) вЂ” РІ GitHub Releases. Р’ РѕРЅР»Р°Р№РЅ-РІРµСЂСЃРёРё РІСЃРµ РїСЏС‚СЊ РјРѕРґРµР»РµР№ Qwen2.5 РїРѕРґРєР»СЋС‡Р°СЋС‚СЃСЏ Рє РР: РІС‹Р±СЂР°РЅРЅР°СЏ РјРѕРґРµР»СЊ Р·Р°РіСЂСѓР¶Р°РµС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂ СЃ Hugging Face (С‚РѕС‡РЅС‹Рµ РєРѕРїРёРё С„Р°Р№Р»РѕРІ СЃР±РѕСЂРєРё, РѕС‚РєСЂС‹С‚С‹Рµ СЂРµРїРѕР·РёС‚РѕСЂРёРё bartowski), РєСЌС€РёСЂСѓРµС‚СЃСЏ РІ OPFS Рё СЂР°Р±РѕС‚Р°РµС‚ С‡РµСЂРµР· WebAssembly; РєРЅРѕРїРєР° В«РџСЂРѕРІРµСЂРёС‚СЊ РІСЃРµ 5 РјРѕРґРµР»РµР№В» СЃРІРµСЂСЏРµС‚ РЅР°Р»РёС‡РёРµ РІСЃРµС… 27,84 Р“Р‘. РњРѕРґРµР»Рё СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅСЏСЋС‚СЃСЏ РЅР° СѓСЃР»РѕРІРёСЏС… РёС… Р»РёС†РµРЅР·РёР№: 14B, Coder 7B, 7B Рё 1.5B вЂ” Apache 2.0; 3B Q5_K_M вЂ” Qwen Research License (СЃРј. <code>NOTICE.txt</code> РІ СЃР±РѕСЂРєРµ).</p>
+  <h2>Честно о хостинге</h2>
+  <p class="sub">GitHub Pages бесплатно отдаёт статические сайты, поэтому на нём лежат приложение LUMINA и движок wllama, а полная сборка 27,9 ГБ (16 ZIP-частей) — в GitHub Releases. В онлайн-версии все пять моделей Qwen2.5 подключаются к ИИ: выбранная модель загружается в браузер с Hugging Face (точные копии файлов сборки, открытые репозитории bartowski), кэшируется в OPFS и работает через WebAssembly; кнопка «Проверить все 5 моделей» сверяет наличие всех 27,84 ГБ. Модели распространяются на условиях их лицензий: 14B, Coder 7B, 7B и 1.5B — Apache 2.0; 3B Q5_K_M — Qwen Research License (см. <code>NOTICE.txt</code> в сборке).</p>
 </section>
 </main>
 
 <footer>
-  <div>LUMINA В· РїРѕР»РЅР°СЏ РѕС„Р»Р°Р№РЅ-СЃР±РѕСЂРєР° 30 Р“Р‘ В· <a href="https://github.com/4987324982/lumina" rel="noopener">github.com/4987324982/lumina</a> В· <a href="https://github.com/4987324982/lumina/releases/tag/v1.0-full-30gb" rel="noopener">СЂРµР»РёР· v1.0-full-30gb</a></div>
+  <div>LUMINA · полная офлайн-сборка 30 ГБ · <a href="https://github.com/4987324982/lumina" rel="noopener">github.com/4987324982/lumina</a> · <a href="https://github.com/4987324982/lumina/releases/tag/v1.0-full-30gb" rel="noopener">релиз v1.0-full-30gb</a></div>
 </footer>
 </div>
 </body>
 </html>
-

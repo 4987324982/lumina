@@ -956,16 +956,16 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                 <h3>Модель и движок</h3>
                 <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите онлайн-LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ) — они один раз скачиваются с Hugging Face и сохраняются в кэше браузера. На компьютере также доступна Ollama.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
-                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию. Один раз выбранная модель сохраняется в постоянный кэш браузера (Cache Storage) и при следующих заходах загружается за 1–3 секунды, без повторного скачивания и без интернета. По умолчанию на всех устройствах выбрана самая быстрая Qwen2.5 0.5B Q2_K — 0,34 ГБ (15–60 секунд) и 1.5B Q4_K_M — 0,99 ГБ (≈1–2 минуты); 3B Q2_K — 1,27 ГБ и 3B Q5_K_M — 2,2 ГБ. На компьютере доступны также 7B, Coder 7B и 14B — их скачивание дольше (6–12 ГБ).</small></span></label>
+                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию. Один раз выбранная модель сохраняется в постоянный кэш браузера (Cache Storage) и при следующих заходах загружается за 1–3 секунды, без повторного скачивания и без интернета. По умолчанию на всех устройствах выбрана самая быстрая Qwen2.5 0.5B Q2_K — 0,34 ГБ (15–60 секунд) и 1.5B Q4_K_M — 0,99 ГБ (≈1–2 минуты); 3B Q2_K — 1,27 ГБ и 3B Q5_K_M — 2,2 ГБ. На любом устройстве можно выбрать любую из моделей, включая 7B, Coder 7B и 14B (их скачивание дольше — 6–12 ГБ, а для работы нужно 8–16 ГБ ОЗУ: на телефоне может не хватить памяти).</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
                   <label class="field-label" for="wllama-model">Модель (переключение с выгрузкой предыдущей)</label>
                   <select class="input" id="wllama-model">
                     <option value="0.5b-m">Qwen2.5 0.5B Q2_K · 0,34 ГБ · самая быстрая загрузка 30–60 с (≈0,8–1 ГБ ОЗУ)</option>
-                    <option value="1.5b-m">Qwen2.5 1.5B Q2_K · 0,68 ГБ · загрузка ≈1 минута (≈1–1,5 ГБ ОЗУ; на телефоне)</option>
+                    <option value="1.5b-m">Qwen2.5 1.5B Q2_K · 0,68 ГБ · загрузка ≈1 минута (≈1–1,5 ГБ ОЗУ)</option>
                     <option value="3b-m">Qwen2.5 3B Q2_K · 1,27 ГБ · мобильная, баланс скорости и качества (≈2–2,5 ГБ ОЗУ)</option>
-                    <option value="14b">Qwen2.5 14B Q6_K · 12,1 ГБ · максимум качества, долгая загрузка (≈14–16 ГБ ОЗУ; мощный ПК)</option>
-                    <option value="coder7b">Qwen2.5 Coder 7B Q6_K · 6,3 ГБ · для кода, долгая загрузка (≈8–10 ГБ ОЗУ; мощный ПК)</option>
-                    <option value="7b">Qwen2.5 7B Q6_K · 6,3 ГБ · универсальная, долгая загрузка (≈8–10 ГБ ОЗУ; мощный ПК)</option>
+                    <option value="14b">Qwen2.5 14B Q6_K · 12,1 ГБ · максимум качества, нужно ≈14–16 ГБ ОЗУ (на телефоне может не хватить памяти)</option>
+                    <option value="coder7b">Qwen2.5 Coder 7B Q6_K · 6,3 ГБ · для кода, нужно ≈8–10 ГБ ОЗУ (на телефоне может не хватить памяти)</option>
+                    <option value="7b">Qwen2.5 7B Q6_K · 6,3 ГБ · универсальная, нужно ≈8–10 ГБ ОЗУ (на телефоне может не хватить памяти)</option>
                     <option value="3b">Qwen2.5 3B Q5_K_M · 2,2 ГБ · загрузка ≈3–5 минут (≈4–5 ГБ ОЗУ)</option>
                     <option value="1.5b">Qwen2.5 1.5B Q4_K_M · 0,99 ГБ · загрузка ≈1–2 минуты, качество выше (≈2 ГБ ОЗУ)</option>
                   </select>
@@ -973,7 +973,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                   <p class="hint" id="wllama-info"></p>
                   <div id="cloud-box" hidden>
                     <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="cloud-check">Проверить все 5 моделей · 27,9 ГБ</button><span class="ollama-status" id="cloud-status">Не проверено</span></div>
-                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. По умолчанию на всех устройствах (ПК, iPhone, Android) выбрана Qwen2.5 0.5B Q2_K — 0,34 ГБ, самая быстрая загрузка (15–60 с). Если нужны более точные ответы — выберите 1.5B Q4_K_M (0,99 ГБ, ≈1–2 минуты): она тоже скачивается один раз. Любая выбранная модель сохраняется в постоянном кэше браузера (Cache Storage) и при следующем заходе загружается из него за 1–3 секунды, без интернета и без повторного скачивания. Очистить сохранённые модели можно кнопкой «Очистить всё» в разделе «Данные».</p>
+                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. По умолчанию на всех устройствах (ПК, iPhone, Android) выбрана Qwen2.5 0.5B Q2_K — 0,34 ГБ, самая быстрая загрузка (30–60 с). На любом устройстве можно выбрать любую модель из списка: 1.5B Q4_K_M (0,99 ГБ), 3B, 7B, Coder 7B и 14B (12,1 ГБ) — тяжёлым нужно 8–16 ГБ ОЗУ, на телефоне они могут не поместиться в память, но скачивание и запуск поддерживаются. Любая выбранная модель сохраняется в постоянном кэше браузера (Cache Storage) и при следующем заходе загружается из него за 1–3 секунды, без интернета и без повторного скачивания. Очистить сохранённые модели можно кнопкой «Очистить всё» в разделе «Данные».</p>
                   </div>
                   <p class="hint">Движок wllama 4.1 работает в браузере через WebAssembly. В онлайн-версии выбранная модель один раз скачивается с Hugging Face и сохраняется в Cache Storage (повторно не скачивается). Для полностью офлайн-работы на компьютере скачайте сборку 30 ГБ из раздела «Скачать» этого сайта. Локальный провайдер <code>site/llm/</code> в онлайн-версии отключён, чтобы не было ошибок 404.</p>
                 </div>
@@ -18188,12 +18188,8 @@ iPhone проще в использовании и обновляется год
   function applyMobileModelOptions() {
     var sel = $('#wllama-model');
     if (!sel) return;
-    var mob = isMobileDevice();
     Array.prototype.forEach.call(sel.options, function (o) {
-      var c = LLM_MODELS[o.value];
-      if (!c) return;
-      var hide = mob ? (!c.mobileOnly && ['14b', 'coder7b', '7b', '3b'].indexOf(o.value) !== -1) : false;
-      o.hidden = hide; o.disabled = hide;
+      o.hidden = false; o.disabled = false;
     });
   }
   var LLM_ORDER = ['14b', 'coder7b', '7b', '3b', '1.5b'];
@@ -18202,13 +18198,12 @@ iPhone проще в использовании и обновляется год
     var mob = isMobileDevice();
     var isCloud = state.settings.provider === 'cloud';
     if (isCloud && !state.settings.fastDefault) {
-      if (!id || id === '3b' || id === '1.5b' || (mob && ['14b', 'coder7b', '7b'].indexOf(id) !== -1)) id = '0.5b-m';
+      if (!id || id === '3b' || id === '1.5b') id = '0.5b-m';
       state.settings.fastDefault = true;
       state.settings.llmModel = id;
       try { saveState(); } catch (e) {}
     }
-    if (isCloud && mob && (!LLM_MODELS[id] || ['14b', 'coder7b', '7b', '3b'].indexOf(id) !== -1)) id = '0.5b-m';
-    if (isCloud && !mob && !LLM_MODELS[id]) id = '0.5b-m';
+    if (isCloud && !LLM_MODELS[id]) id = '0.5b-m';
     if (!isCloud && !mob && LLM_MODELS[id] && LLM_MODELS[id].mobileOnly) id = id === '1.5b-m' ? '1.5b' : '3b';
     if (!LLM_MODELS[id]) {
       if (!id) {
@@ -18248,7 +18243,8 @@ iPhone проще в использовании и обновляется год
     var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? ('загружается…' + pctText) : 'не загружена');
     var mem = cfg.mem || '≈2 ГБ ОЗУ';
     var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face; постоянный кэш браузера (Cache Storage / OPFS)' : 'источник: папка llm/';
-    var mobNote = cfg.mobileOnly ? ' · мобильная лёгкая модель: быстрее скачивается, меньше занимает ОЗУ и сохраняется в кэше браузера' : (isMobileDevice() && state.settings.provider === 'cloud' ? ' · на телефоне тяжёлые 7B/14B скрыты как слишком тяжёлые' : '');
+    var mobNote = cfg.mobileOnly ? ' · лёгкая модель: быстрее скачивается и меньше занимает ОЗУ' : '';
+    if (isMobileDevice() && (cfg.bytes || 0) > 2600000000) mobNote += ' · тяжёлая модель: нужно ' + mem + ', на телефоне может не хватить памяти, но скачать и попробовать можно';
     var shownLabel = String(cfg.label).replace(' (iPhone)', '');
     el.textContent = 'Выбрано: ' + shownLabel + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + mobNote + '.';
   }
@@ -18261,6 +18257,7 @@ iPhone проще в использовании и обновляется год
       localLlm.loadedId = null;
       localLlm.loadedSource = null;
       localLlm.loadPromise = null;
+      autoPreloadStarted = false;
       try { if (typeof inst.exit === 'function') await inst.exit(); } catch (e) {}
       if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Модель выгружена', '');
       renderLlmInfo();
@@ -18404,7 +18401,7 @@ iPhone проще в использовании и обновляется год
         if (state.settings.provider === 'cloud' && /HTTP 404|нет соединения/.test(emsg)) {
           try { var cc0 = await getCloudCache(); if (cc0) await cc0.delete(cloudCacheKey(cfg)); } catch (e) {}
         }
-        if (state.settings.provider === 'cloud') emsg += (isMobileDevice() ? ' — попробуйте самую лёгкую Qwen2.5 0.5B Q2_K (0,34 ГБ); 7B/14B на телефоне не запустятся.' : ' — проверьте интернет, место на диске и что вкладка не спит; можно выбрать модель полегче (0.5B или 1.5B).');
+        if (state.settings.provider === 'cloud') emsg += (isMobileDevice() ? ' — если не хватило памяти, выберите модель полегче (Qwen2.5 0.5B Q2_K — 0,34 ГБ или 1.5B Q4_K_M — 0,99 ГБ).' : ' — проверьте интернет, место на диске и что вкладка не спит; можно выбрать модель полегче (0.5B или 1.5B).');
         setWllamaStatus('Ошибка загрузки: ' + emsg, 'err');
         renderLlmInfo();
         throw err;
@@ -18415,17 +18412,24 @@ iPhone проще в использовании и обновляется год
     return run;
   }
   var autoPreloadStarted = false;
+  var pendingModelMid = null;
   function startAutoCloudLoad() {
-    if (autoPreloadStarted) return;
     if (state.settings.provider !== 'cloud' || location.protocol === 'file:') return;
+    var wantMid = llmModelId();
+    if (localLlm.loaded && localLlm.loadedId !== wantMid && !localLlm.busy) {
+      autoPreloadStarted = false;
+      unloadLocalModel().then(function () { setTimeout(startAutoCloudLoad, 60); });
+      return;
+    }
+    if (autoPreloadStarted) return;
     if (localLlm.loaded || localLlm.loadPromise) return;
-    var cfg0 = LLM_MODELS[llmModelId()];
-    if (!cfg0 || (cfg0.bytes || 0) > 1000000000) return;
+    var cfg0 = LLM_MODELS[wantMid];
+    if (!cfg0) return;
     autoPreloadStarted = true;
     var run = function () {
       if (state.settings.provider !== 'cloud' || localLlm.loaded || localLlm.loadPromise) return;
       loadLocalModel().then(function () {
-        if (state.settings.provider === 'cloud') toast('Qwen готова — следующие ответы идут через неё', 'ok');
+        if (state.settings.provider === 'cloud' && llmModelId() === wantMid) toast('Модель ' + String(cfg0.label).replace(' (iPhone)', '') + ' готова — следующие ответы идут через неё', 'ok');
       }, function (err) {
         autoPreloadStarted = false;
         console.warn('LUMINA auto preload:', err);
@@ -19604,26 +19608,45 @@ iPhone проще в использовании и обновляется год
     var wllamaModelSel = $('#wllama-model');
     if (wllamaModelSel) {
       wllamaModelSel.addEventListener('change', async function () {
-        if (localLlm.loadPromise) {
-          toast('Дождитесь окончания загрузки текущей модели', 'info');
-          this.value = llmModelId();
-          return;
-        }
         var mid = LLM_MODELS[this.value] ? this.value : (state.settings.provider === 'cloud' ? '0.5b-m' : '7b');
-        state.settings.llmModel = mid;
-        saveState();
         var cfg = LLM_MODELS[mid];
         if (localLlm.busy) {
+          this.value = llmModelId();
           toast('Дождитесь окончания ответа или остановите генерацию', 'info');
           return;
         }
+        if (localLlm.loadPromise) {
+          state.settings.llmModel = mid;
+          saveState();
+          pendingModelMid = mid;
+          renderLlmInfo();
+          toast('Переключусь на ' + cfg.label + ' после завершения текущей загрузки', 'info');
+          var curProm = localLlm.loadPromise;
+          curProm.then(function () {
+            if (pendingModelMid !== mid || llmModelId() !== mid) return;
+            pendingModelMid = null;
+            autoPreloadStarted = false;
+            if (localLlm.instance && localLlm.loadedId !== mid) unloadLocalModel().then(function () { startAutoCloudLoad(); });
+            else if (!localLlm.loaded) startAutoCloudLoad();
+          }, function () { pendingModelMid = null; });
+          return;
+        }
+        state.settings.llmModel = mid;
+        saveState();
         if (localLlm.instance) {
           setWllamaStatus('Выгружаю предыдущую модель…', '');
           await unloadLocalModel();
         }
-        if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — загрузится при первом запросе', '');
+        if (state.settings.provider === 'cloud') {
+          autoPreloadStarted = false;
+          setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — запускаю загрузку в фоне', '');
+          startAutoCloudLoad();
+          if (isMobileDevice() && (cfg.bytes || 0) > 2600000000) toast('Тяжёлая модель: нужно ' + (cfg.mem || '8–16 ГБ ОЗУ') + '; на телефоне может не хватить памяти', 'info');
+        } else {
+          if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — загрузится при первом запросе', '');
+        }
         renderLlmInfo();
-        toast('Модель локальной LLM: ' + cfg.label, 'ok');
+        toast('Модель: ' + cfg.label, 'ok');
       });
     }
     $('#ollama-check').addEventListener('click', checkOllama);
