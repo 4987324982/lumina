@@ -83,8 +83,8 @@ footer a{color:#9fb1e7}
   <h1>LUMINA — <span>весь проект 30 ГБ</span> на бесплатном хостинге</h1>
   <p class="lead">Офлайн-ассистент «всё в одном»: чат, студия изображений, код-студия, база знаний из 774 тем и пять настоящих локальных LLM Qwen2.5 прямо в браузере. Сайт открывается здесь, а 16 частей полной сборки (≈27,9 ГБ) скачиваются с GitHub Releases.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="#download">↓ Скачать все части</a>
-    <a class="btn btn-ghost" href="./lumina-ai.html">Открыть лёгкую версию</a>
+    <a class="btn btn-primary" href="./lumina-ai.html?llm=1">Открыть LUMINA с моделями</a>
+    <a class="btn btn-ghost" href="#download">↓ Скачать все части</a>
     <a class="btn btn-ghost" href="https://github.com/4987324982/lumina/releases/tag/v1.0-full-30gb" rel="noopener">Релиз на GitHub ↗</a>
   </div>
   <div class="stats">
@@ -144,7 +144,7 @@ Get-ChildItem .\lumina-site-30gb-part*.zip | ForEach-Object { Expand-Archive -Li
   <h2>Что внутри и где исходники</h2>
   <p class="sub">В репозитории — лёгкая онлайн-версия, исходный код и документация; тяжёлые файлы моделей вынесены в GitHub Releases.</p>
   <div class="grid">
-    <div class="card"><h3>Лёгкая версия онлайн</h3><p>Один файл <a href="./lumina-ai.html">lumina-ai.html</a> (≈2,3 МБ): чат, графика, код-студия, база знаний — без локальных моделей. Также доступна на <a href="https://neiromozhovay.netlify.app/" rel="noopener">neiromozhovay.netlify.app</a>.</p></div>
+    <div class="card"><h3>Онлайн-версия с пятью LLM</h3><p><a href="./lumina-ai.html?llm=1">lumina-ai.html</a> (≈2,3 МБ): чат, графика, код-студия, база знаний и пять моделей Qwen2.5 — движок wllama лежит на сайте, а все 27,9 ГБ моделей загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Без <code>?llm=1</code> — <a href="./lumina-ai.html">встроенный офлайн-движок</a>. Зеркало: <a href="https://neiromozhovay.netlify.app/" rel="noopener">neiromozhovay.netlify.app</a>.</p></div>
     <div class="card"><h3>Исходники</h3><p>Папка <a href="https://github.com/4987324982/lumina/tree/main/source" rel="noopener">source/</a>: <code>lumina/</code> (HTML/CSS/JS), <code>app/lumina-server.cs</code>, лаунчеры и <a href="https://github.com/4987324982/lumina/blob/main/docs/PROJECT-README.md" rel="noopener">полный README проекта</a>.</p></div>
     <div class="card"><h3>Документация и архивы</h3><p><a href="./assembly/README-PARTS.txt">README-PARTS.txt</a>, <a href="./assembly/SHA256SUMS.txt">SHA256SUMS.txt</a>, <a href="./assembly/MANIFEST.json">MANIFEST.json</a> и <a href="./lumina-changed-sources.zip">lumina-changed-sources.zip</a> (изменённые исходники, ≈0,8 МБ).</p></div>
   </div>
@@ -155,7 +155,7 @@ Get-ChildItem .\lumina-site-30gb-part*.zip | ForEach-Object { Expand-Archive -Li
 
 <section id="docs">
   <h2>Честно о хостинге</h2>
-  <p class="sub">GitHub Pages бесплатно отдаёт статические сайты, но не предназначен для репозиториев в десятки гигабайт. Поэтому сайт-витрина и лёгкое приложение лежат на GitHub Pages, а полная сборка 30 ГБ — в GitHub Releases: по документации GitHub каждый файл релиза должен быть меньше 2 ГиБ, ограничений на общий размер релиза и трафик нет. Модели распространяются на условиях их лицензий: 14B, Coder 7B, 7B и 1.5B — Apache 2.0; 3B Q5_K_M — Qwen Research License (см. <code>NOTICE.txt</code> в сборке).</p>
+  <p class="sub">GitHub Pages бесплатно отдаёт статические сайты, поэтому на нём лежат приложение LUMINA и движок wllama, а полная сборка 27,9 ГБ (16 ZIP-частей) — в GitHub Releases. В онлайн-версии все пять моделей Qwen2.5 подключаются к ИИ: выбранная модель загружается в браузер с Hugging Face (точные копии файлов сборки, открытые репозитории bartowski), кэшируется в OPFS и работает через WebAssembly; кнопка «Проверить все 5 моделей» сверяет наличие всех 27,84 ГБ. Модели распространяются на условиях их лицензий: 14B, Coder 7B, 7B и 1.5B — Apache 2.0; 3B Q5_K_M — Qwen Research License (см. <code>NOTICE.txt</code> в сборке).</p>
 </section>
 </main>
 

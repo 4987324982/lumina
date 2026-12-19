@@ -1,0 +1,62 @@
+LUMINA local LLM bundle
+=======================
+
+This folder contains the offline language model assets used by LUMINA when the
+"Локальная LLM в браузере" provider is selected. All files are served from this
+folder by the LUMINA local server (or by your own web server); no internet
+connection is required at runtime. Models are loaded in the browser via
+WebAssembly (wllama) and cached in the browser's origin-private file system
+(OPFS) after the first load.
+
+1. Qwen2.5-1.5B-Instruct, GGUF Q4_K_M (quantized by bartowski)
+   File: qwen2.5-1.5b-instruct-q4_k_m.gguf
+   Size: 986048768 bytes (940.37 MiB)
+   SHA-256: 1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370
+   Source: https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF
+   Base model: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+   License: Apache License 2.0
+
+2. Qwen2.5-3B-Instruct, GGUF Q5_K_M (quantized by bartowski)
+   File: qwen2.5-3b-instruct-q5_k_m.gguf
+   Size: 2224815264 bytes (2121.75 MiB)
+   SHA-256: e4180cbad78d8848bd10839e7fd07edd573c4a5b01148c2b3f7ce2763a2a0938
+   Source: https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF
+   Base model: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct
+   License: Qwen Research License (qwen-research); see
+   https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE
+
+3. Qwen2.5-7B-Instruct, GGUF Q6_K (quantized by bartowski)
+   File: qwen2.5-7b-instruct-q6_k.gguf
+   Size: 6254199488 bytes (5964.47 MiB)
+   SHA-256: 489138dfed4f04cd6dea56e5a8423e4aa05a0318cce2a4a72250fe1278e97cf8
+   Source: https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF
+   Base model: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct
+   License: Apache License 2.0
+
+4. Qwen2.5-Coder-7B-Instruct, GGUF Q6_K (quantized by bartowski)
+   File: qwen2.5-coder-7b-instruct-q6_k.gguf
+   Size: 6254199584 bytes (5964.47 MiB)
+   SHA-256: 62197abf47f1a46b8d775244024e845e79ce722d5fafe50d00437c955e52046a
+   Source: https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF
+   Base model: https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct
+   License: Apache License 2.0
+
+5. Qwen2.5-14B-Instruct, GGUF Q6_K (quantized by bartowski)
+   File: qwen2.5-14b-instruct-q6_k.gguf
+   Size: 12124684416 bytes (11563.13 MiB)
+   SHA-256: 18cd6b7d5feb00c57ff81ede8f2164ffd86be90dbee9c05bf09ded1ab179740d
+   Source: https://huggingface.co/bartowski/Qwen2.5-14B-Instruct-GGUF
+   Base model: https://huggingface.co/Qwen/Qwen2.5-14B-Instruct
+   License: Apache License 2.0
+
+6. wllama 4.1.0 (WebAssembly binding for llama.cpp)
+   Files: wllama.js, wllama.wasm
+   Source: https://www.npmjs.com/package/@wllama/wllama/v/4.1.0
+   License: MIT (see LICENSE-wllama.txt)
+
+Model selection in LUMINA:
+   14B    -> qwen2.5-14b-instruct-q6_k.gguf        (12.1 GB, best quality, needs ~14-16 GB free RAM)
+   Coder  -> qwen2.5-coder-7b-instruct-q6_k.gguf   (6.3 GB, programming specialist, ~8-10 GB free RAM)
+   7B     -> qwen2.5-7b-instruct-q6_k.gguf         (6.3 GB, universal, ~8-10 GB free RAM)
+   3B     -> qwen2.5-3b-instruct-q5_k_m.gguf       (2.2 GB, balanced, ~4-5 GB free RAM)
+   1.5B   -> qwen2.5-1.5b-instruct-q4_k_m.gguf     (0.99 GB, fastest, ~2 GB free RAM)

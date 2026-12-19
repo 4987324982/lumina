@@ -6,6 +6,26 @@
 <title>LUMINA — локальный ИИ без интернета</title>
 <meta name="description" content="LUMINA — локальный ИИ-ассистент: чат, генерация и обработка изображений, код на 18 языках. Полностью работает без интернета.">
 <meta name="theme-color" content="#06070b">
+<script>
+(function () {
+  try {
+    if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
+    if (window.crossOriginIsolated) { try { sessionStorage.removeItem('lumina-coi-reloaded'); } catch (e) {} return; }
+    if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return;
+    function reloadOnce() {
+      try { if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return; sessionStorage.setItem('lumina-coi-reloaded', '1'); } catch (e) {}
+      location.reload();
+    }
+    navigator.serviceWorker.register('coi-sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+      if (navigator.serviceWorker.controller) { reloadOnce(); return; }
+      navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+      return navigator.serviceWorker.ready.then(function () {
+        if (reg.active) { try { reg.active.postMessage({ type: 'lumina-claim' }); } catch (e) {} }
+      });
+    }).catch(function (e) { console.warn('COI service worker:', e); });
+  } catch (e) {}
+})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b7cff'/%3E%3Cstop offset='1' stop-color='%234cd9ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2308090f'/%3E%3Cpath d='M32 10c1.6 12 8 18.4 20 20-12 1.6-18.4 8-20 20-1.6-12-8-18.4-20-20 12-1.6 18.4-8 20-20z' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>:root{
   --bg:#06070b;--bg-2:#0a0c14;--line:rgba(255,255,255,.075);--line-2:rgba(255,255,255,.14);
@@ -937,6 +957,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                 <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите настоящую локальную LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ, папка <code>site/llm/</code>) — или Ollama на этом компьютере.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
                 <label class="radio-card"><input type="radio" name="provider" value="wllama"><span class="rc-body"><strong>Локальная LLM в браузере · Qwen2.5 14B / Coder / 7B / 3B / 1.5B</strong><small>Пять настоящих моделей из папки <code>llm/</code> (Q6_K / Q5_K_M / Q4_K_M, от 0,99 до 12,1 ГБ). Полностью офлайн, без установки. Запуск через локальный сервер LUMINA-LLM.</small></span></label>
+                <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять настоящих моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (Q6_K / Q5_K_M / Q4_K_M, всего 27,84 ГБ) загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Ничего не нужно устанавливать — выберите модель и напишите сообщение.</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
                   <label class="field-label" for="wllama-model">Модель (переключение с выгрузкой предыдущей)</label>
                   <select class="input" id="wllama-model">
@@ -948,6 +969,10 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                   </select>
                   <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="wllama-load">Загрузить модель</button><span class="ollama-status" id="wllama-status">Не загружена</span></div>
                   <p class="hint" id="wllama-info"></p>
+                  <div id="cloud-box" hidden>
+                    <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="cloud-check">Проверить все 5 моделей · 27,9 ГБ</button><span class="ollama-status" id="cloud-status">Не проверено</span></div>
+                    <p class="hint" id="cloud-info">Пять моделей Qwen2.5 — точные копии файлов офлайн-сборки (27,84 ГБ) — загружаются в браузер с Hugging Face по требованию и кэшируются в OPFS. Первая загрузка 1.5B — ≈1 ГБ, 7B — 6,3 ГБ, 14B — 12,1 ГБ. Для 14B нужно 14–16 ГБ ОЗУ.</p>
+                  </div>
                   <p class="hint">Движок wllama 4.1 и пять моделей Qwen2.5 лежат в <code>site/llm/</code> (всего ≈27,9 ГБ). Модели работают в браузере через WebAssembly, интернет не нужен; первая загрузка 7B занимает около 40 с, 14B — около 80 с, затем модель кэшируется в OPFS браузера. Модели больше 4 ГБ требуют многопоточного wasm — <code>site/LUMINA-LLM.bat</code> поднимает локальный сервер с COOP/COEP и Range-запросами. При открытии одиночного файла из <code>file://</code> провайдер недоступен, отвечает встроенный движок.</p>
                 </div>
                 <label class="radio-card"><input type="radio" name="provider" value="ollama"><span class="rc-body"><strong>Ollama на этом компьютере</strong><small>Настоящая локальная языковая модель через localhost. Интернет не нужен.</small></span></label>
@@ -17743,7 +17768,7 @@ iPhone проще в использовании и обновляется год
     var raw = readRaw();
     if (raw) { state = mergeState(defaultState(), JSON.parse(raw)); hadSavedState = true; }
   } catch (e) { state = defaultState(); hadSavedState = false; }
-  if (!hadSavedState && /[?&]llm=1(?:&|$)/.test(location.search) && location.protocol !== 'file:') state.settings.provider = 'wllama';
+  if (!hadSavedState && /[?&]llm=1(?:&|$)/.test(location.search) && location.protocol !== 'file:') { var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); state.settings.provider = isLocalHost ? 'wllama' : 'cloud'; }
   if (state.activeChatId && !state.chats.some(function (c) { return c.id === state.activeChatId; })) state.activeChatId = null;
 
   var saveTimer = null;
@@ -18119,11 +18144,11 @@ iPhone проще в использовании и обновляется год
   }
 
   var LLM_MODELS = {
-    '14b': { id: '14b', label: 'Qwen2.5 14B Q6_K', file: 'qwen2.5-14b-instruct-q6_k.gguf', mb: 12125, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈14–16 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-14B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
-    'coder7b': { id: 'coder7b', label: 'Qwen2.5 Coder 7B Q6_K', file: 'qwen2.5-coder-7b-instruct-q6_k.gguf', mb: 6254, n_ctx: 8192, n_threads: 8, max_tokens: 768, threadsCap: 8, temp: 0.2, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-Coder-7B-Instruct — специализированной модели для программирования. Отвечай на языке пользователя, пиши рабочий и понятный код в блоках ```язык, объясняй кратко и по делу, не выдумывай фактов и API. Не говори, что ты облачная модель.' },
-    '7b': { id: '7b', label: 'Qwen2.5 7B Q6_K', file: 'qwen2.5-7b-instruct-q6_k.gguf', mb: 6254, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-7B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
-    '3b': { id: '3b', label: 'Qwen2.5 3B Q5_K_M', file: 'qwen2.5-3b-instruct-q5_k_m.gguf', mb: 2225, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈4–5 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-3B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
-    '1.5b': { id: '1.5b', label: 'Qwen2.5 1.5B Q4_K_M', file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', mb: 986, n_ctx: 2048, n_threads: 6, max_tokens: 384, threadsCap: 6, temp: 0.4, mem: '≈2 ГБ ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-1.5B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' }
+    '14b': { id: '14b', label: 'Qwen2.5 14B Q6_K', file: 'qwen2.5-14b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-14B-Instruct-GGUF/resolve/main/Qwen2.5-14B-Instruct-Q6_K.gguf', bytes: 12124684416, mb: 12125, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈14–16 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-14B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
+    'coder7b': { id: 'coder7b', label: 'Qwen2.5 Coder 7B Q6_K', file: 'qwen2.5-coder-7b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-7B-Instruct-Q6_K.gguf', bytes: 6254199584, mb: 6254, n_ctx: 8192, n_threads: 8, max_tokens: 768, threadsCap: 8, temp: 0.2, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-Coder-7B-Instruct — специализированной модели для программирования. Отвечай на языке пользователя, пиши рабочий и понятный код в блоках ```язык, объясняй кратко и по делу, не выдумывай фактов и API. Не говори, что ты облачная модель.' },
+    '7b': { id: '7b', label: 'Qwen2.5 7B Q6_K', file: 'qwen2.5-7b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/main/Qwen2.5-7B-Instruct-Q6_K.gguf', bytes: 6254199488, mb: 6254, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-7B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
+    '3b': { id: '3b', label: 'Qwen2.5 3B Q5_K_M', file: 'qwen2.5-3b-instruct-q5_k_m.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q5_K_M.gguf', bytes: 2224815264, mb: 2225, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈4–5 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-3B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
+    '1.5b': { id: '1.5b', label: 'Qwen2.5 1.5B Q4_K_M', file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf', bytes: 986048768, mb: 986, n_ctx: 2048, n_threads: 6, max_tokens: 384, threadsCap: 6, temp: 0.4, mem: '≈2 ГБ ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-1.5B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' }
   };
   var LLM_ORDER = ['14b', 'coder7b', '7b', '3b', '1.5b'];
   function llmModelId() {
@@ -18140,11 +18165,11 @@ iPhone проще в использовании и обновляется год
     }
     return id;
   }
-  var localLlm = { instance: null, loadPromise: null, loaded: false, loadedId: null, busy: false, abortCtrl: null, mod: null };
+  var localLlm = { instance: null, loadPromise: null, loaded: false, loadedId: null, loadedSource: null, busy: false, abortCtrl: null, mod: null };
+  function isWebLlmProvider(p) { return p === 'wllama' || p === 'cloud'; }
 
   function llmBaseUrl() {
-    var rel = /\/lumina\/(index\.html)?$/.test(String(location.pathname || '')) ? '../site/llm/' : 'llm/';
-    try { return new URL(rel, document.baseURI).href; } catch (e) { return rel; }
+    return new URL('llm/', document.baseURI).href;
   }
   function setWllamaStatus(text, cls) {
     var el = $('#wllama-status');
@@ -18161,7 +18186,8 @@ iPhone проще в использовании и обновляется год
     var threads = Math.max(2, Math.min(cfg.threadsCap, hc));
     var stateText = (localLlm.loaded && localLlm.loadedId === mid) ? 'загружена' : (localLlm.loadPromise ? 'загружается…' : 'не загружена');
     var mem = cfg.mem || '≈2 ГБ ОЗУ';
-    el.textContent = 'Выбрано: ' + cfg.label + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + stateText + '.';
+    var srcText = state.settings.provider === 'cloud' ? 'источник: Hugging Face, кэш OPFS' : 'источник: папка llm/';
+    el.textContent = 'Выбрано: ' + cfg.label + ' · ' + cfg.mb + ' МБ · ' + mem + ' · потоков: ' + threads + ' · ' + srcText + ' · ' + stateText + '.';
   }
   async function unloadLocalModel() {
     if (localLlm.busy) return;
@@ -18170,23 +18196,25 @@ iPhone проще в использовании и обновляется год
       localLlm.instance = null;
       localLlm.loaded = false;
       localLlm.loadedId = null;
+      localLlm.loadedSource = null;
       localLlm.loadPromise = null;
       try { if (typeof inst.exit === 'function') await inst.exit(); } catch (e) {}
-      if (state.settings.provider === 'wllama') setWllamaStatus('Модель выгружена', '');
+      if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Модель выгружена', '');
       renderLlmInfo();
     }
   }
   function loadLocalModel(onProgress) {
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
-    if (localLlm.loaded && localLlm.instance && localLlm.loadedId === mid) return Promise.resolve(localLlm.instance);
+    var srcKey = state.settings.provider + ':' + mid;
+    if (localLlm.loaded && localLlm.instance && localLlm.loadedId === mid && localLlm.loadedSource === srcKey) return Promise.resolve(localLlm.instance);
     if (localLlm.loadPromise) return localLlm.loadPromise;
     if (location.protocol === 'file:') return Promise.reject(new Error('для локальной LLM запустите LUMINA через локальный сервер: site/LUMINA-LLM.bat'));
     if (typeof WebAssembly !== 'object') return Promise.reject(new Error('браузер не поддерживает WebAssembly'));
     var base = llmBaseUrl();
     var run = (async function () {
       try {
-        if (localLlm.instance) { var old = localLlm.instance; localLlm.instance = null; localLlm.loaded = false; localLlm.loadedId = null; try { if (typeof old.exit === 'function') await old.exit(); } catch (e) {} }
+        if (localLlm.instance) { var old = localLlm.instance; localLlm.instance = null; localLlm.loaded = false; localLlm.loadedId = null; localLlm.loadedSource = null; try { if (typeof old.exit === 'function') await old.exit(); } catch (e) {} }
         setWllamaStatus('Загружаю движок wllama…', '');
         if (!localLlm.mod) {
           var importModule = new Function('u', 'return import(u);');
@@ -18195,9 +18223,10 @@ iPhone проще в использовании и обновляется год
         var mod = localLlm.mod;
         var w = new mod.Wllama({ default: base + 'wllama.wasm' }, { suppressNativeLog: true, logger: mod.LoggerWithoutDebug });
         if (typeof w.setCompat === 'function') w.setCompat(null);
-        setWllamaStatus('Загружаю модель ' + cfg.label + ' (' + cfg.mb + ' МБ)…', '');
+        var modelUrl = state.settings.provider === 'cloud' ? cfg.remote : (base + cfg.file);
+        setWllamaStatus('Загружаю модель ' + cfg.label + ' (' + cfg.mb + ' МБ' + (state.settings.provider === 'cloud' ? ' из сети, первый раз' : '') + ')…', '');
         var hc = navigator.hardwareConcurrency || 4;
-        await w.loadModelFromUrl(base + cfg.file, {
+        await w.loadModelFromUrl(modelUrl, {
           n_ctx: cfg.n_ctx,
           n_threads: Math.max(2, Math.min(cfg.threadsCap, hc)),
           n_gpu_layers: 0,
@@ -18212,6 +18241,7 @@ iPhone проще в использовании и обновляется год
         localLlm.instance = w;
         localLlm.loaded = true;
         localLlm.loadedId = mid;
+        localLlm.loadedSource = srcKey;
         localLlm.loadPromise = null;
         setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
         renderLlmInfo();
@@ -18221,6 +18251,7 @@ iPhone проще в использовании и обновляется год
         localLlm.instance = null;
         localLlm.loaded = false;
         localLlm.loadedId = null;
+        localLlm.loadedSource = null;
         setWllamaStatus('Ошибка загрузки: ' + ((err && err.message) || err), 'err');
         renderLlmInfo();
         throw err;
@@ -18316,7 +18347,7 @@ iPhone проще в использовании и обновляется год
     await sleep(state.settings.motion ? 380 : 20);
     var reply;
     var useOllama = state.settings.provider === 'ollama' && state.settings.ollamaModel && !imageDataUrl;
-    var useWllama = state.settings.provider === 'wllama' && !imageDataUrl;
+    var useWllama = isWebLlmProvider(state.settings.provider) && !imageDataUrl;
     if (ui.stopRequested) {
       asst.pending = false; asst.text = 'Генерация остановлена.'; asst.tools = ['stopped'];
       finishReply(chat, asst, idx, null);
@@ -18353,7 +18384,9 @@ iPhone проще в использовании и обновляется год
         reply = fbLocal;
         var llmNotice = location.protocol === 'file:'
           ? '*Локальная LLM недоступна: модели Qwen2.5 14B, Coder 7B, 7B, 3B и 1.5B работают только при запуске через site/LUMINA-LLM.bat (локальный сервер). Отвечаю встроенным офлайн-движком.*\n\n'
-          : '*Локальная LLM недоступна (' + errMsg + '). Проверьте папку site/llm и повторите запрос. Отвечаю встроенным офлайн-движком.*\n\n';
+          : (state.settings.provider === 'cloud'
+            ? '*Онлайн-LLM недоступна (' + errMsg + '). Проверьте соединение с интернетом и повторите запрос (модели загружаются с Hugging Face один раз и кэшируются в OPFS). Отвечаю встроенным офлайн-движком.*\n\n'
+            : '*Локальная LLM недоступна (' + errMsg + '). Проверьте папку site/llm и повторите запрос. Отвечаю встроенным офлайн-движком.*\n\n');
         reply.text = llmNotice + reply.text;
         reply.tools = ['wllama:offline'].concat(reply.tools || []);
         toast('Локальная LLM недоступна — отвечает встроенный движок', 'info');
@@ -18362,7 +18395,7 @@ iPhone проще в использовании и обновляется год
       if (state.settings.provider === 'ollama' && !state.settings.ollamaModel) {
         toast('Модель Ollama не выбрана — отвечает встроенный движок', 'info');
       }
-      if (state.settings.provider === 'wllama' && imageDataUrl) {
+      if (isWebLlmProvider(state.settings.provider) && imageDataUrl) {
         toast('Локальная LLM не разбирает изображения — отвечает встроенный движок', 'info');
       }
       try {
@@ -19205,19 +19238,21 @@ iPhone проще в использовании и обновляется год
     }).join('');
   }
   function syncSettingsUI() {
-    if (['builtin', 'ollama', 'wllama'].indexOf(state.settings.provider) === -1) state.settings.provider = 'builtin';
+    if (['builtin', 'ollama', 'wllama', 'cloud'].indexOf(state.settings.provider) === -1) state.settings.provider = 'builtin';
     $$('input[name="provider"]').forEach(function (r) { r.checked = r.value === state.settings.provider; });
     $('#ollama-box').hidden = state.settings.provider !== 'ollama';
     var wbox = $('#wllama-box');
-    if (wbox) wbox.hidden = state.settings.provider !== 'wllama';
+    if (wbox) wbox.hidden = !isWebLlmProvider(state.settings.provider);
+    var cbox = $('#cloud-box'); if (cbox) cbox.hidden = state.settings.provider !== 'cloud';
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
     var llmSel = $('#wllama-model');
     if (llmSel) llmSel.value = mid;
     if (!localLlm.loadPromise && !localLlm.busy) {
       if (state.settings.provider === 'wllama' && location.protocol === 'file:') setWllamaStatus('Нужен локальный сервер: site/LUMINA-LLM.bat', 'err');
+      else if (state.settings.provider === 'cloud' && location.protocol === 'file:') setWllamaStatus('Онлайн-LLM: откройте сайт по https', 'err');
       else if (localLlm.loaded && localLlm.loadedId === mid) setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
-      else setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
+      else setWllamaStatus((state.settings.provider === 'cloud' ? 'Онлайн-LLM' : 'Не загружена') + ' — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
     }
     renderLlmInfo();
     $('#set-motion').checked = !!state.settings.motion;
@@ -19330,17 +19365,29 @@ iPhone проще в использовании и обновляется год
         state.settings.provider = this.value;
         $('#ollama-box').hidden = this.value !== 'ollama';
         var wbox = $('#wllama-box');
-        if (wbox) wbox.hidden = this.value !== 'wllama';
+        if (wbox) wbox.hidden = !isWebLlmProvider(this.value);
+        var cbox = $('#cloud-box'); if (cbox) cbox.hidden = this.value !== 'cloud';
         saveState();
         if (this.value === 'ollama') {
           setOllamaStatus(state.settings.ollamaModel ? 'Выбрана модель: ' + state.settings.ollamaModel : 'Не проверено', '');
           toast('Ollama: проверьте соединение и выберите модель', 'info');
-        } else if (this.value === 'wllama') {
+        } else if (isWebLlmProvider(this.value)) {
           var mid = llmModelId();
           var cfg = LLM_MODELS[mid];
-          if (location.protocol === 'file:') {
+          if (this.value === 'wllama' && location.protocol === 'file:') {
             setWllamaStatus('Нужен локальный сервер: site/LUMINA-LLM.bat', 'err');
             toast('Локальная LLM не работает из file:// — запустите site/LUMINA-LLM.bat', 'info');
+          } else if (this.value === 'cloud') {
+            if (location.protocol === 'file:') {
+              setWllamaStatus('Онлайн-LLM: откройте сайт по https', 'err');
+              toast('Онлайн-LLM работает только по https', 'info');
+            } else if (localLlm.loaded && localLlm.loadedId === mid && localLlm.loadedSource === 'cloud:' + mid) {
+              setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
+              toast('Включена онлайн-LLM ' + cfg.label, 'ok');
+            } else {
+              setWllamaStatus('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится из сети при первом запросе', '');
+              toast('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', 'info');
+            }
           } else if (localLlm.loaded && localLlm.loadedId === mid) {
             setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
             toast('Включена локальная LLM ' + cfg.label, 'ok');
@@ -19348,6 +19395,7 @@ iPhone проще в использовании и обновляется год
             setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
             toast('Локальная LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', 'info');
           }
+          if (localLlm.instance && !localLlm.busy && localLlm.loadedSource && localLlm.loadedSource !== this.value + ':' + mid) unloadLocalModel();
           renderLlmInfo();
         } else {
           toast('Включён встроенный офлайн-движок', 'ok');
@@ -19374,7 +19422,7 @@ iPhone проще в использовании и обновляется год
           setWllamaStatus('Выгружаю предыдущую модель…', '');
           await unloadLocalModel();
         }
-        if (state.settings.provider === 'wllama') setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — загрузится при первом запросе', '');
+        if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — загрузится при первом запросе', '');
         renderLlmInfo();
         toast('Модель локальной LLM: ' + cfg.label, 'ok');
       });
@@ -19396,6 +19444,31 @@ iPhone проще в использовании и обновляется год
           toast('Не удалось загрузить модель: ' + ((err && err.message) || err), 'err');
         }
         btn.disabled = false;
+      });
+    }
+    var cloudCheckBtn = $('#cloud-check');
+    if (cloudCheckBtn) {
+      cloudCheckBtn.addEventListener('click', async function () {
+        var btn = this, statusEl = $('#cloud-status'), infoEl = $('#cloud-info');
+        btn.disabled = true;
+        statusEl.textContent = 'Проверяю 5 моделей…';
+        statusEl.className = 'ollama-status';
+        var rows = [], okCount = 0, totalBytes = 0;
+        for (var i = 0; i < LLM_ORDER.length; i++) {
+          var cfg = LLM_MODELS[LLM_ORDER[i]];
+          try {
+            var res = await fetch(cfg.remote, { method: 'HEAD', cache: 'no-store' });
+            var len = Number(res.headers.get('content-length') || 0);
+            var ok = res.ok && len === cfg.bytes;
+            if (ok) { okCount++; totalBytes += len; }
+            rows.push((ok ? '✓' : '✗') + ' ' + cfg.label + ' — ' + (ok ? (len / 1000000000).toFixed(2).replace('.', ',') + ' ГБ' : 'недоступна (HTTP ' + res.status + ')'));
+          } catch (e) { rows.push('✗ ' + cfg.label + ' — ошибка сети'); }
+        }
+        statusEl.textContent = 'Доступно ' + okCount + ' из 5 · ' + (totalBytes / 1000000000).toFixed(2).replace('.', ',') + ' ГБ';
+        statusEl.className = 'ollama-status ' + (okCount === 5 ? 'ok' : 'err');
+        infoEl.innerHTML = rows.join('<br>');
+        btn.disabled = false;
+        toast('Проверка моделей: доступно ' + okCount + ' из 5', okCount === 5 ? 'ok' : 'err');
       });
     }
     $('#set-motion').addEventListener('change', function () {
