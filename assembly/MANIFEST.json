@@ -1,0 +1,332 @@
+{
+  "parts": [
+    {
+      "file": "lumina-site-30gb-part01-core.zip",
+      "size": 1760320966,
+      "sha256": "f946f99de36c6d28acac09f6bf96d1683850bed62b0121d8eabf09760ff56cd6",
+      "entries": [
+        {
+          "path": "index.html",
+          "size": 3320
+        },
+        {
+          "path": "lumina-ai.html",
+          "size": 2313820
+        },
+        {
+          "path": "manifest.webmanifest",
+          "size": 1085
+        },
+        {
+          "path": "sw.js",
+          "size": 1265
+        },
+        {
+          "path": "LUMINA-LLM.bat",
+          "size": 616
+        },
+        {
+          "path": "lumina-server.exe",
+          "size": 13312
+        },
+        {
+          "path": "llm/NOTICE.txt",
+          "size": 3197
+        },
+        {
+          "path": "llm/SHA256SUMS.txt",
+          "size": 654
+        },
+        {
+          "path": "llm/LICENSE-wllama.txt",
+          "size": 1071
+        },
+        {
+          "path": "llm/wllama.js",
+          "size": 117737
+        },
+        {
+          "path": "llm/wllama.wasm",
+          "size": 10126184
+        },
+        {
+          "path": "JOIN-MODELS.bat",
+          "size": 280
+        },
+        {
+          "path": "JOIN-MODELS.ps1",
+          "size": 3039
+        },
+        {
+          "path": "JOIN-MODELS.py",
+          "size": 3201
+        },
+        {
+          "path": "README-PARTS.txt",
+          "size": 1874
+        },
+        {
+          "path": "MANIFEST.json",
+          "size": 2261
+        },
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part007",
+          "size": 1324684416,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part007"
+        },
+        {
+          "path": "llm/_parts/qwen2.5-3b-instruct-q5_k_m.gguf.part002",
+          "size": 424815264,
+          "chunk": "qwen2.5-3b-instruct-q5_k_m.gguf.part002"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part02.zip",
+      "size": 1800000196,
+      "sha256": "257ca6cb2103c169cc4624e7daf7ec78bfe27f757198d33ed379f57f86667c3a",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part001",
+          "size": 1800000000,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part001"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part03.zip",
+      "size": 1800000196,
+      "sha256": "69a3ca92316dd5a41908c0df8801580d302701a4d2cd1f062a847fcd34bab313",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part002",
+          "size": 1800000000,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part002"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part04.zip",
+      "size": 1800000196,
+      "sha256": "8d13c667e03c1cac93e2e502ece0e0896f16ba8137caabf2aaa3d8a390e4411e",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part003",
+          "size": 1800000000,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part003"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part05.zip",
+      "size": 1800000196,
+      "sha256": "bc1f5e525af54d6fdf07fcd00c45abaf1cf5bf5ae381a1bc45ff62accf03ad5d",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part004",
+          "size": 1800000000,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part004"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part06.zip",
+      "size": 1800000196,
+      "sha256": "3bfabedf7fe13b4758ebdd706c4fab28a27ec46d2d4ae005494ff21a44b308f3",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part005",
+          "size": 1800000000,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part005"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part07.zip",
+      "size": 1800000196,
+      "sha256": "cdf530d20ee95142327147c23b5e2f8e8ea2d724c588a12715c409781a3d7e14",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-14b-instruct-q6_k.gguf.part006",
+          "size": 1800000000,
+          "chunk": "qwen2.5-14b-instruct-q6_k.gguf.part006"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part08.zip",
+      "size": 1800000206,
+      "sha256": "92aec455eac39276482a75cd102aafea9e072fa8d6546f6befd9d29ac6881b0c",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-coder-7b-instruct-q6_k.gguf.part001",
+          "size": 1800000000,
+          "chunk": "qwen2.5-coder-7b-instruct-q6_k.gguf.part001"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part09.zip",
+      "size": 1800000206,
+      "sha256": "05e325c9ea6f059bc5b1337b50da4b6bc02f7128d40eee11973c71960ffec0c6",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-coder-7b-instruct-q6_k.gguf.part002",
+          "size": 1800000000,
+          "chunk": "qwen2.5-coder-7b-instruct-q6_k.gguf.part002"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part10.zip",
+      "size": 1800000206,
+      "sha256": "1f685324347f51afe802e257d9d4a8ba5608fdf980a7fa17bfa71435e5e8f9f9",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-coder-7b-instruct-q6_k.gguf.part003",
+          "size": 1800000000,
+          "chunk": "qwen2.5-coder-7b-instruct-q6_k.gguf.part003"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part11.zip",
+      "size": 1800000194,
+      "sha256": "06b042ea82070374b6d653967f5ffd8c9933b0883bbd092b891bef409670c0e8",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-7b-instruct-q6_k.gguf.part001",
+          "size": 1800000000,
+          "chunk": "qwen2.5-7b-instruct-q6_k.gguf.part001"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part12.zip",
+      "size": 1800000194,
+      "sha256": "32161c93e92c01e2a50d2ee547e391f9cd1444f025a4f50c6a671d10366ef21b",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-7b-instruct-q6_k.gguf.part002",
+          "size": 1800000000,
+          "chunk": "qwen2.5-7b-instruct-q6_k.gguf.part002"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part13.zip",
+      "size": 1800000194,
+      "sha256": "0f926b2c0597e8d2d4312105a3741a29cbe6f9ebd63243a551ef30fa79eea356",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-7b-instruct-q6_k.gguf.part003",
+          "size": 1800000000,
+          "chunk": "qwen2.5-7b-instruct-q6_k.gguf.part003"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part14.zip",
+      "size": 1800000198,
+      "sha256": "bf551fdf28b29a7883eb754c8e3a693c1016431cf5f74fa4ab5ef9aaa6d1c3d9",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-3b-instruct-q5_k_m.gguf.part001",
+          "size": 1800000000,
+          "chunk": "qwen2.5-3b-instruct-q5_k_m.gguf.part001"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part15.zip",
+      "size": 986048970,
+      "sha256": "9a8267aa91e921e4a9d1b78bb15b98c39938f08d82f29cd25c747c7ccebd5281",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-1.5b-instruct-q4_k_m.gguf.part001",
+          "size": 986048768,
+          "chunk": "qwen2.5-1.5b-instruct-q4_k_m.gguf.part001"
+        }
+      ]
+    },
+    {
+      "file": "lumina-site-30gb-part16.zip",
+      "size": 1708399450,
+      "sha256": "2d52d102d39a662070561bfa4815a010a2cc310d8d9c401dd1350aef78af4280",
+      "entries": [
+        {
+          "path": "llm/_parts/qwen2.5-coder-7b-instruct-q6_k.gguf.part004",
+          "size": 854199584,
+          "chunk": "qwen2.5-coder-7b-instruct-q6_k.gguf.part004"
+        },
+        {
+          "path": "llm/_parts/qwen2.5-7b-instruct-q6_k.gguf.part004",
+          "size": 854199488,
+          "chunk": "qwen2.5-7b-instruct-q6_k.gguf.part004"
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "file": "qwen2.5-14b-instruct-q6_k.gguf",
+      "path": "llm/qwen2.5-14b-instruct-q6_k.gguf",
+      "size": 12124684416,
+      "sha256": "18cd6b7d5feb00c57ff81ede8f2164ffd86be90dbee9c05bf09ded1ab179740d",
+      "chunks": [
+        "qwen2.5-14b-instruct-q6_k.gguf.part001",
+        "qwen2.5-14b-instruct-q6_k.gguf.part002",
+        "qwen2.5-14b-instruct-q6_k.gguf.part003",
+        "qwen2.5-14b-instruct-q6_k.gguf.part004",
+        "qwen2.5-14b-instruct-q6_k.gguf.part005",
+        "qwen2.5-14b-instruct-q6_k.gguf.part006",
+        "qwen2.5-14b-instruct-q6_k.gguf.part007"
+      ]
+    },
+    {
+      "file": "qwen2.5-coder-7b-instruct-q6_k.gguf",
+      "path": "llm/qwen2.5-coder-7b-instruct-q6_k.gguf",
+      "size": 6254199584,
+      "sha256": "62197abf47f1a46b8d775244024e845e79ce722d5fafe50d00437c955e52046a",
+      "chunks": [
+        "qwen2.5-coder-7b-instruct-q6_k.gguf.part001",
+        "qwen2.5-coder-7b-instruct-q6_k.gguf.part002",
+        "qwen2.5-coder-7b-instruct-q6_k.gguf.part003",
+        "qwen2.5-coder-7b-instruct-q6_k.gguf.part004"
+      ]
+    },
+    {
+      "file": "qwen2.5-7b-instruct-q6_k.gguf",
+      "path": "llm/qwen2.5-7b-instruct-q6_k.gguf",
+      "size": 6254199488,
+      "sha256": "489138dfed4f04cd6dea56e5a8423e4aa05a0318cce2a4a72250fe1278e97cf8",
+      "chunks": [
+        "qwen2.5-7b-instruct-q6_k.gguf.part001",
+        "qwen2.5-7b-instruct-q6_k.gguf.part002",
+        "qwen2.5-7b-instruct-q6_k.gguf.part003",
+        "qwen2.5-7b-instruct-q6_k.gguf.part004"
+      ]
+    },
+    {
+      "file": "qwen2.5-3b-instruct-q5_k_m.gguf",
+      "path": "llm/qwen2.5-3b-instruct-q5_k_m.gguf",
+      "size": 2224815264,
+      "sha256": "e4180cbad78d8848bd10839e7fd07edd573c4a5b01148c2b3f7ce2763a2a0938",
+      "chunks": [
+        "qwen2.5-3b-instruct-q5_k_m.gguf.part001",
+        "qwen2.5-3b-instruct-q5_k_m.gguf.part002"
+      ]
+    },
+    {
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "path": "llm/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "size": 986048768,
+      "sha256": "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
+      "chunks": [
+        "qwen2.5-1.5b-instruct-q4_k_m.gguf.part001"
+      ]
+    }
+  ],
+  "total_parts": 16,
+  "chunk_size": 1800000000
+}
