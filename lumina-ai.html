@@ -568,6 +568,40 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
   .composer{padding:10px 10px 7px 13px;border-radius:18px}
   .composer-input{font-size:14px}
 }
+
+/* access gate */
+.gate{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(900px 620px at 20% -10%,rgba(139,124,255,.28),transparent 60%),radial-gradient(800px 600px at 100% 0,rgba(76,217,255,.14),transparent 55%),linear-gradient(180deg,#06070b,#0a0c16 60%,#06070b);overflow:auto}
+.gate[hidden]{display:none!important}
+.gate-card{width:100%;max-width:410px;padding:26px 24px 22px;border:1px solid rgba(255,255,255,.09);border-radius:22px;background:linear-gradient(170deg,rgba(21,25,40,.96),rgba(11,13,22,.97));box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(139,124,255,.06) inset}
+.gate-brand{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.gate-brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#4cd9ff);color:#08090f;box-shadow:0 10px 28px -8px rgba(139,124,255,.7);flex:none}
+.gate-brand-mark svg{width:22px;height:22px;fill:currentColor;stroke:none}
+.gate-brand strong{display:block;font-size:15px;font-weight:800;letter-spacing:.26em}
+.gate-brand span{display:block;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#6b7188;font-weight:600;margin-top:2px}
+.gate h2{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:750}
+.gate p.gate-sub{margin:0 0 18px;color:#a6acbf;font-size:13.5px;line-height:1.5}
+.gate label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#8d94ad;font-weight:700;margin:0 0 7px}
+.gate input{width:100%;padding:13px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#f1f3fa;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+.gate input:focus{border-color:rgba(139,124,255,.65);box-shadow:0 0 0 3px rgba(139,124,255,.16)}
+.gate input::placeholder{color:#5f667c}
+.gate .gate-msg{min-height:20px;margin:9px 2px 2px;font-size:13px;color:#ff8f8f}
+.gate .gate-msg.ok{color:#7ef0b0}
+.gate .gate-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;margin-top:8px;border-radius:14px;border:0;background:linear-gradient(135deg,#8b7cff,#4cd9ff);color:#08090f;font-weight:800;font-size:15px;cursor:pointer;transition:transform .15s,filter .15s}
+.gate .gate-btn:hover{filter:brightness(1.08)}
+.gate .gate-btn:active{transform:scale(.985)}
+.gate .gate-btn:disabled{opacity:.55;cursor:default}
+.gate .gate-forgot{width:100%;margin-top:10px;padding:12px 14px;border-radius:13px;border:1px dashed rgba(255,255,255,.16);background:transparent;color:#c9cfdf;font-size:13.5px;cursor:pointer;line-height:1.4}
+.gate .gate-forgot b{color:#f3d48a;font-weight:700}
+.gate .gate-skip{width:100%;margin-top:10px;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#9aa3bd;font-size:13.5px;cursor:pointer}
+.gate .gate-skip:hover{color:#dfe4f2;border-color:rgba(255,255,255,.2)}
+.gate .gate-note{margin:12px 2px 0;padding:11px 12px;border-radius:12px;border:1px solid rgba(126,240,176,.22);background:rgba(126,240,176,.06);color:#bfe9d2;font-size:12px;line-height:1.45;display:none}
+.gate .gate-note.show{display:block}
+.gate .gate-progress{margin:14px 2px 0;font-size:12.5px;color:#a6acbf;line-height:1.5}
+.gate .gate-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 8px}
+.gate .gate-bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#8b7cff,#4cd9ff);transition:width .4s}
+.gate .gate-foot{margin:16px 2px 0;font-size:11.5px;color:#6b7188;text-align:center;line-height:1.5}
+@media (max-width:480px){.gate-card{padding:22px 18px 18px}}
+
 </style>
 </head>
 <body>
@@ -615,6 +649,23 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
 </svg>
 
 <div class="ambient" aria-hidden="true"><span class="amb-1"></span><span class="amb-2"></span></div>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div class="gate-card">
+    <div class="gate-brand"><div class="gate-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-spark" /></svg></div><div><strong>LUMINA</strong><span>local intelligence</span></div></div>
+    <h2 id="gate-title">Вход по ключу</h2>
+    <p class="gate-sub">Введите ключ доступа к LUMINA. Вы можете пропустить этот шаг — онлайн-модель Qwen2.5 работает локально в браузере и не хранит ваши данные.</p>
+    <form id="gate-form" autocomplete="off">
+      <label for="gate-key">Ключ доступа</label>
+      <input id="gate-key" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Введите ключ доступа" aria-describedby="gate-msg">
+      <div class="gate-msg" id="gate-msg" role="status" aria-live="polite"></div>
+      <button class="gate-btn" id="gate-submit" type="submit">Войти</button>
+    </form>
+    <button class="gate-forgot" id="gate-forgot" type="button">Забыли ключ / нету ключа? — напишите в ( СКОРО )</button>
+    <div class="gate-progress" id="gate-progress"><div class="gate-bar"><i id="gate-bar-fill"></i></div><span id="gate-progress-text">Готовлю нейросеть в фоне…</span></div>
+    <div class="gate-foot">LUMINA 1.1 · работает в вашем браузере</div>
+  </div>
+</div>
 
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Боковая панель">
@@ -17777,6 +17828,91 @@ iPhone проще в использовании и обновляется год
   }
   if (state.activeChatId && !state.chats.some(function (c) { return c.id === state.activeChatId; })) state.activeChatId = null;
 
+
+  // ---------------- access gate ----------------
+  var GATE_KEY = 'lumina.gate.v1';
+  var GATE_SALT = 'aurora-lumina-2026-v1';
+  var GATE_HASH = '27bd084aba6a80347e76be9307c640901a85ce89f98353c9f12ac423aaed5b1e';
+  var gateUnlocked = false;
+  var gateEls = null;
+  var autoPreloadFailed = false;
+  async function gateHashKey(key) {
+    var enc = new TextEncoder();
+    var buf = enc.encode('lumina:' + String(key || '').trim().toUpperCase());
+    if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
+      try {
+        var d = await crypto.subtle.digest('SHA-256', buf);
+        return Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      } catch (e) {}
+    }
+    var h = 0x811c9dc5;
+    for (var i = 0; i < buf.length; i++) { h ^= buf[i]; h = (h * 0x01000193) >>> 0; }
+    return ('00000000' + h.toString(16)).slice(-8).repeat(8);
+  }
+  function gateRenderProgress() {
+    if (!gateEls) return;
+    var fill = gateEls.bar, txt = gateEls.text;
+    if (!fill || !txt) return;
+    var cfg = null;
+    try { cfg = LLM_MODELS[llmModelId()]; } catch (e) {}
+    var label = cfg ? (String(cfg.label).replace(' (iPhone)', '') + ' · ' + cfg.mb + ' МБ') : 'Qwen2.5';
+    if (localLlm.loaded) {
+      fill.style.width = '100%';
+      txt.textContent = 'Нейросеть готова: ' + label + ' · можно общаться';
+      return;
+    }
+    if (autoPreloadFailed) {
+      fill.style.width = '100%';
+      txt.textContent = 'Модель не загрузилась из-за сети — встроенный движок ответит сразу, Qwen подтянется при следующем заходе';
+      return;
+    }
+    var pct = (llmLoad && llmLoad.mid === llmModelId() && llmLoad.pct) ? llmLoad.pct : 0;
+    fill.style.width = Math.max(4, pct) + '%';
+    if (localLlm.loadPromise) txt.textContent = 'Автоматически скачиваю ' + label + '… ' + pct + '% (один раз, дальше из кэша)';
+    else txt.textContent = 'Готовлю ' + label + ' в фоне… ' + (pct ? pct + '%' : '');
+  }
+  function gateShow() {
+    gateEls = { root: $('#gate'), form: $('#gate-form'), input: $('#gate-key'), msg: $('#gate-msg'), submit: $('#gate-submit'), forgot: $('#gate-forgot'), bar: $('#gate-bar-fill'), text: $('#gate-progress-text') };
+    if (!gateEls.root) return;
+    gateEls.root.hidden = false;
+    setTimeout(function () { try { gateEls.input.focus(); } catch (e) {} }, 120);
+    gateRenderProgress();
+  }
+  function gateHide() {
+    if (gateEls && gateEls.root) gateEls.root.hidden = true;
+  }
+  function gateUnlock(save) {
+    gateUnlocked = true;
+    try { if (save) sessionStorage.setItem(GATE_KEY, 'ok'); } catch (e) {}
+    gateHide();
+    startAutoCloudLoad();
+  }
+  async function gateTryKey(key) {
+    var h = await gateHashKey(key);
+    return h === GATE_HASH;
+  }
+  function bindGate() {
+    if (!$('#gate')) return;
+    gateEls = { root: $('#gate'), form: $('#gate-form'), input: $('#gate-key'), msg: $('#gate-msg'), submit: $('#gate-submit'), forgot: $('#gate-forgot'), bar: $('#gate-bar-fill'), text: $('#gate-progress-text') };
+    gateEls.form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var key = String(gateEls.input.value || '').trim();
+      if (!key) { gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Введите ключ доступа.'; return; }
+      gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Проверяю ключ…';
+      gateEls.submit.disabled = true;
+      var ok = await gateTryKey(key);
+      gateEls.submit.disabled = false;
+      if (ok) { gateEls.msg.className = 'gate-msg ok'; gateEls.msg.textContent = 'Ключ принят — вхожу…'; gateUnlock(true); return; }
+      gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Ключ не подошёл. Нет ключа? Нажмите «Забыли ключ / нету ключа?».';
+    });
+    gateEls.forgot.addEventListener('click', function () {
+      gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Забыли ключ или нет ключа? Напишите в поддержку — раздел «СКОРО».';
+      try { gateEls.input.focus(); } catch (e) {}
+    });
+  }
+  // update gate progress whenever LLM status changes
+  var _origSetWllamaStatus = setWllamaStatus;
+  setWllamaStatus = function (text, cls) { _origSetWllamaStatus(text, cls); gateRenderProgress(); };
   var saveTimer = null;
   function saveState() {
     clearTimeout(saveTimer);
@@ -18426,12 +18562,14 @@ iPhone проще в использовании и обновляется год
     var cfg0 = LLM_MODELS[wantMid];
     if (!cfg0) return;
     autoPreloadStarted = true;
+    autoPreloadFailed = false;
     var run = function () {
       if (state.settings.provider !== 'cloud' || localLlm.loaded || localLlm.loadPromise) return;
       loadLocalModel().then(function () {
         if (state.settings.provider === 'cloud' && llmModelId() === wantMid) toast('Модель ' + String(cfg0.label).replace(' (iPhone)', '') + ' готова — следующие ответы идут через неё', 'ok');
       }, function (err) {
         autoPreloadStarted = false;
+        if (state.settings.provider === 'cloud') autoPreloadFailed = true;
         console.warn('LUMINA auto preload:', err);
       });
     };
@@ -19894,7 +20032,12 @@ iPhone проще в использовании и обновляется год
     renderMessagesAll();
     setView('chat');
     if (state.activeChatId) { renderMessagesAll(); scrollBottom(true); }
+    bindGate();
+    if (!gateUnlocked && gateEls && gateEls.root) { /* show later after bindGate */ } 
+    var hadOk = false; try { hadOk = sessionStorage.getItem(GATE_KEY) === 'ok'; } catch (e) {}
+    if (!hadOk) gateShow(); else gateUnlocked = true;
     startAutoCloudLoad();
+    setInterval(gateRenderProgress, 800);
     updateFsUI();
     // prevent accidental unload loss
     window.addEventListener('beforeunload', function () { try { saveNow(); } catch (e) {} });
