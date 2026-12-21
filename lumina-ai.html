@@ -657,7 +657,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
     <p class="gate-sub">Введите ключ доступа к LUMINA. Вы можете пропустить этот шаг — онлайн-модель Qwen2.5 работает локально в браузере и не хранит ваши данные.</p>
     <form id="gate-form" autocomplete="off">
       <label for="gate-key">Ключ доступа</label>
-      <input id="gate-key" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Введите ключ доступа" aria-describedby="gate-msg">
+      <input id="gate-key" type="password" name="lumina-key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите ключ доступа" aria-describedby="gate-msg">
       <div class="gate-msg" id="gate-msg" role="status" aria-live="polite"></div>
       <button class="gate-btn" id="gate-submit" type="submit">Войти</button>
     </form>
@@ -17831,23 +17831,47 @@ iPhone проще в использовании и обновляется год
 
   // ---------------- access gate ----------------
   var GATE_KEY = 'lumina.gate.v1';
-  var GATE_SALT = 'aurora-lumina-2026-v1';
-  var GATE_HASH = '27bd084aba6a80347e76be9307c640901a85ce89f98353c9f12ac423aaed5b1e';
+  var GATE_SALT1 = 'lumina-aura-salt-2026-v2';
+  var GATE_SALT2 = 'browser-local-7f3a9c1e';
+  var GATE_HASHES = [
+    '73f5b7dd0d9694c55a1a703997efac97cc36ae7ddcc20dc1da682edaee2895ed',
+    '2abf5a298b28f0018acfb5acdf121b7f40414f50face76982b55c3694aacf164',
+    '0068dc53cf74e96bebe4a5d7da281d7bcfc55c14e8b70810433b8353156d228c'
+  ];
   var gateUnlocked = false;
   var gateEls = null;
   var autoPreloadFailed = false;
-  async function gateHashKey(key) {
-    var enc = new TextEncoder();
-    var buf = enc.encode('lumina:' + String(key || '').trim().toUpperCase());
+  function gateSanitizeKey(key) {
+    return String(key || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  }
+  function gateSha256HexBuf(buf) {
     if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
-      try {
-        var d = await crypto.subtle.digest('SHA-256', buf);
-        return Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-      } catch (e) {}
+      try { return crypto.subtle.digest('SHA-256', buf); } catch (e) {}
     }
-    var h = 0x811c9dc5;
-    for (var i = 0; i < buf.length; i++) { h ^= buf[i]; h = (h * 0x01000193) >>> 0; }
-    return ('00000000' + h.toString(16)).slice(-8).repeat(8);
+    return null;
+  }
+  async function gateHashKey(key) {
+    var clean = gateSanitizeKey(key);
+    var enc = new TextEncoder();
+    var buf = enc.encode(GATE_SALT1 + ':' + clean + ':' + GATE_SALT2);
+    var digest = await gateSha256HexBuf(buf);
+    if (digest) {
+      return Array.prototype.map.call(new Uint8Array(digest), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    // fallback (хосты без SubtleCrypto): FNV-1a x4 с солью
+    var parts = [];
+    for (var n = 0; n < 4; n++) {
+      var h = (0x811c9dc5 ^ (n * 0x9e3779b1)) >>> 0;
+      for (var i = 0; i < buf.length; i++) { h ^= buf[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+      parts.push(('00000000' + h.toString(16)).slice(-8));
+    }
+    return parts.join('');
+  }
+  function gateConstEq(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+    return diff === 0;
   }
   function gateRenderProgress() {
     if (!gateEls) return;
@@ -17883,13 +17907,14 @@ iPhone проще в использовании и обновляется год
   }
   function gateUnlock(save) {
     gateUnlocked = true;
-    try { if (save) sessionStorage.setItem(GATE_KEY, 'ok'); } catch (e) {}
+    try { if (save) sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
     gateHide();
     startAutoCloudLoad();
   }
   async function gateTryKey(key) {
     var h = await gateHashKey(key);
-    return h === GATE_HASH;
+    for (var i = 0; i < GATE_HASHES.length; i++) { if (gateConstEq(h, GATE_HASHES[i])) return true; }
+    return false;
   }
   function bindGate() {
     if (!$('#gate')) return;
@@ -17906,7 +17931,7 @@ iPhone проще в использовании и обновляется год
       gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Ключ не подошёл. Нет ключа? Нажмите «Забыли ключ / нету ключа?».';
     });
     gateEls.forgot.addEventListener('click', function () {
-      gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Забыли ключ или нет ключа? Напишите в поддержку — раздел «СКОРО».';
+      gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Ключи выдаются частным порядком. Если ключ утерян — обратитесь к владельцу проекта.';
       try { gateEls.input.focus(); } catch (e) {}
     });
   }
@@ -20034,7 +20059,7 @@ iPhone проще в использовании и обновляется год
     if (state.activeChatId) { renderMessagesAll(); scrollBottom(true); }
     bindGate();
     if (!gateUnlocked && gateEls && gateEls.root) { /* show later after bindGate */ } 
-    var hadOk = false; try { hadOk = sessionStorage.getItem(GATE_KEY) === 'ok'; } catch (e) {}
+    var hadOk = false; try { hadOk = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
     if (!hadOk) gateShow(); else gateUnlocked = true;
     startAutoCloudLoad();
     setInterval(gateRenderProgress, 800);
