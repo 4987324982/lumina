@@ -18771,7 +18771,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var m = E.MODELS[state.model] || E.MODELS.astra;
     var lastUserText = '';
     for (var li = chat.messages.length - 1; li >= 0; li--) { if (chat.messages[li].role === 'user' && chat.messages[li].text) { lastUserText = chat.messages[li].text; break; } }
-    var msgs = [{ role: 'system', content: cfg.sys + ' Профиль пользователя: ' + m.name + '.' + kbContextFor(lastUserText, 3600) }];
+    var kbBudget = Math.max(500, Math.min(3600, Math.floor((cfg.n_ctx - (cfg.max_tokens || 256) - 320) * 1.5)));
+    var msgs = [{ role: 'system', content: cfg.sys + ' Профиль пользователя: ' + m.name + '.' + kbContextFor(lastUserText, kbBudget) }];
     chat.messages.slice(0, -1).filter(function (x) { return x.text && (x.role === 'user' || x.role === 'assistant') && !x.pending; }).slice(-8).forEach(function (x) {
       msgs.push({ role: x.role, content: String(x.text).slice(0, 1200) });
     });
