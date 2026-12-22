@@ -672,7 +672,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
   <div class="gate-card">
     <div class="gate-brand"><div class="gate-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-spark" /></svg></div><div><strong>LUMINA</strong><span>local intelligence</span></div></div>
     <h2 id="gate-title">Вход по ключу</h2>
-    <p class="gate-sub">Введите ключ доступа к LUMINA. Вы можете пропустить этот шаг — онлайн-модель Qwen2.5 работает локально в браузере и не хранит ваши данные.</p>
+    <p class="gate-sub">Введите ключ доступа к LUMINA. Офлайн-движок и база знаний с 41 AI-датасетом уже встроены — после входа всё работает сразу, ничего скачивать не нужно.</p>
     <form id="gate-form" autocomplete="off">
       <label for="gate-key">Ключ доступа</label>
       <input id="gate-key" type="password" name="lumina-key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите ключ доступа" aria-describedby="gate-msg">
@@ -680,7 +680,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
       <button class="gate-btn" id="gate-submit" type="submit">Войти</button>
     </form>
     <button class="gate-forgot" id="gate-forgot" type="button">Забыли ключ / нету ключа? — напишите в ( СКОРО )</button>
-    <div class="gate-progress" id="gate-progress"><div class="gate-bar"><i id="gate-bar-fill"></i></div><span id="gate-progress-text">Готовлю нейросеть в фоне…</span></div>
+    <div class="gate-progress" id="gate-progress"><span id="gate-progress-text">Всё уже готово: офлайн-движок и база знаний работают сразу. Ничего скачивать не нужно.</span></div>
     <div class="gate-foot">LUMINA 1.1 · работает в вашем браузере</div>
   </div>
 </div>
@@ -17838,7 +17838,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   function defaultState() {
     return {
       chats: [], activeChatId: null, model: 'astra', view: 'chat',
-      settings: { motion: true, modelAccent: true, provider: 'builtin', ollamaUrl: 'http://localhost:11434', ollamaModel: '', llmModel: '', fastDefault: false },
+      settings: { motion: true, modelAccent: true, provider: 'builtin', ollamaUrl: 'http://localhost:11434', ollamaModel: '', llmModel: '', fastDefault: false, llmOptIn: false },
       code: { lang: 'python', task: '', code: '', filename: 'main.py', langName: 'Python' }
     };
   }
@@ -17865,10 +17865,12 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var raw = readRaw();
     if (raw) { state = mergeState(defaultState(), JSON.parse(raw)); hadSavedState = true; }
   } catch (e) { state = defaultState(); hadSavedState = false; }
-  if (!hadSavedState && location.protocol !== 'file:') {
-    var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-    var hasLlmParam = /[?&]llm=1(?:&|$)/.test(location.search);
-    state.settings.provider = isLocalHost ? (hasLlmParam ? 'wllama' : 'builtin') : 'cloud';
+  if (!hadSavedState) state.settings.provider = 'builtin';
+  if (!state.settings.llmOptIn) {
+    if (state.settings.provider === 'cloud' || state.settings.provider === 'wllama') state.settings.provider = 'builtin';
+    state.settings.llmModel = '0.5b-m';
+    state.settings.fastDefault = true;
+    if (hadSavedState) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
   }
   if (state.activeChatId && !state.chats.some(function (c) { return c.id === state.activeChatId; })) state.activeChatId = null;
 
@@ -17931,25 +17933,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   }
   function gateRenderProgress() {
     if (!gateEls) return;
-    var fill = gateEls.bar, txt = gateEls.text;
-    if (!fill || !txt) return;
-    var cfg = null;
-    try { cfg = LLM_MODELS[llmModelId()]; } catch (e) {}
-    var label = cfg ? (String(cfg.label).replace(' (iPhone)', '') + ' · ' + cfg.mb + ' МБ') : 'Qwen2.5';
-    if (localLlm.loaded) {
-      fill.style.width = '100%';
-      txt.textContent = 'Нейросеть готова: ' + label + ' · можно общаться';
-      return;
-    }
-    if (autoPreloadFailed) {
-      fill.style.width = '100%';
-      txt.textContent = 'Модель не загрузилась из-за сети — встроенный движок ответит сразу, Qwen подтянется при следующем заходе';
-      return;
-    }
-    var pct = (llmLoad && llmLoad.mid === llmModelId() && llmLoad.pct) ? llmLoad.pct : 0;
-    fill.style.width = Math.max(4, pct) + '%';
-    if (localLlm.loadPromise) txt.textContent = 'Автоматически скачиваю ' + label + '… ' + pct + '% (один раз, дальше из кэша)';
-    else txt.textContent = 'Готовлю ' + label + ' в фоне… ' + (pct ? pct + '%' : '');
+    if (gateEls.text) gateEls.text.textContent = 'Всё уже готово: офлайн-движок и база знаний работают сразу. Ничего скачивать не нужно.';
   }
   // === anti brute-force / anti-spam login guard (client-side) ===
   var GATE_GUARD_KEY = 'lumina.gate.guard.v1';
@@ -18038,7 +18022,6 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     gateUnlocked = true;
     try { if (save) sessionStorage.setItem(GATE_KEY, '1'); } catch (e) {}
     gateHide();
-    startAutoCloudLoad();
   }
   async function gateTryKey(key) {
     var set = gateBuildHashSet();
@@ -18726,37 +18709,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   var autoPreloadStarted = false;
   var pendingModelMid = null;
   function gateIsOpen() { return !!(gateEls && gateEls.root && !gateEls.root.hidden && !gateUnlocked); }
-  function startAutoCloudLoad() {
-    if (gateIsOpen()) return;
-    if (state.settings.provider !== 'cloud' || location.protocol === 'file:') return;
-    var wantMid = llmModelId();
-    if (localLlm.loaded && localLlm.loadedId !== wantMid && !localLlm.busy) {
-      autoPreloadStarted = false;
-      unloadLocalModel().then(function () { setTimeout(startAutoCloudLoad, 60); });
-      return;
-    }
-    if (autoPreloadStarted) return;
-    if (localLlm.loaded || localLlm.loadPromise) return;
-    var cfg0 = LLM_MODELS[wantMid];
-    if (!cfg0) return;
-    autoPreloadStarted = true;
-    autoPreloadFailed = false;
-    var run = function () {
-      if (state.settings.provider !== 'cloud' || localLlm.loaded || localLlm.loadPromise) return;
-      loadLocalModel().then(function () {
-        if (state.settings.provider === 'cloud' && llmModelId() === wantMid) toast('Модель ' + String(cfg0.label).replace(' (iPhone)', '') + ' готова — следующие ответы идут через неё', 'ok');
-      }, function (err) {
-        autoPreloadStarted = false;
-        if (state.settings.provider === 'cloud') autoPreloadFailed = true;
-        console.warn('LUMINA auto preload:', err);
-      });
-    };
-    if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
-      navigator.serviceWorker.ready.then(function () { if (window.crossOriginIsolated) run(); else setTimeout(run, 800); }, function () { setTimeout(run, 800); });
-    } else {
-      setTimeout(run, 250);
-    }
-  }
+  function startAutoCloudLoad() { return; }
   async function askWllama(chat, onStatus, onToken) {
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
@@ -18848,14 +18801,14 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var useOllama = state.settings.provider === 'ollama' && state.settings.ollamaModel && !imageDataUrl;
     var useWllama = isWebLlmProvider(state.settings.provider) && !imageDataUrl;
     var cloudWarmingUp = false;
-    if (useWllama && state.settings.provider === 'cloud' && location.protocol !== 'file:') {
+    if (useWllama && location.protocol !== 'file:') {
       var curMid = llmModelId();
-      var cloudReady = localLlm.loaded && localLlm.instance && localLlm.loadedId === curMid && localLlm.loadedSource === 'cloud:' + curMid;
-      if (!cloudReady) {
+      var wantedSource = (state.settings.provider === 'cloud' ? 'cloud:' : state.settings.provider + ':') + curMid;
+      var llmReady = localLlm.loaded && localLlm.instance && localLlm.loadedId === curMid && localLlm.loadedSource === wantedSource;
+      if (!llmReady) {
         cloudWarmingUp = true;
         useWllama = false;
-        startAutoCloudLoad();
-        toast('Qwen ещё готовится в фоне — отвечаю сразу встроенным движком', 'info');
+        toast('LLM не загружена — отвечаю сразу встроенным движком', 'info');
       }
     }
     if (ui.stopRequested) {
@@ -18912,8 +18865,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         reply = E.generate({ prompt: text, modelId: state.model, hasImage: !!imageDataUrl, imageDataUrl: imageDataUrl, history: historyForEngine, lastImage: ui.lastImageMetaModel === state.model ? ui.lastImageMeta : null });
         if (cloudWarmingUp) {
           var wcfg = LLM_MODELS[llmModelId()];
-          reply.text = '*Модель ' + String(wcfg.label).replace(' (iPhone)', '') + ' (' + wcfg.mb + ' МБ) ещё сохраняется в кэш браузера в фоне — прогресс виден в настройках. Отвечаю мгновенно встроенным движком; как только модель будет готова, следующие ответы пойдут через неё.*\n\n' + reply.text;
-          reply.tools = ['qwen:warming'].concat(reply.tools || []);
+          reply.text = '*Модель ' + String(wcfg.label).replace(' (iPhone)', '') + ' не загружена. Отвечаю сразу встроенным офлайн-движком; при желании её можно скачать кнопкой «Загрузить модель» в Настройках.*\n\n' + reply.text;
+          reply.tools = ['builtin'].concat(reply.tools || []);
         }
       } catch (err) {
         reply = { text: 'Не удалось обработать запрос: ' + (err && err.message ? err.message : 'неизвестная ошибка') + '.', tools: ['error'] };
@@ -19820,7 +19773,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   }
   function syncSettingsUI() {
     if (['builtin', 'ollama', 'wllama', 'cloud'].indexOf(state.settings.provider) === -1) state.settings.provider = 'builtin';
-    if (isHostedWeb() && state.settings.provider === 'wllama') { state.settings.provider = 'cloud'; saveState(); }
+    if (isHostedWeb() && state.settings.provider === 'wllama') { state.settings.provider = 'builtin'; saveState(); }
     $$('input[name="provider"]').forEach(function (r) { r.checked = r.value === state.settings.provider; });
     $('#ollama-box').hidden = state.settings.provider !== 'ollama';
     var wbox = $('#wllama-box');
@@ -19834,8 +19787,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       if (state.settings.provider === 'wllama' && location.protocol === 'file:') setWllamaStatus('Нужен локальный сервер: site/LUMINA-LLM.bat', 'err');
       else if (state.settings.provider === 'cloud' && location.protocol === 'file:') setWllamaStatus('Онлайн-LLM: откройте сайт по https', 'err');
       else if (localLlm.loaded && localLlm.loadedId === mid) setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
-      else if (state.settings.provider === 'cloud') setWllamaStatus('Онлайн-LLM — ' + cfg.label + ' (' + cfg.mb + ' МБ) загружается в фоне — прогресс появится здесь', '');
-      else setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
+      else if (state.settings.provider === 'cloud') setWllamaStatus('Онлайн-LLM — ' + cfg.label + ' (' + cfg.mb + ' МБ): не загружена. Нажмите «Загрузить модель», чтобы скачать её по желанию', '');
+      else setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ): нажмите «Загрузить модель»', '');
     }
     renderLlmInfo();
     $('#set-motion').checked = !!state.settings.motion;
@@ -19947,6 +19900,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       r.addEventListener('change', function () {
         if (!this.checked) return;
         state.settings.provider = this.value;
+        if (this.value === 'cloud' || this.value === 'wllama') state.settings.llmOptIn = true;
         $('#ollama-box').hidden = this.value !== 'ollama';
         var wbox = $('#wllama-box');
         if (wbox) wbox.hidden = !isWebLlmProvider(this.value);
@@ -19970,18 +19924,17 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
               setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
               toast('Включена онлайн-LLM ' + cfg.label, 'ok');
             } else {
-              setWllamaStatus('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится автоматически в фоне', '');
-              toast('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) — загружаю в фоне', 'info');
+              setWllamaStatus('Онлайн-LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) — не загружена. Нажмите «Загрузить модель», чтобы скачать её', '');
+              toast('Онлайн-LLM выбрана. Модель загрузится только по кнопке «Загрузить модель»', 'info');
             }
           } else if (localLlm.loaded && localLlm.loadedId === mid) {
             setWllamaStatus('Модель загружена · ' + cfg.label, 'ok');
             toast('Включена локальная LLM ' + cfg.label, 'ok');
           } else {
-            setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', '');
-            toast('Локальная LLM: ' + cfg.label + ' (' + cfg.mb + ' МБ) загрузится при первом запросе', 'info');
+            setWllamaStatus('Не загружена — ' + cfg.label + ' (' + cfg.mb + ' МБ): нажмите «Загрузить модель»', '');
+            toast('Модель загрузится только по кнопке «Загрузить модель»', 'info');
           }
           if (localLlm.instance && !localLlm.busy && localLlm.loadedSource && localLlm.loadedSource !== this.value + ':' + mid) unloadLocalModel();
-          if (this.value === 'cloud') startAutoCloudLoad();
           renderLlmInfo();
         } else {
           toast('Включён встроенный офлайн-движок', 'ok');
@@ -19999,19 +19952,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
           return;
         }
         if (localLlm.loadPromise) {
-          state.settings.llmModel = mid;
-          saveState();
-          pendingModelMid = mid;
-          renderLlmInfo();
-          toast('Переключусь на ' + cfg.label + ' после завершения текущей загрузки', 'info');
-          var curProm = localLlm.loadPromise;
-          curProm.then(function () {
-            if (pendingModelMid !== mid || llmModelId() !== mid) return;
-            pendingModelMid = null;
-            autoPreloadStarted = false;
-            if (localLlm.instance && localLlm.loadedId !== mid) unloadLocalModel().then(function () { startAutoCloudLoad(); });
-            else if (!localLlm.loaded) startAutoCloudLoad();
-          }, function () { pendingModelMid = null; });
+          this.value = llmModelId();
+          toast('Дождитесь окончания загрузки модели', 'info');
           return;
         }
         state.settings.llmModel = mid;
@@ -20021,12 +19963,10 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
           await unloadLocalModel();
         }
         if (state.settings.provider === 'cloud') {
-          autoPreloadStarted = false;
-          setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — запускаю загрузку в фоне', '');
-          startAutoCloudLoad();
+          setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — нажмите «Загрузить модель», чтобы скачать и включить', '');
           if ((cfg.bytes || 0) > 2600000000) toast('Тяжёлая модель: нужно ' + (cfg.mem || '8–16 ГБ ОЗУ') + '; на устройстве с небольшим объёмом ОЗУ может не хватить памяти', 'info');
         } else {
-          if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — загрузится при первом запросе', '');
+          if (isWebLlmProvider(state.settings.provider)) setWllamaStatus('Выбрана ' + cfg.label + ' (' + cfg.mb + ' МБ) — нажмите «Загрузить модель»', '');
         }
         renderLlmInfo();
         toast('Модель: ' + cfg.label, 'ok');
@@ -20039,6 +19979,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (wllamaLoadBtn) {
       wllamaLoadBtn.addEventListener('click', async function () {
         var btn = this;
+        state.settings.llmOptIn = true;
+        saveState();
         btn.disabled = true;
         try {
           var cfg = LLM_MODELS[llmModelId()];
@@ -20282,8 +20224,6 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (!gateUnlocked && gateEls && gateEls.root) { /* show later after bindGate */ } 
     var hadOk = false; try { hadOk = sessionStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
     if (!hadOk) gateShow(); else gateUnlocked = true;
-    startAutoCloudLoad();
-    setInterval(gateRenderProgress, 800);
     updateFsUI();
     // prevent accidental unload loss
     window.addEventListener('beforeunload', function () { try { saveNow(); } catch (e) {} });
