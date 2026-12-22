@@ -15328,6 +15328,214 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     return { text: voice(modelId, 'knowledge', 'Продолжаю разговор' + (prevUserText ? ' по теме «' + topicShort + '»' : '') + '. Чтобы я раскрыл нужную часть, уточните одним словом: «пример», «почему» или «подробнее».'), tools: ['chat', 'followup'] };
   }
 
+  function isDatasetQueryText(text) {
+    return /(датасет|dataset|репозитор|github|гитхаб|выборк|корпус|коллекц|обучающ|разметк|ai-dataset|рамаян|ramayana|valmiki|шлок|ielts|star wars|легион|remoteindex|factquire|ui-brain|cve-llm|cve база|gpu database|gpu-database|open-arch|weton|hyundai accent|operation prometheus|операция прометей|agent manifest|манифест агент|дар льдов|замирье|open-arch-reiki|веб-датасет|набор данных)/i.test(String(text || ''));
+  }
+  function labelSubject(text) {
+    var x = String(text || '').trim();
+    if (!x) return x;
+    var known = { http: 'HTTP', https: 'HTTPS', ssd: 'SSD', hdd: 'HDD', gpu: 'GPU', cpu: 'CPU', ram: 'RAM', api: 'API', url: 'URL', dns: 'DNS', tcp: 'TCP', udp: 'UDP', ip: 'IP', ai: 'AI', bios: 'BIOS', nvme: 'NVMe', wifi: 'Wi-Fi', usb: 'USB', pc: 'ПК' };
+    var low = x.toLowerCase();
+    if (known[low]) return known[low];
+    return x.charAt(0).toUpperCase() + x.slice(1);
+  }
+  function shortClause(text) {
+    var x = String(text || '').replace(/\s+/g, ' ').trim();
+    var out = x.split(/[.;:](?:\s|$)/)[0].trim();
+    if (out.length > 150) out = out.slice(0, 147).replace(/\s+\S*$/, '') + '…';
+    return out;
+  }
+  function firstMeaningfulSentence(a) {
+    var text = String(a && a.body || '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+    var sents = text.split(/(?<=[.!?…])\s+/);
+    for (var i = 0; i < sents.length; i++) if (sents[i].trim().length >= 35) return sents[i].trim();
+    return text.length > 220 ? text.slice(0, 217) + '…' : text;
+  }
+  function bulletsFromArticle(a, max) {
+    var out = [];
+    var lines = String(a && a.body || '').split('\n');
+    for (var i = 0; i < lines.length && out.length < (max || 3); i++) {
+      if (!/^\s*[-–•*]/.test(lines[i])) continue;
+      var clean = lines[i].replace(/^\s*[-–•*]\s*/, '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+      if (clean.length >= 25) out.push(clean);
+    }
+    return out;
+  }
+  function sentencesAbout(a, term, max, excludeTerm) {
+    var K = window.LuminaKnowledge;
+    if (!K || !a) return [];
+    var plain = String(a.body || '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+    var sents = plain.split(/(?<=[.!?…])\s+|\n+/).map(function (x) { return x.replace(/^\s*[-–•*\d.)]+\s*/, '').trim(); }).filter(function (x) { return x.length > 20; });
+    function stemsOf(x) { return K.tokenize(x).map(K.stem).filter(function (w) { return w.length > 2; }); }
+    var ts = stemsOf(term);
+    if (!ts.length) return [];
+    var xs = excludeTerm ? stemsOf(excludeTerm) : [];
+    function hasAll(s, stems) { var ws = stemsOf(s); for (var i = 0; i < stems.length; i++) if (ws.indexOf(stems[i]) === -1) return false; return true; }
+    function hasAny(s, stems) { var ws = stemsOf(s); for (var i = 0; i < stems.length; i++) if (ws.indexOf(stems[i]) !== -1) return true; return false; }
+    function pick(ex) { return sents.filter(function (x) { if (!hasAny(x, ts)) return false; if (ex && hasAny(x, xs)) return false; return true; }); }
+    var hits = pick(xs.length > 0);
+    if (!hits.length && xs.length) hits = pick(false);
+    return hits.slice(0, max || 2);
+  }
+  function findSubjectArticle(subj) {
+    if (!window.LuminaKnowledge || !window.LuminaKnowledge.matchAll) return null;
+    var sl = String(subj || '').toLowerCase().trim();
+    var syn = { 'cpu': 'процессор', 'gpu': 'видеокарта', 'ram': 'оперативная память', 'озу': 'оперативная память', 'pc': 'компьютер', 'пк': 'компьютер', 'ai': 'искусственный интеллект', 'ии': 'искусственный интеллект', 'винчестер': 'hdd' };
+    if (syn[sl]) subj = syn[sl];
+    var all = window.LuminaKnowledge.matchAll(subj, 8) || [];
+    if (!all.length) return null;
+    var wantDs = isDatasetQueryText(subj);
+    if (!wantDs) {
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].score >= 2.4 && !all[i].article.datasetRepo) return all[i].article;
+      }
+    }
+    return all[0].score >= 3 ? all[0].article : null;
+  }
+  function parseCompareQuery(raw) {
+    var s = String(raw || '').replace(/\?+/g, ' ').replace(/\s+/g, ' ').trim();
+    var low = s.toLowerCase().replace(/ё/g, 'е');
+    if (!low || low.length > 180) return null;
+    var isComp = /(сравни|сравните|сравнение|сопоставь|сопоставьте|чем отлич|отличия?|отличие|разница|разниц|что лучше|что хуже|что выбрать|что выгоднее|что предпочтительнее|vs\.?|против|или)/.test(low);
+    if (!isComp) return null;
+    var x = low;
+    x = x.replace(/^(пожалуйста[ ,]*|скажи[ ,]*|подскажи[ ,]*|расскажи[ ,]*|объясни[ ,]*)\s*/i, '');
+    x = x.replace(/^(в\s+чем|чем)\s+(?:разница|отличается|отличаются|отличие|различаются)\s+(?:между\s+)?/i, '');
+    x = x.replace(/^(какая\s+)?разница\s+(?:между\s+)?/i, '');
+    x = x.replace(/^(что|кто)\s+(?:лучше|хуже|выгоднее|дешевле|дороже|полезнее|вреднее|важнее|сильнее|быстрее|проще|сложнее|предпочтительнее|надёжнее|надежнее|эффективнее)\s*[:\-]?\s*/i, '');
+    x = x.replace(/^(что|кого)\s+выбрать\s*[:\-]?\s*/i, '');
+    x = x.replace(/^(сравни(те)?|сопоставь(те)?|сравнение|выбери(те)?|отличия?|отличие)\s*/i, '');
+    x = x.replace(/^между\s+/i, '');
+    x = x.replace(/[?!.]+$/g, '').trim();
+    function trySplit(re) { var mm = x.match(re); return mm ? [mm[1].trim(), mm[2].trim()] : null; }
+    var parts = trySplit(/^(.{2,80}?)\s+(?:vs\.?|против)\s+(.{2,80})$/i)
+      || trySplit(/^(.{2,80}?)\s+от\s+(.{2,80})$/i)
+      || trySplit(/^(.{2,80}?)\s+или\s+(.{2,80})$/i)
+      || trySplit(/^(.{2,80}?)\s+и\s+(.{2,80})$/i)
+      || trySplit(/^(.{2,80}?)\s+с\s+(.{2,80})$/i);
+    if (!parts) return null;
+    parts = parts.map(function (p) { return p.replace(/^["«»']+|["«»']+$/g, '').replace(/^(такой|такая|такое|такие|этот|эта|это|эти)\s+/i, '').replace(/\s+/g, ' ').trim(); });
+    if (!parts[0] || !parts[1] || parts[0] === parts[1] || parts[0].length > 60 || parts[1].length > 60) return null;
+    return parts;
+  }
+  function buildCompareReply(raw, t, modelId) {
+    var subs = parseCompareQuery(raw);
+    if (!subs || !window.LuminaKnowledge) return null;
+    var a = findSubjectArticle(subs[0]);
+    var b = findSubjectArticle(subs[1]);
+    if (a && b && a.id !== b.id) {
+      var defA = firstMeaningfulSentence(a), defB = firstMeaningfulSentence(b);
+      var bulA = bulletsFromArticle(a, 3), bulB = bulletsFromArticle(b, 3);
+      var lines = ['**Сравниваю «' + a.title + '» и «' + b.title + '».**', ''];
+      lines.push('### ' + a.title);
+      lines.push(defA);
+      if (bulA.length) lines.push(bulA.map(function (x) { return '• ' + x; }).join('\n'));
+      lines.push('');
+      lines.push('### ' + b.title);
+      lines.push(defB);
+      if (bulB.length) lines.push(bulB.map(function (x) { return '• ' + x; }).join('\n'));
+      lines.push('');
+      lines.push('**Главное отличие:** «' + a.title + '» — ' + shortClause(defA) + '; «' + b.title + '» — ' + shortClause(defB) + '.');
+      if (/(что лучше|что выбрать|выгоднее|предпочтительнее|лучше|выбрать)/i.test(t)) {
+        lines.push('**Что выбрать:** однозначно «лучше» не бывает — зависит от задачи. Для «' + labelSubject(subs[0]) + '» ориентируйтесь на первое описание, для «' + labelSubject(subs[1]) + '» — на второе. Спросите «подробнее о ' + subs[0] + '» или «подробнее о ' + subs[1] + '», чтобы разобрать критерии.');
+      } else {
+        lines.push('**Вывод:** это разные темы; если нужна одна из них — спросите «подробнее о ' + subs[0] + '» или «подробнее о ' + subs[1] + '».');
+      }
+      return { text: voice(modelId, 'knowledge', lines.join('\n')), tools: ['knowledge', a.id, b.id, 'compare'] };
+    }
+    var same = (a && b && a.id === b.id) ? a : (a || b);
+    if (!same) return null;
+    var s1 = sentencesAbout(same, subs[0], 2, subs[1]);
+    var s2 = sentencesAbout(same, subs[1], 2, subs[0]);
+    if (!s1.length && !s2.length) return null;
+    var l0 = labelSubject(subs[0]), l1b = labelSubject(subs[1]);
+    var t1 = s1.join(' ').trim(), t2 = s2.join(' ').trim();
+    var out = ['**Сравнение «' + l0 + '» и «' + l1b + '»** (по теме «' + same.title + '»):', ''];
+    if (t1 && t2 && t1 === t2) {
+      out.push('В базе сказано: «' + t1 + '».');
+      out.push('**Вывод:** ' + l0 + ' и ' + l1b + ' — разные варианты; различие указано в цитате выше. Спросите «подробнее», чтобы раскрыть тему.');
+    } else {
+      out.push('**' + l0 + ':** ' + (t1 || 'прямого описания в этой статье нет.'));
+      out.push('**' + l1b + ':** ' + (t2 || 'прямого описания в этой статье нет.'));
+      if (t1 && t2) out.push('**Вывод:** ' + l0 + ' и ' + l1b + ' — не одно и то же; смотрите различия выше. Спросите «подробнее», чтобы раскрыть тему.');
+    }
+    return { text: voice(modelId, 'knowledge', out.join('\n')), tools: ['knowledge', same.id, 'compare'] };
+  }
+  function detectAspect(t) {
+    if (/(плюсы|минусы|плюс[ыа]?|минус[ыа]?|недостатк|недостаток|преимуществ|достоинств|за и против|риски|минусы)/i.test(t)) return 'proscons';
+    if (/(пример|примеры|например|приведи пример|покажи пример)/i.test(t)) return 'examples';
+    if (/(пошагов|инструкция|шаги|план действий|как (сделать|настроить|починить|лечить|избавиться|начать|сдать|собрать|установить|подключить))/i.test(t)) return 'steps';
+    if (/(виды|типы|какие бывают|какими бывают|классификация|разновидности|категории)/i.test(t)) return 'types';
+    if (/(почему|зачем|отчего|по какой причине|причины|причина)/i.test(t)) return 'why';
+    if (/(как работает|как устроен|как устроена|как устроены|механизм|принцип работы)/i.test(t)) return 'how';
+    if (/(сколько|цена|стоимость|сроки|срок|количество|число|как много)/i.test(t)) return 'number';
+    if (/(что такое|кто такой|кто такая|кто такие|определение|означает|расшифров)/i.test(t)) return 'definition';
+    return '';
+  }
+  function focusFromArticle(a, aspect, queryText) {
+    if (!a) return null;
+    var patterns = {
+      proscons: /(плюс|минус|преимуществ|достоинств|недостат|риск|опасн|просрочк|переплат|высокий процент|комисси|штраф|ограничен|осторожн|не стоит|следует учитывать|обратите внимание)/i,
+      examples: /(например|пример|это как|в быту|в жизни|так,|в России|частый случай)/i,
+      steps: /(шаг|сначала|затем|потом|после|нужно|следует|проверьте|нажмите|возьмите|добавьте|установите|выберите|откройте|смешайте|готовьте|положите)/i,
+      types: /(виды|типы|бывают|делятся|классифик|разновидност|категории|группы)/i,
+      why: /(потому|поэтому|причин|так как|из-за|ведет|ведёт|связан|зависит|обусловлен|влияет|влиян|дает|даёт|помогает|образуются|образуется|выпадают|возникает|получается|в результате|следовательно|испаря|конденсир|охлажд|поднима|укрупня)/i,
+      how: /(работает|устроен|механизм|принцип|этап|сначала|затем|потом|происходит|использует|состоит|подключается|переводит|устанавливает|отправляет|отвечает|маршрутизирует|выполняет)/i,
+      number: /(\d|цена|стоимость|руб|доллар|процент|срок|время|минут|час|год|сколько)/i
+    };
+    var re = patterns[aspect];
+    if (!re) return null;
+    var units = [];
+    var rawLines = String(a.body || '').replace(/\r/g, '').split('\n');
+    for (var i = 0; i < rawLines.length; i++) {
+      var line = rawLines[i].replace(/^\s*[-–•*]\s*/, '').replace(/^\s*\d+[.)]\s*/, '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+      if (!line || line.length < 25) continue;
+      var ss = line.split(/(?<=[.!?…])\s+/);
+      for (var j = 0; j < ss.length; j++) {
+        var sent = ss[j].trim();
+        if (sent.length >= 25) units.push(sent);
+      }
+    }
+    var seen = {}, picked = [];
+    var QFOCUS_STOP = { 'почему': 1, 'зачем': 1, 'какие': 1, 'какой': 1, 'какая': 1, 'какое': 1, 'такое': 1, 'также': 1, 'этого': 1, 'который': 1, 'которая': 1, 'которые': 1, 'виды': 1, 'типы': 1, 'минусы': 1, 'плюсы': 1, 'примеры': 1, 'пример': 1, 'бывают': 1, 'разница': 1, 'отличие': 1, 'лучше': 1, 'выбрать': 1, 'работает': 1, 'устроен': 1, 'сделать': 1, 'можно': 1, 'нужно': 1, 'сколько': 1, 'стоит': 1, 'стоимость': 1, 'слово': 1, 'словами': 1, 'простыми': 1 };
+    var qWords = window.LuminaKnowledge ? window.LuminaKnowledge.tokenize(queryText || '').filter(function (w) { return w.length >= 4 && !QFOCUS_STOP[w]; }) : [];
+    var scored = [];
+    for (var k = 0; k < units.length; k++) {
+      var u = units[k];
+      var hit = re.test(u);
+      if (!hit) continue;
+      var bonus = 0;
+      if (qWords.length && window.LuminaKnowledge) {
+        var ws = window.LuminaKnowledge.tokenize(u).map(window.LuminaKnowledge.stem);
+        for (var qi = 0; qi < qWords.length; qi++) {
+          var qs = window.LuminaKnowledge.stem(qWords[qi]);
+          if (ws.indexOf(qs) !== -1) bonus++;
+        }
+      }
+      scored.push({ text: u, score: 1 + bonus });
+    }
+    scored.sort(function (x, y) { return y.score - x.score; });
+    var topScore = scored.length ? scored[0].score : 1;
+    var minScore = topScore > 1 ? Math.max(2, topScore - 1) : 1;
+    for (var m = 0; m < scored.length && picked.length < 4; m++) {
+      if (scored[m].score < minScore) break;
+      var key = scored[m].text.slice(0, 45);
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var piece = scored[m].text;
+      if (piece.length > 320) piece = piece.slice(0, 317).replace(/\s+\S*$/, '') + '…';
+      picked.push(piece);
+    }
+    if (!picked.length) return null;
+    var titleMap = { proscons: 'Плюсы и минусы', examples: 'Примеры', steps: 'Пошагово', types: 'Виды и типы', why: 'Почему это так', how: 'Как это работает', number: 'Цифры и факты' };
+    var prefix = '';
+    if (aspect !== 'why') {
+      var lead = firstMeaningfulSentence(a);
+      if (lead && picked.join(' ').indexOf(lead.slice(0, 45)) === -1) prefix = lead + '\n\n';
+    }
+    return '### ' + a.title + '\n\n' + prefix + '**' + (titleMap[aspect] || 'Коротко') + ':**\n' + picked.map(function (x) { return '• ' + x; }).join('\n');
+  }
+
   function briefFromArticle(a) {
     var body = String(a.body || '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
     var sents = body.match(/[^.!?…]+[.!?…]+(?=\s|$)/g) || [body];
@@ -17764,6 +17972,9 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
 
     // 9. knowledge base
     if (window.LuminaKnowledge) {
+      var datasetIntent = isDatasetQueryText(t) || isDatasetQueryText(promptRaw);
+      var compareReply = buildCompareReply(promptRaw, t, modelId);
+      if (compareReply) return compareReply;
       var topicsOnly = /(какие темы|список тем|какие статьи|темы базы знаний|что есть в базе|база знаний$|о чем ты знаешь|о чём ты знаешь|что ты знаешь\??$)/.test(t) &&
         !/(про|о|об)\s+[a-zа-я0-9]/i.test(t.replace(/о себе/g, ''));
       if (topicsOnly) {
@@ -17813,14 +18024,15 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         }
       }
       var picked = [];
-      function addTopic(art) {
+      function addTopic(art, force) {
         if (!art || picked.length >= 3) return;
+        if (art.datasetRepo && !datasetIntent && !force) return;
         for (var pi = 0; pi < picked.length; pi++) if (picked[pi].id === art.id) return;
         picked.push(art);
       }
       var multiIntent = /(или|\bvs\b|сравн|отличи|разниц|лучше|хуже|против|а также|,\s| и )/i.test(t);
       if (kb) {
-        addTopic(kb.article);
+        addTopic(kb.article, true);
         var kbOthers = kb.others || [];
         for (var oi = 0; oi < kbOthers.length && picked.length < 3; oi++) {
           var cand = kbOthers[oi];
@@ -17856,7 +18068,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       if (!picked.length) {
         var bodyHits = [];
         try { if (window.LuminaKnowledge.bodySearch) bodyHits = window.LuminaKnowledge.bodySearch(promptRaw, 4); } catch (e) { bodyHits = []; }
-        bodyHits = bodyHits.filter(function (x) { return x.score >= 2.2; }).slice(0, 2);
+        bodyHits = bodyHits.filter(function (x) { return x.score >= 2.2 && (datasetIntent || !x.article.datasetRepo); }).slice(0, 2);
         if (bodyHits.length) {
           var bodyCore = 'Точной отдельной статьи по запросу «' + promptRaw.replace(/\s+/g, ' ').slice(0, 90) + '» не нашлось, но в базе знаний есть подходящие фрагменты:\n\n' +
             bodyHits.map(function (h) { return '**«' + h.article.title + '»**\n\n' + h.snippet; }).join('\n\n') +
@@ -17865,11 +18077,22 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         }
       }
       if (picked.length) {
+        var aspect = detectAspect(t);
+        if (aspect && aspect !== 'definition') {
+          var focusedParts = [];
+          for (var fi = 0; fi < picked.length; fi++) {
+            var fpart = focusFromArticle(picked[fi], aspect, promptRaw);
+            if (fpart) focusedParts.push(fpart);
+          }
+          if (focusedParts.length) {
+            return { text: voice(modelId, 'knowledge', focusedParts.join('\n\n') + '\n\nЕсли нужно раскрыть тему полностью — напишите «подробнее».'), tools: ['knowledge'].concat(picked.map(function (a) { return a.id; })).concat(['focus']) };
+          }
+        }
         var kbCore = (picked.length > 1 ? 'Нашёл несколько тем по вашему запросу.\n\n' : '') +
           picked.map(function (art) { return '### ' + art.title + '\n\n' + art.body; }).join('\n\n---\n\n');
         var extraCore = '';
         if (picked.length === 1 && kb && kb.others && kb.others.length) {
-          var rel = kb.others.filter(function (x) { return x.score >= 3; }).slice(0, 3).map(function (x) { return '«' + x.article.title + '»'; });
+          var rel = kb.others.filter(function (x) { return x.score >= 3 && (datasetIntent || !x.article.datasetRepo); }).slice(0, 3).map(function (x) { return '«' + x.article.title + '»'; });
           if (rel.length) extraCore = '\n\n**Смотрите также:** ' + rel.join(', ') + '. Спросите о любой из этих тем отдельно.';
         }
         return { text: voice(modelId, 'knowledge', kbCore + extraCore), tools: ['knowledge'].concat(picked.map(function (a) { return a.id; })) };
@@ -17879,6 +18102,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     // 10. универсальный ответ на любой запрос (без тупиков)
     var shown = promptRaw.replace(/\s+/g, ' ').slice(0, 120);
     var suggestions = window.LuminaKnowledge ? window.LuminaKnowledge.suggest(promptRaw, 3) : [];
+    if (suggestions.length && !isDatasetQueryText(promptRaw)) suggestions = suggestions.filter(function (s) { var a = articleById(s.id); return !a || !a.datasetRepo; });
     var isDef = /^(что такое|кто такой|кто такая|что значит|что означает|дай определение|определение)/.test(t);
     var isWhy = /^(почему|зачем|отчего|с чего|по какой причине)/.test(t);
     var isTranslate = /(переведи|перевести|translate|как сказать по|как будет по|как по-английски|как по-русски|как по русски)/.test(t);
