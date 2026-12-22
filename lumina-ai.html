@@ -17907,11 +17907,61 @@ iPhone проще в использовании и обновляется год
     if (localLlm.loadPromise) txt.textContent = 'Автоматически скачиваю ' + label + '… ' + pct + '% (один раз, дальше из кэша)';
     else txt.textContent = 'Готовлю ' + label + ' в фоне… ' + (pct ? pct + '%' : '');
   }
+  // === anti brute-force / anti-spam login guard (client-side) ===
+  var GATE_GUARD_KEY = 'lumina.gate.guard.v1';
+  var gateBusy = false;
+  function gateLoadGuard() {
+    try {
+      var o = JSON.parse(localStorage.getItem(GATE_GUARD_KEY) || '{}');
+      return { fails: Math.max(0, Number(o.fails) || 0), until: Math.max(0, Number(o.until) || 0) };
+    } catch (e) { return { fails: 0, until: 0 }; }
+  }
+  function gateSaveGuard(g) { try { localStorage.setItem(GATE_GUARD_KEY, JSON.stringify(g)); } catch (e) {} }
+  function gateResetGuard() { gateSaveGuard({ fails: 0, until: 0 }); }
+  function gateWaitText(sec) {
+    if (sec >= 60) { var m = Math.ceil(sec / 60); return m + ' мин'; }
+    return sec + ' с';
+  }
+  function gateGuardTick() {
+    if (!gateEls) return;
+    var g = gateLoadGuard();
+    var now = Date.now();
+    var rem = Math.max(0, Math.ceil((g.until - now) / 1000));
+    if (rem > 0) {
+      gateEls.submit.disabled = true;
+      gateEls.input.disabled = true;
+      if (g.fails >= 5) gateEls.msg.textContent = 'Слишком много неверных попыток. Блокировка: ещё ' + gateWaitText(rem) + '.';
+      else gateEls.msg.textContent = 'Ключ не подошёл. Осталось попыток: ' + Math.max(0, 5 - g.fails) + '. Подождите ' + gateWaitText(rem) + '.';
+    } else {
+      gateEls.submit.disabled = gateBusy;
+      gateEls.input.disabled = false;
+    }
+  }
+  function gateGuardOnFail() {
+    var g = gateLoadGuard();
+    g.fails = (g.fails || 0) + 1;
+    var now = Date.now();
+    if (g.fails >= 5) {
+      var lockSec = Math.min(900, 30 * Math.pow(2, g.fails - 5));
+      g.until = now + lockSec * 1000;
+      gateSaveGuard(g);
+      gateEls.msg.className = 'gate-msg';
+      gateEls.msg.textContent = 'Слишком много неверных попыток. Блокировка: ещё ' + gateWaitText(lockSec) + '.';
+    } else {
+      var coolSec = g.fails * 0.6;
+      g.until = now + Math.round(coolSec * 1000);
+      gateSaveGuard(g);
+      gateEls.msg.className = 'gate-msg';
+      gateEls.msg.textContent = 'Ключ не подошёл. Осталось попыток: ' + (5 - g.fails) + '. Подождите ' + gateWaitText(Math.ceil(coolSec)) + '.';
+    }
+    gateGuardTick();
+  }
   function gateShow() {
     gateEls = { root: $('#gate'), form: $('#gate-form'), input: $('#gate-key'), msg: $('#gate-msg'), submit: $('#gate-submit'), forgot: $('#gate-forgot'), bar: $('#gate-bar-fill'), text: $('#gate-progress-text') };
     if (!gateEls.root) return;
     gateEls.root.hidden = false;
-    setTimeout(function () { try { gateEls.input.focus(); } catch (e) {} }, 120);
+    gateGuardTick();
+    setTimeout(function () { try { if (!gateEls.input.disabled) gateEls.input.focus(); } catch (e) {} }, 120);
     gateRenderProgress();
   }
   function gateHide() {
@@ -17932,18 +17982,35 @@ iPhone проще в использовании и обновляется год
   function bindGate() {
     if (!$('#gate')) return;
     gateEls = { root: $('#gate'), form: $('#gate-form'), input: $('#gate-key'), msg: $('#gate-msg'), submit: $('#gate-submit'), forgot: $('#gate-forgot'), bar: $('#gate-bar-fill'), text: $('#gate-progress-text') };
+    gateGuardTick();
+    setInterval(gateGuardTick, 500);
     gateEls.form.addEventListener('submit', async function (ev) {
       ev.preventDefault();
+      if (gateBusy) return;
+      var g = gateLoadGuard();
+      if (Date.now() < g.until) { gateGuardTick(); return; }
       var key = String(gateEls.input.value || '').trim();
       if (!key) { gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Введите ключ доступа.'; return; }
+      if (key.length > 64) { gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Слишком длинный ключ.'; return; }
+      gateBusy = true;
       gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Проверяю ключ…';
       gateEls.submit.disabled = true;
       var ok = await gateTryKey(key);
-      gateEls.submit.disabled = false;
-      if (ok) { gateEls.msg.className = 'gate-msg ok'; gateEls.msg.textContent = 'Ключ принят — вхожу…'; gateUnlock(true); return; }
-      gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Ключ не подошёл. Нет ключа? Нажмите «Забыли ключ / нету ключа?».';
+      gateBusy = false;
+      if (ok) {
+        gateResetGuard();
+        gateEls.msg.className = 'gate-msg ok'; gateEls.msg.textContent = 'Ключ принят — вхожу…';
+        gateUnlock(true);
+        return;
+      }
+      gateGuardOnFail();
     });
+    var forgotClicks = 0, forgotWindowStart = 0;
     gateEls.forgot.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - forgotWindowStart > 60000) { forgotWindowStart = now; forgotClicks = 0; }
+      forgotClicks++;
+      if (forgotClicks > 20) { gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Слишком много нажатий. Подождите минуту.'; return; }
       gateEls.msg.className = 'gate-msg'; gateEls.msg.textContent = 'Ключи выдаются частным порядком. Если ключ утерян — обратитесь к владельцу проекта.';
       try { gateEls.input.focus(); } catch (e) {}
     });
@@ -18587,7 +18654,9 @@ iPhone проще в использовании и обновляется год
   }
   var autoPreloadStarted = false;
   var pendingModelMid = null;
+  function gateIsOpen() { return !!(gateEls && gateEls.root && !gateEls.root.hidden && !gateUnlocked); }
   function startAutoCloudLoad() {
+    if (gateIsOpen()) return;
     if (state.settings.provider !== 'cloud' || location.protocol === 'file:') return;
     var wantMid = llmModelId();
     if (localLlm.loaded && localLlm.loadedId !== wantMid && !localLlm.busy) {
