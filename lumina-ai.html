@@ -15414,7 +15414,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       || trySplit(/^(.{2,80}?)\s+и\s+(.{2,80})$/i)
       || trySplit(/^(.{2,80}?)\s+с\s+(.{2,80})$/i);
     if (!parts) return null;
-    parts = parts.map(function (p) { return p.replace(/^["«»']+|["«»']+$/g, '').replace(/^(такой|такая|такое|такие|этот|эта|это|эти)\s+/i, '').replace(/\s+/g, ' ').trim(); });
+    parts = parts.map(function (p) { return p.replace(/,\s*(?:и\s+)?(?:какие|как|что|почему|сколько|зачем|где|когда|кто)(?![а-яёa-z]).*$/i, '').replace(/\s+и\s+(?:какие|как|что|почему|сколько|зачем|где|когда|кто)(?![а-яёa-z]).*$/i, '').replace(/^["«»']+|["«»']+$/g, '').replace(/^(такой|такая|такое|такие|этот|эта|это|эти)\s+/i, '').replace(/\s+/g, ' ').trim(); });
     if (!parts[0] || !parts[1] || parts[0] === parts[1] || parts[0].length > 60 || parts[1].length > 60) return null;
     return parts;
   }
@@ -15466,6 +15466,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (/(пример|примеры|например|приведи пример|покажи пример)/i.test(t)) return 'examples';
     if (/(пошагов|инструкция|шаги|план действий|как (сделать|настроить|починить|лечить|избавиться|начать|сдать|собрать|установить|подключить))/i.test(t)) return 'steps';
     if (/(виды|типы|какие бывают|какими бывают|классификация|разновидности|категории)/i.test(t)) return 'types';
+    if (/(влияет|влияют|влияние|воздействует|сказывается|отражается|действует на|последствия|к чему приводит|что будет если)/i.test(t)) return 'effect';
     if (/(почему|зачем|отчего|по какой причине|причины|причина)/i.test(t)) return 'why';
     if (/(как работает|как устроен|как устроена|как устроены|механизм|принцип работы)/i.test(t)) return 'how';
     if (/(сколько|цена|стоимость|сроки|срок|количество|число|как много)/i.test(t)) return 'number';
@@ -15480,6 +15481,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       steps: /(шаг|сначала|затем|потом|после|нужно|следует|проверьте|нажмите|возьмите|добавьте|установите|выберите|откройте|смешайте|готовьте|положите)/i,
       types: /(виды|типы|бывают|делятся|классифик|разновидност|категории|группы)/i,
       why: /(потому|поэтому|причин|так как|из-за|ведет|ведёт|связан|зависит|обусловлен|влияет|влиян|дает|даёт|помогает|образуются|образуется|выпадают|возникает|получается|в результате|следовательно|испаря|конденсир|охлажд|поднима|укрупня)/i,
+      effect: /(влия|сказыва|отража|воздейств|последств|привод|ведет|ведёт|доход|зарплат|цен|ставк|спрос|предложен|инвестиц|сбереж|долг|рынок|экономик|бюджет|налог|работ|занят|кредит|экспорт|импорт|процент|обесцен)/i,
       how: /(работает|устроен|механизм|принцип|этап|сначала|затем|потом|происходит|использует|состоит|подключается|переводит|устанавливает|отправляет|отвечает|маршрутизирует|выполняет)/i,
       number: /(\d|цена|стоимость|руб|доллар|процент|срок|время|минут|час|год|сколько)/i
     };
@@ -15516,7 +15518,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     }
     scored.sort(function (x, y) { return y.score - x.score; });
     var topScore = scored.length ? scored[0].score : 1;
-    var minScore = topScore > 1 ? Math.max(2, topScore - 1) : 1;
+    var minScore = topScore >= 3 ? topScore : (topScore > 1 ? 2 : 1);
     for (var m = 0; m < scored.length && picked.length < 4; m++) {
       if (scored[m].score < minScore) break;
       var key = scored[m].text.slice(0, 45);
@@ -15527,13 +15529,141 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       picked.push(piece);
     }
     if (!picked.length) return null;
-    var titleMap = { proscons: 'Плюсы и минусы', examples: 'Примеры', steps: 'Пошагово', types: 'Виды и типы', why: 'Почему это так', how: 'Как это работает', number: 'Цифры и факты' };
+    var titleMap = { proscons: 'Плюсы и минусы', examples: 'Примеры', steps: 'Пошагово', types: 'Виды и типы', why: 'Почему это так', how: 'Как это работает', number: 'Цифры и факты', effect: 'Как это влияет и к чему приводит' };
     var prefix = '';
-    if (aspect !== 'why') {
+    if (aspect !== 'why' && aspect !== 'effect') {
       var lead = firstMeaningfulSentence(a);
       if (lead && picked.join(' ').indexOf(lead.slice(0, 45)) === -1) prefix = lead + '\n\n';
     }
     return '### ' + a.title + '\n\n' + prefix + '**' + (titleMap[aspect] || 'Коротко') + ':**\n' + picked.map(function (x) { return '• ' + x; }).join('\n');
+  }
+
+  function clipTextSimple(text, max) {
+    var x = String(text || '');
+    if (x.length <= max) return x;
+    return x.slice(0, max).replace(/\s+\S*$/, '') + '…';
+  }
+  function splitCompoundQuestion(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length < 12 || s.length > 320) return null;
+    if (/(сравни|сравните|сравнение|vs\.?|против|или)(?![а-яёa-z])/i.test(s)) return null;
+    var startRe = /^(что|кто|как|почему|зачем|где|когда|сколько|какой|какая|какое|какие|чем|из чего|расскажи|объясни|опиши|посоветуй|перечисли|назови|подскажи|скажи)(?![а-яёa-z])/i;
+    if (!startRe.test(s)) return null;
+    var splitRe = /\s+(?:и|а также|а)\s+(?=(?:что|кто|как|почему|зачем|где|когда|сколько|какой|какая|какое|какие|чем|из чего|расскажи|объясни|подскажи|скажи)(?![а-яёa-z]))|;\s*(?=(?:что|кто|как|почему|зачем|где|когда|сколько|какой|какая|какое|какие|чем)(?![а-яёa-z]))|,\s+(?:и\s+)?(?=(?:а также\s+)?(?:что|кто|как|почему|зачем|где|когда|сколько|какой|какая|какое|какие|чем)(?![а-яёa-z]))/i;
+    var parts = [], rest = s, guard = 0;
+    while (guard++ < 3) {
+      var m = rest.match(splitRe);
+      if (!m) break;
+      var left = rest.slice(0, m.index).trim();
+      var right = rest.slice(m.index + m[0].length).trim();
+      if (left.length >= 4 && right.length >= 4) { parts.push(left); rest = right; }
+      else break;
+    }
+    if (!parts.length) return null;
+    parts.push(rest);
+    parts = parts.filter(function (x) { return x && x.length >= 3; });
+    if (parts.length < 2 || parts.length > 3) return null;
+    for (var i = 1; i < parts.length; i++) if (!/^(что|кто|как|почему|зачем|где|когда|сколько|какой|какая|какое|какие|чем|из чего|расскажи|объясни|подскажи|скажи)(?![а-яёa-z])/i.test(parts[i])) return null;
+    return parts;
+  }
+  function extractSubjectFromQuestion(part) {
+    var s = String(part || '').replace(/[?!.]+$/g, '').trim();
+    s = s.replace(/^(пожалуйста[ ,]*|скажи[ ,]*|расскажи[ ,]*|объясни[ ,]*|подскажи[ ,]*)\s*/i, '');
+    s = s.replace(/^что\s+такое\s+|^кто\s+(?:такой|такая|такие)\s+|^что\s+значит\s+|^что\s+означает\s+|^дай\s+определение\s+/i, '');
+    s = s.replace(/^расскажи\s+(?:мне\s+)?(?:про|о|об)\s+|^опиши\s+/i, '');
+    s = s.replace(/^как\s+(?:работает|устроен|устроена|устроены|выбрать|сделать|приготовить)\s+/i, '');
+    s = s.replace(/^(?:про|о|об)\s+/i, '');
+    if (s.length > 70) s = s.slice(0, 70).replace(/\s+\S*$/, '');
+    return s.trim();
+  }
+  function resolveCompoundSecond(second, subject) {
+    var s = String(second || '').trim();
+    if (!subject) return s;
+    var m = s.match(/^чем\s+(?:отличается|отличаются)\s+(.+)$/i);
+    if (m && !/\sот\s/i.test(s)) s = 'чем отличается ' + subject + ' от ' + m[1];
+    s = s.replace(/(?<![а-яёa-z])(она|он|оно|они|него|неё|нее|нему|ней|ним|ними|его|её|ее|их|это)(?![а-яёa-z])/gi, subject);
+    var subjEsc = String(subject).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    s = s.replace(new RegExp('(?<![а-яёa-z])' + subjEsc + '\\s+' + subjEsc + '(?![а-яёa-z])', 'gi'), subject);
+    return s;
+  }
+  function buildCompoundReply(raw, t, modelId, history) {
+    if (!window.LuminaKnowledge) return null;
+    var parts = splitCompoundQuestion(raw);
+    if (!parts || parts.length < 2) return null;
+    var first = generate({ prompt: parts[0], modelId: modelId, history: history || [], _noCompound: true });
+    var subj = extractSubjectFromQuestion(parts[0]);
+    var secondPrompt = resolveCompoundSecond(parts[1], subj);
+    var second = generate({ prompt: secondPrompt, modelId: modelId, history: [], _noCompound: true });
+    var a = clipTextSimple(first && first.text || '', 2400);
+    var b = clipTextSimple(second && second.text || '', 1800);
+    var body = '**' + parts[0] + '**\n\n' + a + '\n\n---\n\n**' + parts[1] + '**\n\n' + b;
+    var tools = ['compound'];
+    var all = (first && first.tools || []).concat(second && second.tools || []);
+    for (var i = 0; i < all.length; i++) if (tools.indexOf(all[i]) === -1) tools.push(all[i]);
+    return { text: body, tools: tools };
+  }
+
+  function smartNum(x) {
+    return parseFloat(String(x || '').replace(/\u00a0/g, '').replace(/\s+/g, '').replace(',', '.'));
+  }
+  function fmtSmartNum(n) {
+    if (!isFinite(n)) return String(n);
+    var r = Math.round(n * 100) / 100;
+    return String(r).replace('.', ',');
+  }
+  function trySmartWordProblem(raw) {
+    var s = String(raw || '').replace(/\u00a0/g, ' ').replace(/(\d)[ \u2009\u202f](?=\d)/g, '$1').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 320) return null;
+    var m = s.match(/(скидк[а-яё]*|наценк[а-яё]*)\s*(?:в\s*)?(\d+(?:[.,]\d+)?)\s*%/i);
+    if (m && /(сколько|цена|стоимост|заплат|итог|руб|₽|стоит|будет)/i.test(s)) {
+      var pct = smartNum(m[2]);
+      if (pct > 0 && pct <= 100) {
+        var rest = s.replace(m[0], ' ');
+        var nums = (rest.match(/\d+(?:[.,]\d+)?/g) || []).map(smartNum).filter(function (x) { return isFinite(x) && x > 0; });
+        if (nums.length) {
+          var price = Math.max.apply(null, nums);
+          var isMarkup = /наценк/i.test(m[1]);
+          var result = isMarkup ? price * (1 + pct / 100) : price * (1 - pct / 100);
+          if (isMarkup) {
+            return { reply: '**Цена с наценкой ' + fmtSmartNum(pct) + '%: ' + fmtSmartNum(result) + '**\n\n' + fmtSmartNum(price) + ' × (1 + ' + fmtSmartNum(pct) + '/100) = ' + fmtSmartNum(result) + '.', tools: ['math', 'percent', 'markup'] };
+          }
+          return { reply: '**Скидка ' + fmtSmartNum(pct) + '%: итоговая цена ' + fmtSmartNum(result) + '**\n\n' + fmtSmartNum(price) + ' − ' + fmtSmartNum(pct) + '% = ' + fmtSmartNum(result) + ' (скидка ' + fmtSmartNum(price - result) + ').', tools: ['math', 'percent', 'discount'] };
+        }
+      }
+    }
+    var speedM = s.match(/(?:со\s+скоростью|скорость\s*(?:равна)?|скоростью)\s*(\d+(?:[.,]\d+)?)\s*(?:км\s*\/\s*ч|км\s*в\s*час|км\s*ч|км\/час)/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(?:км\s*\/\s*ч|км\s*в\s*час)/i);
+    var distM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:км|километр[а-яё]*)(?![а-яёa-z]|\s*\/|\s*в\s*час)/i);
+    var timeM = s.match(/(?:за|в\s+течение|потребуется|понадобится)\s*(\d+(?:[.,]\d+)?)\s*(час[а-яё]*|мин[а-яё]*|минут[а-яё]*|ч|м)(?![а-яёa-z])/i);
+    function hoursOf(tm) {
+      if (!tm) return NaN;
+      var v = smartNum(tm[1]);
+      if (/мин|^м$/i.test(tm[2])) return v / 60;
+      return v;
+    }
+    var askedDistance = /(какое\s+расстоян|какой\s+путь|сколько\s+(?:км|километров)|какое\s+расстоян)/i.test(s);
+    var askedTime = /(за\s+какое\s+время|сколько\s+времени|время\s+в\s+пути|за\s+сколько\s+времени)/i.test(s);
+    var askedSpeed = /(какая\s+скорост|какова\s+скорост|с\s+какой\s+скорост|найди\s+скорост|чему\s+равна\s+скорост|скорость\s+(?:машины|автомобиля|поезда|велосипедиста))/i.test(s);
+    if (speedM && timeM && askedDistance) {
+      var sp = smartNum(speedM[1]), th = hoursOf(timeM);
+      if (isFinite(sp) && isFinite(th) && th > 0) {
+        return { reply: '**Расстояние = ' + fmtSmartNum(sp * th) + ' км**\n\n' + fmtSmartNum(sp) + ' км/ч × ' + fmtSmartNum(th) + ' ч = ' + fmtSmartNum(sp * th) + ' км.', tools: ['math', 'speed', 'distance'] };
+      }
+    }
+    if (distM && timeM && (askedSpeed || /(проехал|прошёл|прошел|проехала|проедет|движется)/i.test(s) && /скорост/i.test(s))) {
+      var d = smartNum(distM[1]), tH = hoursOf(timeM);
+      if (isFinite(d) && isFinite(tH) && tH > 0) {
+        var v = d / tH;
+        return { reply: '**Скорость = ' + fmtSmartNum(v) + ' км/ч**\n\n' + fmtSmartNum(d) + ' км ÷ ' + fmtSmartNum(tH) + ' ч = ' + fmtSmartNum(v) + ' км/ч.', tools: ['math', 'speed'] };
+      }
+    }
+    if (distM && speedM && askedTime) {
+      var d2 = smartNum(distM[1]), v2 = smartNum(speedM[1]);
+      if (isFinite(d2) && isFinite(v2) && v2 > 0) {
+        var tm = d2 / v2;
+        return { reply: '**Время в пути = ' + fmtSmartNum(tm) + ' ч**\n\n' + fmtSmartNum(d2) + ' км ÷ ' + fmtSmartNum(v2) + ' км/ч = ' + fmtSmartNum(tm) + ' ч (' + fmtSmartNum(tm * 60) + ' мин).', tools: ['math', 'speed', 'time'] };
+      }
+    }
+    return null;
   }
 
   function briefFromArticle(a) {
@@ -17674,6 +17804,12 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var hasImage = !!(input && input.hasImage);
     var t = promptRaw.toLowerCase().replace(/ё/g, 'е');
 
+    // 0. составные вопросы из двух частей: «что такое X и как оно влияет на Y»
+    if (!input || !input._noCompound) {
+      var compReply = buildCompoundReply(promptRaw, t, modelId, input && input.history);
+      if (compReply) return compReply;
+    }
+
     // 0a. творческие просьбы: офлайн-генераторы по шаблонам (без отказа)
     var creativeRes = creativeReply(promptRaw, t, modelId);
     if (creativeRes) return creativeRes;
@@ -17908,6 +18044,10 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var math = tryMath(promptRaw);
     if (math) {
       return { text: voice(modelId, 'math', math.reply), tools: ['math'] };
+    }
+    var wordMath = trySmartWordProblem(promptRaw);
+    if (wordMath) {
+      return { text: voice(modelId, 'math', wordMath.reply), tools: wordMath.tools || ['math', 'word-problem'] };
     }
     var eqRes = tryLinearEquation(promptRaw);
     if (eqRes) {
