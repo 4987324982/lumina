@@ -11,10 +11,15 @@
 (function () {
   try {
     if (location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
-    if (window.crossOriginIsolated) { try { sessionStorage.removeItem('lumina-coi-reloaded'); } catch (e) {} return; }
-    if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return;
+    if (window.crossOriginIsolated) { try { sessionStorage.removeItem('lumina-coi-reloaded'); } catch (e) {} try { if (window.name === 'lumina-coi-reloaded') window.name = ''; } catch (e) {} return; }
+    var coiFlag = false;
+    try { coiFlag = sessionStorage.getItem('lumina-coi-reloaded') === '1'; } catch (e) { coiFlag = window.name === 'lumina-coi-reloaded'; }
+    if (coiFlag) return;
     function reloadOnce() {
-      try { if (sessionStorage.getItem('lumina-coi-reloaded') === '1') return; sessionStorage.setItem('lumina-coi-reloaded', '1'); } catch (e) {}
+      var done = false;
+      try { done = sessionStorage.getItem('lumina-coi-reloaded') === '1'; } catch (e) { done = window.name === 'lumina-coi-reloaded'; }
+      if (done) return;
+      try { sessionStorage.setItem('lumina-coi-reloaded', '1'); } catch (e) { try { window.name = 'lumina-coi-reloaded'; } catch (e2) {} }
       location.reload();
     }
     navigator.serviceWorker.register('coi-sw.js?v=5', { scope: './', updateViaCache: 'none' }).then(function (reg) {
