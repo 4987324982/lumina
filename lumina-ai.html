@@ -15226,6 +15226,108 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     return null;
   }
 
+  function normFollowText(text) {
+    return String(text || '').toLowerCase().replace(/ё/g, 'е').replace(/[.,!?;:…]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function isAckOnlyText(text) {
+    var s = normFollowText(text);
+    return /^(да|ага|угу|ок|окей|хорошо|ладно|понятно|ясно|принято|круто|класс|супер|отлично|норм)$/.test(s);
+  }
+  function isStrongFollowUpText(text) {
+    var s = normFollowText(text);
+    if (!s || s.length > 70) return false;
+    if (/^(а |ну |и |давай |давайте |можешь |хорошо |ладно |ок |окей |хочу |расскажи |покажи |приведи |мне |пожалуйста )*(подробнее|подробней|ещё|еще|ещё раз|еще раз|дальше|продолжи|продолжай|продолжим|продолжить|что ещё|что еще|что дальше|что потом|пример|примеры|приведи пример|покажи пример|короче|кратко|покороче|суть|главное|почему|как это работает|раскрой|раскрой тему|давай|давайте|расскажи|покажи)( ещё| еще| дальше| пожалуйста| подробнее| расскажи| покажи)?$/.test(s)) return true;
+    return /^(и что|ну и что|а дальше|дальше что|а что|а что ещё|а что еще|что там|и дальше)$/.test(s);
+  }
+  function isFollowUpText(text) { return isAckOnlyText(text) || isStrongFollowUpText(text); }
+
+  function lastTurnFromHistory(history) {
+    if (!history || !history.length) return null;
+    for (var i = history.length - 1; i >= 0; i--) {
+      var m = history[i];
+      if (m && m.role === 'assistant' && m.text) {
+        var prevUser = '';
+        for (var j = i - 1; j >= 0; j--) {
+          if (history[j] && history[j].role === 'user' && history[j].text) { prevUser = String(history[j].text); break; }
+        }
+        return { text: String(m.text), tools: m.tools || [], prevUser: prevUser };
+      }
+    }
+    return null;
+  }
+
+  function followupReply(history, prevTurn, t, modelId) {
+    var histPrev = prevArticleFromHistory(history);
+    var pa = histPrev ? histPrev.article : null;
+    if (!pa && prevTurn && prevTurn.prevUser && window.LuminaKnowledge) {
+      try { var hm = window.LuminaKnowledge.match(prevTurn.prevUser); if (hm && hm.score >= 3) pa = hm.article; } catch (e) {}
+    }
+    if (!pa && prevTurn && prevTurn.text && window.LuminaKnowledge) {
+      try { var hmText = window.LuminaKnowledge.match(prevTurn.text.slice(0, 180)); if (hmText && hmText.score >= 3) pa = hmText.article; } catch (e) {}
+    }
+    var mode = /(короче|кратко|покороче|суть|главное)/.test(t) ? 'brief' : /(пример|примеры)/.test(t) ? 'examples' : /(почему|как это работает)/.test(t) ? 'why' : 'more';
+    if (pa) {
+      if (mode === 'brief') {
+        return { text: voice(modelId, 'knowledge', 'Коротко о теме **«' + pa.title + '»**:\n\n' + briefFromArticle(pa)), tools: ['knowledge', pa.id, 'followup'] };
+      }
+      if (mode === 'examples') {
+        var exs = examplesFromArticle(pa);
+        var exCore = exs.length ? exs.map(function (x) { return '• ' + x; }).join('\n') : briefFromArticle(pa);
+        return { text: voice(modelId, 'knowledge', 'Примеры и факты по теме **«' + pa.title + '»**:\n\n' + exCore + '\n\nЕсли хотите другое направление — спросите «а ещё».'), tools: ['knowledge', pa.id, 'followup'] };
+      }
+      if (mode === 'why') {
+        var whyBody = String(pa.body || '').replace(/\*\*/g, '');
+        var whySents = whyBody.split(/(?<=[.!?…])\s+|\n+/).filter(function (x) { return /(потому|поэтому|связан|зависит|механизм|работает|причин|так как|ведёт|приводит)/i.test(x); }).slice(0, 4);
+        var whyCore = whySents.length ? whySents.join(' ') : briefFromArticle(pa);
+        return { text: voice(modelId, 'knowledge', 'Объясняю по теме **«' + pa.title + '»**:\n\n' + whyCore), tools: ['knowledge', pa.id, 'followup'] };
+      }
+      var prevText = String(prevTurn && prevTurn.text || '');
+      var prevPlain = prevText.replace(/\*\*/g, '').replace(/`/g, '');
+      var bodyPlain = String(pa.body || '').replace(/\*\*/g, '').replace(/`/g, '');
+      var bodyHead = bodyPlain.slice(0, Math.min(140, bodyPlain.length)).trim();
+      var alreadyFull = bodyHead && prevPlain.indexOf(bodyHead) !== -1 && prevPlain.length >= Math.min(650, bodyPlain.length * 0.55);
+      if (!alreadyFull && prevText.length < Math.max(700, bodyPlain.length * 0.65)) {
+        return { text: voice(modelId, 'knowledge', 'Вот полная статья по теме **«' + pa.title + '»**:\n\n### ' + pa.title + '\n\n' + pa.body), tools: ['knowledge', pa.id, 'followup'] };
+      }
+      var used = {};
+      var hist = history || [];
+      for (var hi = 0; hi < hist.length; hi++) {
+        var tm = hist[hi] && hist[hi].tools || [];
+        for (var ti = 0; ti < tm.length; ti++) used[tm[ti]] = true;
+      }
+      used[pa.id] = true;
+      var relSug = [];
+      if (prevTurn && prevTurn.prevUser) { try { relSug = window.LuminaKnowledge.suggest(prevTurn.prevUser, 18) || []; } catch (e) {} }
+      if (!relSug.length) { try { relSug = window.LuminaKnowledge.suggest(pa.title, 15) || []; } catch (e) {} }
+      var nextArt = null;
+      for (var ri = 0; ri < relSug.length; ri++) {
+        if (used[relSug[ri].id]) continue;
+        var cand = articleById(relSug[ri].id);
+        if (cand) { nextArt = cand; break; }
+      }
+      if (nextArt) {
+        return { text: voice(modelId, 'knowledge', 'Продолжаю тему **«' + pa.title + '»**. Следующая близкая тема — **«' + nextArt.title + '»**:\n\n### ' + nextArt.title + '\n\n' + nextArt.body), tools: ['knowledge', nextArt.id, pa.id, 'followup'] };
+      }
+      var sents = String(pa.body || '').replace(/\*\*/g, '').split(/(?<=[.!?…])\s+|\n+/).map(function (x) { return x.replace(/^[-–•*]\s*/, '').trim(); }).filter(function (x) { return x.length > 30 && prevPlain.indexOf(x.slice(0, 35)) === -1; }).slice(0, 4);
+      if (sents.length) {
+        return { text: voice(modelId, 'knowledge', 'Продолжаю тему **«' + pa.title + '»**. Дополнительные детали:\n\n' + sents.map(function (x) { return '• ' + x; }).join('\n')), tools: ['knowledge', pa.id, 'followup'] };
+      }
+      return { text: voice(modelId, 'knowledge', 'Тема **«' + pa.title + '»** уже разобрана. Напишите, что именно интересует дальше — пример, причины или смежная тема.'), tools: ['knowledge', pa.id, 'followup'] };
+    }
+    var prevUserText = prevTurn && prevTurn.prevUser ? String(prevTurn.prevUser).replace(/\s+/g, ' ').trim() : '';
+    if (window.LuminaKnowledge && prevUserText) {
+      try {
+        var hm3 = window.LuminaKnowledge.match(prevUserText);
+        if (hm3 && hm3.score >= 3) {
+          var a3 = hm3.article;
+          return { text: voice(modelId, 'knowledge', 'Возвращаюсь к вашему вопросу и продолжаю тему **«' + a3.title + '»**:\n\n### ' + a3.title + '\n\n' + a3.body), tools: ['knowledge', a3.id, 'followup'] };
+        }
+      } catch (e) {}
+    }
+    var topicShort = prevUserText ? prevUserText.slice(0, 90) : 'прошлой темы';
+    return { text: voice(modelId, 'knowledge', 'Продолжаю разговор' + (prevUserText ? ' по теме «' + topicShort + '»' : '') + '. Чтобы я раскрыл нужную часть, уточните одним словом: «пример», «почему» или «подробнее».'), tools: ['chat', 'followup'] };
+  }
+
   function briefFromArticle(a) {
     var body = String(a.body || '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
     var sents = body.match(/[^.!?…]+[.!?…]+(?=\s|$)/g) || [body];
@@ -17390,6 +17492,17 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       return { text: 'Напишите запрос — например, «напиши калькулятор на Python» или «нарисуй неоновый закат».', tools: [] };
     }
 
+    // 0c. продолжение текущего диалога: «давай», «подробнее», «а ещё», «хорошо» после предложения продолжить
+    var prevTurn = lastTurnFromHistory(input && input.history);
+    if (prevTurn && isFollowUpText(t)) {
+      var politeOnly = /^(спасибо|благодарю|спс|пожалуйста|не за что|пока|до свидания|прощай|увидимся|до встречи)[!.,\s]*$/i.test(promptRaw.trim());
+      var expectsReply = /\?[!.\s…]*$/.test(String(prevTurn.text || '').trim()) || /(если (нужно|хотите|желаете|надо)|могу (рассказать|подробнее|разобрать|продолжить|показать|предложить)|рассказать подробнее|разберу|предложу|покажу|напишите|скажите|спросите|продолжить|дайте знать)/i.test(prevTurn.text || '');
+      if (!politeOnly && (isStrongFollowUpText(t) || (isAckOnlyText(t) && expectsReply))) {
+        var followRes = followupReply(input && input.history, prevTurn, t, modelId);
+        if (followRes) return followRes;
+      }
+    }
+
     // 1. greeting / smalltalk
     if (/^(как дела|как ты|как настроение|что делаешь|чем занимаешься|как жизнь)[?!.\s]*$/i.test(promptRaw)) {
       return {
@@ -17691,6 +17804,14 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         return { text: voice(modelId, 'knowledge', 'Это основная статья по теме **«' + pa.title + '»**. В базе пока нет других близких статей; могу разобрать смежный вопрос — напишите его своими словами.'), tools: ['knowledge', pa.id, 'followup'] };
       }
       var kb = window.LuminaKnowledge.match(promptRaw);
+      if ((!kb || kb.score < 3) && input && input.history) {
+        var ctxTurn = lastTurnFromHistory(input.history);
+        var ctxPrev = ctxTurn && ctxTurn.prevUser ? String(ctxTurn.prevUser) : '';
+        if (ctxPrev && (promptRaw.length < 90 || /(это|этот|эта|эти|его|её|ее|их|там|туда|также|тоже|подробнее|почему|сколько|какой|какая|какие|где|как)/i.test(t))) {
+          var kbCtx = window.LuminaKnowledge.match(ctxPrev + ' ' + promptRaw);
+          if (kbCtx && kbCtx.score >= 3) kb = kbCtx;
+        }
+      }
       var picked = [];
       function addTopic(art) {
         if (!art || picked.length >= 3) return;
@@ -17791,6 +17912,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
 
   window.LuminaEngine = {
     MODELS: MODELS,
+    isFollowUpText: isFollowUpText,
     MODEL_ORDER: MODEL_ORDER,
     generate: generate,
     renderMarkdown: renderMarkdown,
@@ -18447,9 +18569,15 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var model = state.settings.ollamaModel;
     if (!model) return Promise.reject(new Error('модель не выбрана'));
     var m = E.MODELS[state.model] || E.MODELS.astra;
-    var lastUser = '';
-    for (var qi = chat.messages.length - 1; qi >= 0; qi--) { if (chat.messages[qi].role === 'user' && chat.messages[qi].text) { lastUser = chat.messages[qi].text; break; } }
-    var msgs = [{ role: 'system', content: 'Ты — профиль ' + m.name + ' в локальном приложении LUMINA. Отвечай на языке пользователя, по делу и без выдуманных фактов. Ты работаешь локально через Ollama.' + kbContextFor(lastUser, 3600) }];
+    var lastUser = '', prevUserO = '';
+    for (var qi = chat.messages.length - 1; qi >= 0; qi--) {
+      if (chat.messages[qi].role === 'user' && chat.messages[qi].text) {
+        if (!lastUser) lastUser = chat.messages[qi].text;
+        else { prevUserO = chat.messages[qi].text; break; }
+      }
+    }
+    var kbQueryO = (prevUserO && E.isFollowUpText && E.isFollowUpText(lastUser)) ? (prevUserO + ' ' + lastUser) : lastUser;
+    var msgs = [{ role: 'system', content: 'Ты — профиль ' + m.name + ' в локальном приложении LUMINA. Отвечай на языке пользователя, по делу и без выдуманных фактов. Продолжай текущий диалог и учитывай предыдущие сообщения. Ты работаешь локально через Ollama.' + kbContextFor(kbQueryO, 3600) }];
     chat.messages.slice(0, -1).filter(function (x) { return x.text && (x.role === 'user' || x.role === 'assistant') && !x.pending; }).slice(-12).forEach(function (x) {
       msgs.push({ role: x.role, content: x.text });
     });
@@ -18722,10 +18850,16 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     });
     if (localLlm.busy) throw new Error('локальная модель уже генерирует ответ');
     var m = E.MODELS[state.model] || E.MODELS.astra;
-    var lastUserText = '';
-    for (var li = chat.messages.length - 1; li >= 0; li--) { if (chat.messages[li].role === 'user' && chat.messages[li].text) { lastUserText = chat.messages[li].text; break; } }
+    var lastUserText = '', prevUserText = '';
+    for (var li = chat.messages.length - 1; li >= 0; li--) {
+      if (chat.messages[li].role === 'user' && chat.messages[li].text) {
+        if (!lastUserText) lastUserText = chat.messages[li].text;
+        else { prevUserText = chat.messages[li].text; break; }
+      }
+    }
     var kbBudget = Math.max(500, Math.min(3600, Math.floor((cfg.n_ctx - (cfg.max_tokens || 256) - 320) * 1.5)));
-    var msgs = [{ role: 'system', content: cfg.sys + ' Профиль пользователя: ' + m.name + '.' + kbContextFor(lastUserText, kbBudget) }];
+    var kbQueryW = (prevUserText && E.isFollowUpText && E.isFollowUpText(lastUserText)) ? (prevUserText + ' ' + lastUserText) : lastUserText;
+    var msgs = [{ role: 'system', content: cfg.sys + ' Профиль пользователя: ' + m.name + '. Продолжай текущий диалог и учитывай предыдущие сообщения.' + kbContextFor(kbQueryW, kbBudget) }];
     chat.messages.slice(0, -1).filter(function (x) { return x.text && (x.role === 'user' || x.role === 'assistant') && !x.pending; }).slice(-8).forEach(function (x) {
       msgs.push({ role: x.role, content: String(x.text).slice(0, 1200) });
     });
