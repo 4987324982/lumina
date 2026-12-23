@@ -6338,6 +6338,44 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
   ]);
 })();
 </script>
+<script>// LUMINA — база знаний: гравитация, ООН, Ленин
+(function () {
+  'use strict';
+  if (!window.LuminaKnowledge || !window.LuminaKnowledge.add) return;
+  window.LuminaKnowledge.add([
+    {
+      id: 'gravity', title: 'Гравитация: от Ньютона до Эйнштейна',
+      keys: ['гравитация', 'что такое гравитация', 'закон всемирного тяготения', 'сила тяжести', 'почему мы не падаем', 'гравитационное поле', 'притяжение земли'],
+      body: `**Гравитация** — взаимное притяжение тел, обладающих массой. Именно она удерживает нас на Земле, планеты — на орбитах вокруг Солнца, а галактики — вместе.
+
+- **Закон Ньютона:** сила притяжения двух тел F = G · m₁ · m₂ / r², где G ≈ 6,67 × 10⁻¹¹ Н·м²/кг², m — массы, r — расстояние между ними. Если расстояние увеличить вдвое, сила уменьшится в 4 раза.
+- **Сила тяжести и вес:** у поверхности Земли ускорение свободного падения g ≈ 9,8 м/с². Масса — мера вещества, а вес — сила, с которой тело давит на опору; на Луне вес примерно в 6 раз меньше.
+- **Эйнштейн:** в общей теории относительности гравитация — не обычная сила, а искривление пространства-времени массивными телами. Это объясняет искривление лучей света, замедление времени и гравитационные волны.
+- **Космос:** чёрные дыры — области с экстремальной гравитацией; невесомость на орбите — состояние свободного падения, а не отсутствие притяжения.`
+    },
+    {
+      id: 'un', title: 'ООН: история, устройство и задачи',
+      keys: ['оон', 'что такое оон', 'организация объединенных наций', 'организация объединённых наций', 'совет безопасности оон', 'генеральная ассамблея оон', 'объединенные нации'],
+      body: `**ООН (Организация Объединённых Наций)** — крупнейшая международная организация, созданная 24 октября 1945 года после Второй мировой войны для поддержания мира и безопасности и развития сотрудничества между странами. В неё входят 193 государства; штаб-квартира — в Нью-Йорке.
+
+- **Генеральная Ассамблея:** все страны-члены, по одному голосу; обсуждает общие вопросы и принимает резолюции.
+- **Совет Безопасности:** главный орган по поддержанию мира; 15 членов — 5 постоянных (Россия, США, Великобритания, Китай, Франция) с правом вето и 10 временных. Он может вводить санкции и миротворческие миссии.
+- **Другие органы:** Секретариат во главе с Генеральным секретарём, Международный суд в Гааге, Экономический и Социальный Совет, Совет по правам человека.
+- **Организации системы ООН:** ВОЗ (здравоохранение), ЮНЕСКО (образование, наука, культура), ЮНИСЕФ (дети), МАГАТЭ и другие. Цели устойчивого развития ООН приняты на период до 2030 года.`
+    },
+    {
+      id: 'lenin', title: 'Владимир Ильич Ленин (Ульянов): краткая биография',
+      keys: ['ленин', 'владимир ленин', 'ульянов', 'кто такой ленин', 'ленин биография', 'ленин революция'],
+      body: `**Владимир Ильич Ленин (Ульянов)** (1870–1924) — российский революционер, теоретик марксизма, лидер большевиков и основатель Советского государства. Родился в Симбирске (ныне Ульяновск) в семье инспектора народных училищ.
+
+- **Революционная деятельность:** увлёкся марксизмом в 1890-х, издавал революционную литературу, был в эмиграции; в 1903 году возглавил большевистскую фракцию РСДРП.
+- **1917 год:** после Февральской революции вернулся в Россию, выдвинул курс на вооружённое восстание; в октябре 1917 года большевики пришли к власти, Ленин стал председателем Совета народного комиссаров.
+- **Советское государство:** руководил страной в годы Гражданской войны и военного коммунизма, в 1921 году объявил новую экономическую политику (НЭП); в 1922 году был одним из создателей СССР.
+- **Последние годы:** после инсульта отошёл от активной работы, умер 21 января 1924 года в Горках. Его роль и наследие оцениваются в обществе и науке неоднозначно.`
+    }
+  ]);
+})();
+</script>
 <script>// LUMINA — гибридный поиск: синонимы, транслит, исправление опечаток, кэш
 (function () {
   'use strict';
@@ -15896,6 +15934,20 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         return { reply: '**Закончится в ' + fmtClock2(endH, endM) + '**' + (shiftEnd > 0 ? ' (следующего дня)' : '') + '\n\n' + fmtClock2(h, m) + ' + ' + Math.floor(dur / 60) + ' ч ' + (dur % 60) + ' мин = ' + fmtClock2(endH, endM) + '.', tools: ['math', 'time'] };
       }
     }
+    // во сколько нужно выйти, чтобы успеть к HH:MM (дорога/запас X минут)
+    if (/(выйти|выехать|выступить|прийти|приехать|отправиться|стартовать)/i.test(s) && /(чтобы|успеть|к|на\s+встречу|на\s+работу|в\s+школу)/i.test(s)) {
+      var leadM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:час[а-яё]*|ч)\s*(?:и\s*)?(\d+)\s*мин[а-яё]*/i) || s.match(/(?:дорога|путь|ехать|идти|добраться|запас|на\s+дорогу)\D{0,12}(\d+)\s*(?:мин[а-яё]*|минут[а-яё]*)/i) || s.match(/(?:за|займ[а-яё]*|нужно|на)\s*(\d+)\s*(?:мин[а-яё]*|минут[а-яё]*)/i) || s.match(/(\d+)\s*(?:мин[а-яё]*|минут[а-яё]*)/i);
+      if (leadM) {
+        var lead = leadM[2] ? Math.round(smartNum(leadM[1]) * 60 + parseInt(leadM[2], 10)) : Math.round(smartNum(leadM[1]));
+        if (lead > 0) {
+          var leaveTot = h * 60 + m - lead;
+          var leaveShift = Math.floor(leaveTot / 1440);
+          leaveTot = ((leaveTot % 1440) + 1440) % 1440;
+          var leaveH = Math.floor(leaveTot / 60), leaveM = leaveTot % 60;
+          return { reply: '**Выйти нужно в ' + fmtClock2(leaveH, leaveM) + '**' + (leaveShift < 0 ? ' (накануне)' : '') + '\n\nЧтобы успеть к ' + fmtClock2(h, m) + ', прикинем ' + lead + ' мин на дорогу: ' + fmtClock2(h, m) + ' − ' + lead + ' мин = ' + fmtClock2(leaveH, leaveM) + '. Если нужно прийти заранее, вычтите ещё запас времени.', tools: ['math', 'time', 'leave'] };
+        }
+      }
+    }
     var delta = 0, matched = false;
     var plusMin = after.match(/через\s*(\d+)\s*(?:час[а-яё]*|ч)\s*(?:и\s*)?(\d+)\s*мин[а-яё]*/i);
     if (plusMin) { delta += parseInt(plusMin[1], 10) * 60 + parseInt(plusMin[2], 10); matched = true; }
@@ -16029,6 +16081,26 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         grid.push(line.join('  '));
       }
       return { reply: '**Таблица умножения (от 2 до 9)**\n\n' + grid.join('\n'), tools: ['math', 'table'] };
+    }
+    if (/(сколько\s+(?:воды|пить)|воду)/i.test(s) && /(в\s+день|выпить|пить)/i.test(s) && /кг|килограмм/i.test(s)) {
+      var wwM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:кг|килограмм[а-яё]*)/i);
+      if (wwM) {
+        var wwKg = smartNum(wwM[1]);
+        if (isFinite(wwKg) && wwKg > 0) {
+          var wwL = wwKg * 30 / 1000;
+          return { reply: '**Ориентир: ' + fmtSmartNum(Math.round(wwL * 100) / 100) + ' л воды в день** (около 30 мл на 1 кг веса).\n\nЭто средняя норма для взрослого в обычных условиях: в жару, при нагрузках и кормлении грудью потребность выше. Вода также поступает с едой, чаем и супами; ориентируйтесь на жажду и цвет мочи — тёмный цвет говорит о нехватке воды. При болезнях почек или сердца норму уточните у врача.', tools: ['health', 'water', 'fact'] };
+        }
+      }
+    }
+    if (/(сколько\s+кругов|кругов\s+на\s+стадион|стадион[а-яё]*\s*400)/i.test(s) && /км|километр/i.test(s)) {
+      var lapDistM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:км|километр[а-яё]*)/i);
+      var lapLenM = s.match(/(\d+)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)/i);
+      var lapLen = lapLenM ? smartNum(lapLenM[1]) : 400;
+      if (lapDistM && lapLen > 0) {
+        var lapDist = smartNum(lapDistM[1]) * 1000;
+        var lapCount = lapDist / lapLen;
+        return { reply: '**' + fmtSmartNum(lapCount) + ' ' + pluralRu(lapCount, 'круг', 'круга', 'кругов') + '** по ' + fmtSmartNum(lapLen) + ' м\n\n' + fmtSmartNum(lapDist) + ' м ÷ ' + fmtSmartNum(lapLen) + ' м = ' + fmtSmartNum(Math.round(lapCount * 100) / 100) + '.', tools: ['math', 'sport', 'fact'] };
+      }
     }
     if (/(кто\s+(?:перв[а-яё]*|самым первым).*(?:полет|космос|космонавт)|первый\s+(?:человек\s+в\s+космосе|космонавт)|кто\s+был\s+первым\s+в\s+космосе)/i.test(s)) {
       return { reply: '**Первым человеком в космосе стал Юрий Гагарин** — 12 апреля 1961 года на корабле «Восток-1». Полёт длился 108 минут. Первая женщина-космонавт — Валентина Терешкова (1963), первый выход в открытый космос — Алексей Леонов (1965).', tools: ['knowledge', 'space', 'fact'] };
@@ -16478,6 +16550,51 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
           var payment = mr === 0 ? loanAmt / loanMonths : loanAmt * mr * Math.pow(1 + mr, loanMonths) / (Math.pow(1 + mr, loanMonths) - 1);
           var totalPaid = payment * loanMonths, overpay = totalPaid - loanAmt;
           return { reply: '**Ежемесячный платёж: ≈ ' + fmtSmartNum(Math.round(payment * 100) / 100) + '**\n\nКредит ' + fmtSmartNum(loanAmt) + ' под ' + fmtSmartNum(loanRate) + '% годовых на ' + loanMonths + ' мес. (аннуитет). Всего выплат: ' + fmtSmartNum(Math.round(totalPaid * 100) / 100) + '; переплата: ' + fmtSmartNum(Math.round(overpay * 100) / 100) + '. Расчёт ориентировочный, без страховок и комиссий.', tools: ['math', 'finance', 'loan'] };
+        }
+      }
+    }
+    // Накопления: «откладывать в месяц, чтобы накопить 100000 за 10 месяцев»
+    if (/(накоп|отклад|сберег|отлож)/i.test(s) && /(месяц|мес)/i.test(s)) {
+      var savGoalM = s.match(/(?:накопить|собрать|скопить|нужно|цель)\D{0,15}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d{4,}(?:[.,]\d+)?)/);
+      var savPerM = s.match(/(?:откладывать|откладываю|отложить|в\s+месяц|ежемесячно)\D{0,15}(\d+(?:[.,]\d+)?)/i);
+      var savMonthsM = s.match(/за\s+(\d+(?:[.,]\d+)?)\s*(?:месяц[а-яё]*|мес)/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(?:месяц[а-яё]*|мес)/i);
+      if (savPerM && savGoalM) {
+        var savPer = smartNum(savPerM[1]), savGoal = smartNum(savGoalM[1]);
+        if (isFinite(savPer) && isFinite(savGoal) && savPer > 0 && savGoal > 0) {
+          var savNeedMonths = Math.ceil(savGoal / savPer);
+          var savRem = Math.round((savGoal - savNeedMonths * savPer + savPer) * 100) / 100;
+          return { reply: '**Нужно ' + savNeedMonths + ' ' + pluralRu(savNeedMonths, 'месяц', 'месяца', 'месяцев') + '**\n\n' + fmtSmartNum(savGoal) + ' ÷ ' + fmtSmartNum(savPer) + ' = ' + fmtSmartNum(Math.round(savGoal / savPer * 100) / 100) + ' → ' + savNeedMonths + ' мес. В последний месяц хватит ' + fmtSmartNum(savRem) + '.', tools: ['math', 'finance', 'savings'] };
+        }
+      }
+      if (savGoalM && savMonthsM) {
+        var savGoalV = smartNum(savGoalM[1]), savMonthsV = smartNum(savMonthsM[1]);
+        if (isFinite(savGoalV) && isFinite(savMonthsV) && savGoalV > 0 && savMonthsV > 0) {
+          var savPerNeed = savGoalV / savMonthsV;
+          return { reply: '**Откладывать нужно ' + fmtSmartNum(Math.round(savPerNeed * 100) / 100) + ' в месяц**\n\n' + fmtSmartNum(savGoalV) + ' ÷ ' + fmtSmartNum(savMonthsV) + ' мес. = ' + fmtSmartNum(Math.round(savPerNeed * 100) / 100) + ' в месяц.', tools: ['math', 'finance', 'savings'] };
+        }
+      }
+    }
+    // Цена до скидки: «со скидкой 20% стоит 1200 — сколько без скидки»
+    if (/скидк/i.test(s) && /(без\s+скидк|до\s+скидк|сколько\s+стоил|исходн|первоначальн|обычн)/i.test(s)) {
+      var discPctM = s.match(/скидк[а-яё]*\s*(?:в\s*)?(\d+(?:[.,]\d+)?)\s*%/i) || s.match(/(\d+(?:[.,]\d+)?)\s*%/i);
+      var discPriceM = s.match(/(?:стоит|цена|стал|стала|теперь|заплатил[а-яё]*|купил[а-яё]*)\D{0,15}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d+(?:[.,]\d+)?)/);
+      if (discPctM && discPriceM) {
+        var discPct = smartNum(discPctM[1]), discPrice = smartNum(discPriceM[1]);
+        if (isFinite(discPct) && isFinite(discPrice) && discPct > 0 && discPct < 100 && discPrice > 0) {
+          var discBase = discPrice / (1 - discPct / 100);
+          return { reply: '**Без скидки товар стоил ' + fmtSmartNum(Math.round(discBase * 100) / 100) + '**\n\n' + fmtSmartNum(discPrice) + ' ÷ (1 − ' + fmtSmartNum(discPct) + '/100) = ' + fmtSmartNum(Math.round(discBase * 100) / 100) + '; скидка составила ' + fmtSmartNum(Math.round((discBase - discPrice) * 100) / 100) + '.', tools: ['math', 'percent', 'discount-back'] };
+        }
+      }
+    }
+    // Наценка: «наценка 30% на 1000»
+    if (/наценк/i.test(s) && /%|процент/i.test(s)) {
+      var mkPctM = s.match(/наценк[а-яё]*\s*(?:в\s*)?(\d+(?:[.,]\d+)?)\s*%/i) || s.match(/(\d+(?:[.,]\d+)?)\s*%/i);
+      var mkBaseM = s.match(/на\s+(\d+(?:[.,]\d+)?)/i) || s.match(/(?:себестоимость|цена|стоимость|от)\D{0,12}(\d+(?:[.,]\d+)?)/i);
+      if (mkPctM && mkBaseM) {
+        var mkPct = smartNum(mkPctM[1]), mkBase = smartNum(mkBaseM[1]);
+        if (isFinite(mkPct) && isFinite(mkBase) && mkBase > 0) {
+          var mkRes = mkBase * (1 + mkPct / 100), mkMargin = mkRes > 0 ? (mkRes - mkBase) / mkRes * 100 : 0;
+          return { reply: '**Цена с наценкой ' + fmtSmartNum(mkPct) + '%: ' + fmtSmartNum(Math.round(mkRes * 100) / 100) + '**\n\n' + fmtSmartNum(mkBase) + ' × (1 + ' + fmtSmartNum(mkPct) + '/100) = ' + fmtSmartNum(Math.round(mkRes * 100) / 100) + '. Наценка над себестоимостью ' + fmtSmartNum(mkPct) + '%, маржа в цене — ' + fmtSmartNum(Math.round(mkMargin * 100) / 100) + '%.', tools: ['math', 'percent', 'markup'] };
         }
       }
     }
@@ -17503,6 +17620,17 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
 
   function tryUnitConvert(raw, t) {
     var s = raw.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+    if (/(\d+(?:[.,]\d+)?)\s*(см|сантиметр[а-яё]*)/i.test(s) && /(фут|ft)/i.test(s) && /дюйм|in(?![а-яёa-z])/i.test(s)) {
+      var cmM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:см|сантиметр[а-яё]*)/i);
+      if (cmM) {
+        var cmV = parseFloat(cmM[1].replace(',', '.'));
+        var totalIn = cmV / 2.54;
+        var feetPart = Math.floor(totalIn / 12);
+        var inchPart = Math.round((totalIn - feetPart * 12) * 10) / 10;
+        if (inchPart >= 12) { feetPart += 1; inchPart = 0; }
+        return '**' + fmtRu(cmV, 2) + ' см = ' + feetPart + ' ' + pluralRu(feetPart, 'фут', 'фута', 'футов') + ' ' + fmtRu(inchPart, 1) + ' ' + pluralRu(Math.round(inchPart), 'дюйм', 'дюйма', 'дюймов') + '**\n\n' + fmtRu(cmV, 2) + ' ÷ 2,54 = ' + fmtRu(totalIn, 2) + ' дюйма; делим на 12: ' + feetPart + ' фут(а) и остаток ' + fmtRu(inchPart, 1) + ' дюйма.';
+      }
+    }
     if (/(литр|литров|литра|литре)[а-яё]*/.test(s) && /воды/.test(s) && /(вес|весит|весят|кг|килограмм|масса)/.test(s)) {
       var wm = s.match(/(\d+(?:[.,]\d+)?)\s*(?:литр[а-яё]*)/);
       var liters = wm ? parseFloat(wm[1].replace(',', '.')) : 1;
@@ -17776,13 +17904,18 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       }
     }
     var action = '';
-    if (/палиндром/.test(t)) action = 'palindrome';
+    if (/(перв[а-яё]*\s+букв[а-яё]*\s+(?:заглавн|больш|прописн)|с\s+заглавной\s+буквы|заглавную\s+букву|capitalize)/.test(t) && /(сдела|напиши|исправ|текст|слов|фраз|предложен)/.test(t)) action = 'capitalize';
+    else if (/палиндром/.test(t)) action = 'palindrome';
     else if (/(задом\s+напер[её]д|наоборот|в\s+обратном\s+порядке|переверн)/.test(t) && /(слово|фразу|текст|предложение|строку|имя|название|букв|записать|напиши|прочитай)/.test(t) && !/сколько/.test(t)) action = 'reverse';
     else if (/(заглавными|большими\s+буквами|капсом|прописными|верхн[а-яё]*\s+регистр|в\s+регистр\s+верхн)/.test(t) && /(напиши|сделай|переведи|напечатай|слово|фразу|текст)/.test(t)) action = 'upper';
     else if (/(строчными|маленькими\s+буквами|нижн[а-яё]*\s+регистр|в\s+регистр\s+нижн)/.test(t) && /(напиши|сделай|переведи|напечатай|слово|фразу|текст)/.test(t)) action = 'lower';
     else if (/(сколько|посчитай|подсчитай)/.test(t) && /(букв|символ|знаков|слов|предложений|гласн|согласн|слогов)/.test(t)) action = 'count';
     if (!action) return null;
     var operand = extractTextOperand(raw);
+    if (action === 'capitalize' && !operand) {
+      var capM = raw.match(/(?:перв[а-яё]*\s+букв[а-яё]*\s+(?:заглавн[а-яё]*|больш[а-яё]*|прописн[а-яё]*)|с\s+заглавной\s+буквы|заглавную\s+букву|capitalize)\s*[:,\-—]?\s*(.+)$/i);
+      if (capM) operand = capM[1].replace(/^[«"']|[»"']$/g, '').trim();
+    }
     if (operand) operand = cleanOperand(operand);
     if (action === 'palindrome') {
       if (!operand) operand = cleanOperand(raw.replace(/^.*?палиндром\s*/i, ''));
@@ -17796,6 +17929,12 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (action === 'reverse') {
       if (!operand || operand.length > 300) return 'Напишите, что перевернуть, например: «Напиши слово привет задом наперёд» или «Переверни фразу: мир труд май».';
       return '«' + operand + '» задом наперёд: **' + operand.split('').reverse().join('') + '**.';
+    }
+    if (action === 'capitalize') {
+      if (!operand) return 'Напишите текст, например: «Сделай первую букву заглавной: привет мир».';
+      var capSrc = operand.replace(/^(?:текст|слово|фразу|строку|предложение)\s+/i, '').replace(/^.*?(?:перв[а-яё]*\s+букв[а-яё]*\s+(?:заглавн[а-яё]*|больш[а-яё]*|прописн[а-яё]*)|с\s+заглавной\s+буквы|заглавную\s+букву|capitalize)\s*/i, '').replace(/^(?:заглавн[а-яё]*|больш[а-яё]*|прописн[а-яё]*|перв[а-яё]*\s+букв[а-яё]*)\s+/i, '').trim();
+      if (!capSrc) return 'Напишите текст, например: «Сделай первую букву заглавной: привет мир».';
+      return '**' + capSrc.charAt(0).toUpperCase() + capSrc.slice(1) + '**';
     }
     if (action === 'upper') {
       if (operand) operand = operand.replace(/^(?:текст|слово|фразу|строку|предложение)\s+/i, '').replace(/^.*?(?:в\s+верхний\s+регистр|в\s+регистр\s+верхн[а-яё]*|заглавными\s+буквами|большими\s+буквами|капсом|прописными)\s*/i, '').trim();
