@@ -6309,6 +6309,35 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
   ]);
 })();
 </script>
+<script>// LUMINA — база знаний: счастье, время
+(function () {
+  'use strict';
+  if (!window.LuminaKnowledge || !window.LuminaKnowledge.add) return;
+  window.LuminaKnowledge.add([
+    {
+      id: 'happiness', title: 'Что такое счастье: психология и философия',
+      keys: ['счастье', 'что такое счастье', 'как стать счастливым', 'ощущение счастья', 'гедония', 'эвдемония', 'удовольствие и смысл'],
+      body: `**Счастье** — устойчивое ощущение удовлетворённости жизнью, в котором соединяются удовольствие, смысл и хорошие отношения с людьми. Единого определения нет: философы и психологи понимают его по-разному.
+
+- **Гедония и эвдемония:** античные философы различали удовольствие (гедония) и счастье через достойную жизнь и раскрытие способностей (эвдемония).
+- **Что влияет:** крепкие отношения, здоровье, любимое дело, чувство контроля над жизнью и благодарность значат для устойчивого счастья больше, чем деньги после базового достатка.
+- **Практика:** регулярная физическая активность, полноценный сон, общение, помощь другим, внимание к настоящему и умение замечать хорошее.
+- **Важно:** счастье — не постоянное состояние, а сочетание разных чувств; грусть и трудности — нормальная часть жизни. При длительной подавленности стоит обратиться к психологу или врачу.`
+    },
+    {
+      id: 'time', title: 'Что такое время: физика и восприятие',
+      keys: ['время', 'что такое время', 'как течет время', 'как течёт время', 'стрела времени', 'восприятие времени', 'физическое время', 'пространство и время'],
+      body: `**Время** — базовая характеристика мира, по которой события следуют друг за другом и измеряется длительность процессов. В классической физике время считали абсолютным и одинаковым для всех, но теория относительности показала, что оно зависит от движения и гравитации.
+
+- **Относительность:** чем быстрее движется объект или чем сильнее гравитация, тем медленнее для него идёт время относительно наблюдателя. Спутники GPS учитывают этот эффект.
+- **Пространство-время:** время объединяют с тремя измерениями пространства в четырёхмерный континуум; масса и энергия искривляют его.
+- **Стрела времени:** большинство физических законов обратимы, но рост энтропии (беспорядка) задаёт направление «из прошлого в будущее».
+- **Восприятие:** психологическое время субъективно — в скуке тянется медленно, в интересном деле летит; на него влияют внимание, эмоции и память.
+- **Измерение:** секунда — одна из семи основных единиц СИ; в быту время измеряют часами, календарями и часовыми поясами.`
+    }
+  ]);
+})();
+</script>
 <script>// LUMINA — гибридный поиск: синонимы, транслит, исправление опечаток, кэш
 (function () {
   'use strict';
@@ -15832,6 +15861,41 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var h = parseInt(tm[1], 10), m = parseInt(tm[2], 10);
     if (h > 23 || m > 59) return null;
     var after = s.slice((tm.index || 0) + tm[0].length);
+    function fmtClock2(hh, mm) { return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
+    // интервал между двумя моментами времени
+    var timeMatches = [];
+    var timeRe = /(\d{1,2})[:.](\d{2})/g, tmm;
+    while ((tmm = timeRe.exec(s))) {
+      var thh = parseInt(tmm[1], 10), tmin = parseInt(tmm[2], 10);
+      if (thh <= 23 && tmin <= 59) timeMatches.push({ h: thh, m: tmin, idx: tmm.index });
+    }
+    if (timeMatches.length >= 2 && /(между|разниц|сколько\s+времени|интервал|длительность)/i.test(s) && !/через\s+\d/i.test(s)) {
+      var t1 = timeMatches[0], t2 = timeMatches[1];
+      var mins1 = t1.h * 60 + t1.m, mins2 = t2.h * 60 + t2.m;
+      var diffM = mins2 - mins1;
+      var diffAbs = Math.abs(diffM);
+      var ddH = Math.floor(diffAbs / 60), ddM = diffAbs % 60;
+      var spanTxt = (ddH ? ddH + ' ч ' : '') + (ddM ? ddM + ' мин' : (ddH ? '' : '0 мин'));
+      return { reply: '**Между ' + fmtClock2(t1.h, t1.m) + ' и ' + fmtClock2(t2.h, t2.m) + ' — ' + spanTxt.trim() + '**\n\n' + fmtClock2(t2.h, t2.m) + ' − ' + fmtClock2(t1.h, t1.m) + ' = ' + ddH + ' ч ' + ddM + ' мин.' + (diffM < 0 ? ' Второе время раньше первого.' : ''), tools: ['math', 'time', 'interval'] };
+    }
+    // событие началось в HH:MM и длится X часов Y минут
+    if (/(длится|длительность|продолжается|идет|идёт)\b|длится/i.test(after) && /(во\s+сколько|когда|закончит|окончан|конец|завершит)/i.test(s)) {
+      var durM = after.match(/(\d+(?:[.,]\d+)?)\s*(?:час[а-яё]*|ч)\s*(?:и\s*)?(\d+)\s*мин[а-яё]*/i);
+      var dur = 0;
+      if (durM) dur = Math.round(smartNum(durM[1]) * 60) + parseInt(durM[2], 10);
+      else {
+        var dhM = after.match(/(\d+(?:[.,]\d+)?)\s*(?:час[а-яё]*|ч)(?![а-яёa-z])/i);
+        var dmM = after.match(/(\d+(?:[.,]\d+)?)\s*(?:мин[а-яё]*|минут[а-яё]*)/i);
+        if (dhM) dur += Math.round(smartNum(dhM[1]) * 60);
+        if (dmM) dur += Math.round(smartNum(dmM[1]));
+      }
+      if (dur > 0) {
+        var totEnd = h * 60 + m + dur;
+        var shiftEnd = Math.floor(totEnd / 1440); totEnd = ((totEnd % 1440) + 1440) % 1440;
+        var endH = Math.floor(totEnd / 60), endM = totEnd % 60;
+        return { reply: '**Закончится в ' + fmtClock2(endH, endM) + '**' + (shiftEnd > 0 ? ' (следующего дня)' : '') + '\n\n' + fmtClock2(h, m) + ' + ' + Math.floor(dur / 60) + ' ч ' + (dur % 60) + ' мин = ' + fmtClock2(endH, endM) + '.', tools: ['math', 'time'] };
+      }
+    }
     var delta = 0, matched = false;
     var plusMin = after.match(/через\s*(\d+)\s*(?:час[а-яё]*|ч)\s*(?:и\s*)?(\d+)\s*мин[а-яё]*/i);
     if (plusMin) { delta += parseInt(plusMin[1], 10) * 60 + parseInt(plusMin[2], 10); matched = true; }
@@ -16151,6 +16215,27 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       return { reply: '**В Солнечной системе 8 планет**\n\nПо порядку от Солнца: Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Плутон с 2006 года относят к карликовым планетам.', tools: ['knowledge', 'astronomy', 'fact'] };
     }
     var numsAll = (s.match(/-?\d+(?:[.,]\d+)?/g) || []).map(smartNum).filter(function (x) { return isFinite(x); });
+    // На сколько процентов одно больше/меньше другого
+    var pctCmp = s.match(/на\s+сколько\s+процент[а-яё]*\s+(-?\d+(?:[.,]\d+)?)\s*(больше|меньше|выше|ниже|дороже|дешевле)\s*(-?\d+(?:[.,]\d+)?)/i);
+    if (pctCmp) {
+      var pcA = smartNum(pctCmp[1]), pcB = smartNum(pctCmp[3]);
+      if (isFinite(pcA) && isFinite(pcB) && pcB !== 0) {
+        var pcDiff = pcA - pcB, pcVal = pcDiff / pcB * 100;
+        return { reply: '**' + fmtSmartNum(pcA) + ' ' + (pcDiff >= 0 ? 'больше' : 'меньше') + ' ' + fmtSmartNum(pcB) + ' на ' + fmtSmartNum(Math.abs(pcVal)) + '%**\n\n(' + fmtSmartNum(pcA) + ' − ' + fmtSmartNum(pcB) + ') ÷ ' + fmtSmartNum(pcB) + ' × 100% = ' + fmtSmartNum(pcVal) + '%.', tools: ['math', 'percent', 'compare'] };
+      }
+    }
+    // Увеличить/уменьшить число на процент
+    var incPct = s.match(/(\d+(?:[.,]\d+)?)\s*(увеличить|уменьшить|повысить|снизить|поднять|понизить|увеличь|уменьши)\s+на\s+(\d+(?:[.,]\d+)?)\s*(?:%|процент[а-яё]*)/i) || s.match(/(увеличь|уменьши|повысь|снизь)\s+(\d+(?:[.,]\d+)?)\s+на\s+(\d+(?:[.,]\d+)?)\s*(?:%|процент[а-яё]*)/i);
+    if (incPct) {
+      var incBase, incVerb, incP;
+      if (/^(увеличь|уменьши|повысь|снизь)/i.test(incPct[1])) { incVerb = incPct[1]; incBase = smartNum(incPct[2]); incP = smartNum(incPct[3]); }
+      else { incBase = smartNum(incPct[1]); incVerb = incPct[2]; incP = smartNum(incPct[3]); }
+      if (isFinite(incBase) && isFinite(incP)) {
+        var isDecP = /уменьш|сниз|пониз/i.test(incVerb);
+        var incRes = isDecP ? incBase * (1 - incP / 100) : incBase * (1 + incP / 100);
+        return { reply: '**' + fmtSmartNum(incBase) + ' ' + (isDecP ? 'уменьшить' : 'увеличить') + ' на ' + fmtSmartNum(incP) + '% → ' + fmtSmartNum(incRes) + '**\n\n' + fmtSmartNum(incBase) + ' × (1 ' + (isDecP ? '−' : '+') + ' ' + fmtSmartNum(incP) + '/100) = ' + fmtSmartNum(incRes) + '.', tools: ['math', 'percent', 'increase'] };
+      }
+    }
     // Процентное изменение: «цена выросла с 1000 до 1200 на сколько процентов»
     if (/(на\s+сколько\s+процент|на\s+сколько\s*%|процент[а-яё]*\s+изменен|изменил[а-яё]*\s+на\s+сколько)/i.test(s) && !/(скидк|наценк)/i.test(s)) {
       var pc = s.match(/(?:с|от|было)\s*(\d+(?:[.,]\d+)?)\s*(?:до|стало|выросл[а-яё]*\s+до|увелич[а-яё]*\s+до|снизил[а-яё]*\s+до|упал[а-яё]*\s+до)\s*(\d+(?:[.,]\d+)?)/i);
@@ -16346,6 +16431,53 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         if (isFinite(qty) && isFinite(price) && qty > 0 && price > 0) {
           var total = qty * price;
           return { reply: '**Стоимость: ' + fmtSmartNum(total) + '**\n\n' + fmtSmartNum(qty) + ' × ' + fmtSmartNum(price) + ' = ' + fmtSmartNum(total) + '.', tools: ['math', 'price'] };
+        }
+      }
+    }
+    // Расход топлива: «300 км при расходе 7 л на 100 км»
+    if (/(бензин|топлив|солярк|дизел|расход[а-яё]*)/i.test(s) && /(км|километр)/i.test(s) && /(л(?![а-яёa-z])|литр)/i.test(s)) {
+      var fuelDistM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:км|километр[а-яё]*)(?![а-яёa-z]|\s*\/)/i);
+      var fuelRateM = s.match(/(?:расход[а-яё]*|тратит|нужно|на\s+100\s*км)\D{0,18}(\d+(?:[.,]\d+)?)\s*(?:л(?![а-яёa-z])|литр[а-яё]*)/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(?:л(?![а-яёa-z])|литр[а-яё]*)\s*(?:на|\/)\s*100\s*км/i);
+      if (fuelDistM && fuelRateM) {
+        var fDist = smartNum(fuelDistM[1]), fRate = smartNum(fuelRateM[1]);
+        if (isFinite(fDist) && isFinite(fRate) && fDist > 0 && fRate > 0) {
+          var fLiters = fDist * fRate / 100;
+          var fReply = '**Нужно ' + fmtSmartNum(Math.round(fLiters * 100) / 100) + ' л топлива**\n\n' + fmtSmartNum(fDist) + ' км × ' + fmtSmartNum(fRate) + ' л ÷ 100 = ' + fmtSmartNum(Math.round(fLiters * 100) / 100) + ' л.';
+          var fPrice = s.match(/(?:по|цена|стоит|за)\s*(\d+(?:[.,]\d+)?)\s*(?:руб[а-яё]*|₽|р\.?)\s*(?:за|\/)?\s*(?:л(?![а-яёa-z])|литр[а-яё]*)/i);
+          if (fPrice) { var fp = smartNum(fPrice[1]); if (isFinite(fp)) fReply += '\nСтоимость поездки: ' + fmtSmartNum(Math.round(fLiters * fp * 100) / 100) + ' (при цене ' + fmtSmartNum(fp) + ' за литр).'; }
+          return { reply: fReply, tools: ['math', 'fuel'] };
+        }
+      }
+    }
+    // Двойная скидка: «1500, скидка 20%, потом ещё 10%»
+    if (/(скидк|наценк)/i.test(s) && (s.match(/%/g) || []).length >= 2 && /(потом|затем|ещё|еще|после этого|далее)/i.test(s)) {
+      var chainPcts = [], cpRe = /(\d+(?:[.,]\d+)?)\s*%/g, cpm;
+      while ((cpm = cpRe.exec(s))) chainPcts.push(smartNum(cpm[1]));
+      if (chainPcts.length >= 2) {
+        var baseNoPct = s.replace(/\d+(?:[.,]\d+)?\s*%/g, ' ');
+        var baseNumM = baseNoPct.match(/(\d+(?:[.,]\d+)?)/);
+        if (baseNumM) {
+          var chainBase = smartNum(baseNumM[1]);
+          var chainPrice = chainBase, chainIsMarkup = /наценк/i.test(s);
+          for (var cpi = 0; cpi < chainPcts.length; cpi++) chainPrice = chainIsMarkup ? chainPrice * (1 + chainPcts[cpi] / 100) : chainPrice * (1 - chainPcts[cpi] / 100);
+          var chainEff = Math.abs(1 - chainPrice / chainBase) * 100;
+          return { reply: '**Итоговая цена: ' + fmtSmartNum(Math.round(chainPrice * 100) / 100) + '**\n\n' + fmtSmartNum(chainBase) + ' × ' + chainPcts.map(function (p) { return '(' + (chainIsMarkup ? '1 + ' : '1 − ') + fmtSmartNum(p) + '/100)'; }).join(' × ') + ' = ' + fmtSmartNum(Math.round(chainPrice * 100) / 100) + '. Общая ' + (chainIsMarkup ? 'наценка' : 'скидка') + ': ' + fmtSmartNum(Math.round(chainEff * 100) / 100) + '%.', tools: ['math', 'percent', 'discount-chain'] };
+        }
+      }
+    }
+    // Кредит: ежемесячный аннуитетный платёж
+    if (/(кредит|займ|ипотек|рассрочк)/i.test(s) && /(платеж|платёж|ежемесячн|в месяц|аннуитет)/i.test(s)) {
+      var loanAmtM = s.match(/(?:кредит|займ|ипотек[а-яё]*|рассрочк[а-яё]*|сумма)\D{0,20}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d{4,}(?:[.,]\d+)?)/);
+      var loanRateM = s.match(/под\s+(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:годов|ставк)/i);
+      var loanTermM = s.match(/(?:на|срок[а-яё]*)\s*(\d+(?:[.,]\d+)?)\s*(год[а-яё]*|лет|месяц[а-яё]*)/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(год[а-яё]*|лет|месяц[а-яё]*)/i);
+      if (loanAmtM && loanRateM && loanTermM) {
+        var loanAmt = smartNum(loanAmtM[1]), loanRate = smartNum(loanRateM[1]), loanTermVal = smartNum(loanTermM[1]);
+        var loanMonths = /месяц/i.test(loanTermM[2]) ? Math.round(loanTermVal) : Math.round(loanTermVal * 12);
+        if (isFinite(loanAmt) && isFinite(loanRate) && loanMonths > 0 && loanAmt > 0) {
+          var mr = loanRate / 100 / 12;
+          var payment = mr === 0 ? loanAmt / loanMonths : loanAmt * mr * Math.pow(1 + mr, loanMonths) / (Math.pow(1 + mr, loanMonths) - 1);
+          var totalPaid = payment * loanMonths, overpay = totalPaid - loanAmt;
+          return { reply: '**Ежемесячный платёж: ≈ ' + fmtSmartNum(Math.round(payment * 100) / 100) + '**\n\nКредит ' + fmtSmartNum(loanAmt) + ' под ' + fmtSmartNum(loanRate) + '% годовых на ' + loanMonths + ' мес. (аннуитет). Всего выплат: ' + fmtSmartNum(Math.round(totalPaid * 100) / 100) + '; переплата: ' + fmtSmartNum(Math.round(overpay * 100) / 100) + '. Расчёт ориентировочный, без страховок и комиссий.', tools: ['math', 'finance', 'loan'] };
         }
       }
     }
@@ -17377,6 +17509,17 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       var kg = liters * 0.997;
       return '**' + fmtRu(liters, 2) + ' л воды весят примерно ' + fmtRu(kg, 3) + ' кг**\n\nПри 25 °C плотность воды около 0,997 г/см³; при 4 °C один литр весит почти ровно 1 кг. Для бытовых расчётов можно считать 1 л воды ≈ 1 кг.';
     }
+    if (/(?:рост|фут|ft)/i.test(s) && /(см|сантиметр)/i.test(s) && !/квадратн/i.test(s)) {
+      var ftM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:фут[а-яё]*|ft)/i);
+      if (ftM) {
+        var inM = s.match(/(\d+(?:[.,]\d+)?)\s*(?:дюйм[а-яё]*|in(?![а-яёa-z]))/i);
+        var ftV = parseFloat(ftM[1].replace(',', '.')), inV = inM ? parseFloat(inM[1].replace(',', '.')) : 0;
+        if (isFinite(ftV) && isFinite(inV)) {
+          var cmV = ftV * 30.48 + inV * 2.54;
+          return '**' + fmtRu(ftV, 2) + ' фут' + (Math.abs(ftV) === 1 ? '' : (ftV >= 2 && ftV < 5 ? 'а' : 'ов')) + (inV ? ' ' + fmtRu(inV, 2) + ' дюйм' + (inV === 1 ? '' : (inV >= 2 && inV < 5 ? 'а' : 'ов')) : '') + ' = ' + fmtRu(cmV, 2) + ' см**\n\n' + fmtRu(ftV, 2) + ' × 30,48' + (inV ? ' + ' + fmtRu(inV, 2) + ' × 2,54' : '') + ' = ' + fmtRu(cmV, 2) + ' см (≈ ' + fmtRu(cmV / 100, 2) + ' м).';
+        }
+      }
+    }
     if (!/(сколько|переведи|переведите|перевести|конвертируй|вырази|посчитай|в\s+[а-яё]+\s+(сколько|это))/i.test(s) && !/[а-яё0-9]\s+в\s+[а-яё]+/i.test(s)) return null;
     var tempRes = tryTemperature(s);
     if (tempRes) return tempRes;
@@ -17619,6 +17762,19 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       .trim();
   }
   function tryTextTool(raw, t) {
+    var spM = raw.match(/(?:убери|удали|нормализуй|схлопни)[а-яё\s]*пробел[а-яё]*\s+(?:(?:из|в)\s+(?:текста|тексте|строки|строке)\s*)?[:]?\s*(.*)$/i);
+    if (spM && /пробел/.test(t)) {
+      var spText = spM[1].replace(/\s+/g, ' ').trim();
+      if (spText) return '**Готово, лишние пробелы убраны:** «' + spText + '»';
+    }
+    var rpM = raw.match(/замени\s+(?:слово\s+)?(.+?)\s+на\s+(.+?)\s+в\s+тексте\s+(.+)$/i);
+    if (rpM) {
+      var rpFind = rpM[1].replace(/^[«"']|[»"']$/g, '').trim(), rpRepl = rpM[2].replace(/^[«"']|[»"']$/g, '').trim(), rpText = rpM[3].trim();
+      if (rpFind) {
+        var rpOut = rpText.split(rpFind).join(rpRepl);
+        return '**Результат:** «' + rpOut + '»\n\nЗаменено «' + rpFind + '» → «' + rpRepl + '».';
+      }
+    }
     var action = '';
     if (/палиндром/.test(t)) action = 'palindrome';
     else if (/(задом\s+напер[её]д|наоборот|в\s+обратном\s+порядке|переверн)/.test(t) && /(слово|фразу|текст|предложение|строку|имя|название|букв|записать|напиши|прочитай)/.test(t) && !/сколько/.test(t)) action = 'reverse';
@@ -17661,6 +17817,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       var chars = operand.length;
       var noSpace = operand.replace(/\s/g, '').length;
       var sentences = (operand.match(/[.!?…]+(?=\s|$)/g) || []).length;
+      if (operand.trim() && !/[.!?…]$/.test(operand.trim())) sentences += 1;
       if (sentences === 0 && operand.trim()) sentences = 1;
       if (/гласн/.test(t) && !/согласн/.test(t)) {
         var vowelList = low.match(/[аеёиоуыэюяaeiouy]/g) || [];
@@ -18032,6 +18189,14 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   function tryProportionTool(raw, t) {
     if (!/(сколько|какова|какой|какое)/.test(t)) return null;
     var s = raw.toLowerCase().replace(/ё/g, 'е').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    var portionM = s.match(/на\s+(\d+(?:\.\d+)?)\s*(?:порци[а-яё]*|человек|чел|шт[а-яё]*|стакан[а-яё]*|блюд[а-яё]*)\D{0,30}?(\d+(?:\.\d+)?)\s*(г|кг|мл|л|шт|штук[а-яё]*|ложк[а-яё]*|стакан[а-яё]*)\D{0,30}сколько\D{0,30}на\s+(\d+(?:\.\d+)?)\s*(?:порци[а-яё]*|человек|чел|шт[а-яё]*|стакан[а-яё]*|блюд[а-яё]*)/i);
+    if (portionM) {
+      var pBase = parseFloat(portionM[1]), pAmt = parseFloat(portionM[2]), pUnit = portionM[3], pTarget = parseFloat(portionM[4]);
+      if (pBase > 0 && pTarget > 0 && isFinite(pAmt)) {
+        var pRes = pAmt / pBase * pTarget;
+        return '**На ' + fmtRu(pTarget, 3) + ' порц. нужно ' + fmtRu(pRes, 3) + ' ' + pUnit + '**\n\nПропорция: ' + fmtRu(pAmt, 3) + ' ' + pUnit + ' ÷ ' + fmtRu(pBase, 3) + ' × ' + fmtRu(pTarget, 3) + ' = ' + fmtRu(pRes, 3) + ' ' + pUnit + '.';
+      }
+    }
     var m = s.match(/(?:если\s+)?(-?\d+(?:\.\d+)?)\s*([а-яa-z%]*)\s*(?:стоят|стоит|весят|весит|дают|равны|это|обходятся в|стояли|стоили)\s*(\d+(?:\.\d+)?)\s*([а-яa-z%]*)[^0-9]*сколько\s+(?:стоят|стоит|будет|будут|весят|весит|получится|нужно|надо|понадобится)?[^0-9]*(\d+(?:\.\d+)?)\s*([а-яa-z%]*)/);
     if (!m) return null;
     var q1 = parseFloat(m[1]), total = parseFloat(m[3]), q2 = parseFloat(m[5]);
@@ -18510,6 +18675,20 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   function tryGeometryTool(raw, t) {
     var s = raw.toLowerCase().replace(/ё/g, 'е').replace(/,/g, '.');
     var PI = Math.PI;
+    if (/диагонал/i.test(t)) {
+      var diagSide = s.match(/сторон[а-яё]*\s*(?:[=:]|равна|равны|составляет|около)?\s*(\d+(?:\.\d+)?)/i);
+      if (/квадрат/.test(t) && diagSide) {
+        var dS = parseFloat(diagSide[1]);
+        if (dS > 0) return '### Квадрат\n\n**Диагональ квадрата со стороной ' + fmtRu(dS, 4) + ':** d = a√2 = ' + fmtRu(dS, 4) + ' × 1,4142 ≈ **' + fmtRu(dS * Math.SQRT2, 4) + '** (ед.).\n\n_Формула: d = a√2._';
+      }
+      if (/прямоугольник/.test(t)) {
+        var dDims = s.match(/(\d+(?:\.\d+)?)\s*(?:на|х|×|\*|и)\s*(\d+(?:\.\d+)?)/i);
+        if (dDims) {
+          var dA = parseFloat(dDims[1]), dB = parseFloat(dDims[2]);
+          if (dA > 0 && dB > 0) return '### Прямоугольник\n\n**Диагональ прямоугольника ' + fmtRu(dA, 4) + ' × ' + fmtRu(dB, 4) + ':** d = √(a² + b²) = √(' + fmtRu(dA * dA, 4) + ' + ' + fmtRu(dB * dB, 4) + ') = √' + fmtRu(dA * dA + dB * dB, 4) + ' ≈ **' + fmtRu(Math.sqrt(dA * dA + dB * dB), 4) + '** (ед.).\n\n_Формула: d = √(a² + b²)._';
+        }
+      }
+    }
     if (/(круг|окружност)/.test(t) && /(площад|длин|периметр)/.test(t)) {
       var wantArea = /площад/.test(t);
       var wantLen = /(длин|периметр)/.test(t);
@@ -19034,6 +19213,27 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         dstr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         tstr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       } catch (e) { dstr = String(now); tstr = ''; }
+      var tzCities = [
+        { re: /москв/i, name: 'Москва', off: 3 }, { re: /калининград/i, name: 'Калининград', off: 2 }, { re: /екатеринбург/i, name: 'Екатеринбург', off: 5 }, { re: /новосибирск/i, name: 'Новосибирск', off: 7 }, { re: /владивосток/i, name: 'Владивосток', off: 10 },
+        { re: /лондон/i, name: 'Лондон', off: 0 }, { re: /берлин/i, name: 'Берлин', off: 1 }, { re: /париж/i, name: 'Париж', off: 1 }, { re: /рим(?![а-яё])/i, name: 'Рим', off: 1 }, { re: /мадрид/i, name: 'Мадрид', off: 1 }, { re: /варшав/i, name: 'Варшава', off: 1 }, { re: /праг/i, name: 'Прага', off: 1 },
+        { re: /нью-?йорк/i, name: 'Нью-Йорк', off: -5 }, { re: /вашингтон/i, name: 'Вашингтон', off: -5 }, { re: /чикаго/i, name: 'Чикаго', off: -6 }, { re: /денвер/i, name: 'Денвер', off: -7 }, { re: /лос-?анджелес/i, name: 'Лос-Анджелес', off: -8 }, { re: /сан-?франциско/i, name: 'Сан-Франциско', off: -8 },
+        { re: /дубай/i, name: 'Дубай', off: 4 }, { re: /дели|индия/i, name: 'Дели', off: 5.5 }, { re: /пекин/i, name: 'Пекин', off: 8 }, { re: /шанхай/i, name: 'Шанхай', off: 8 }, { re: /токио/i, name: 'Токио', off: 9 }, { re: /сеул/i, name: 'Сеул', off: 9 }, { re: /сидней/i, name: 'Сидней', off: 11 }, { re: /стамбул/i, name: 'Стамбул', off: 3 }, { re: /каир/i, name: 'Каир', off: 2 }, { re: /алматы/i, name: 'Алматы', off: 5 }, { re: /ташкент/i, name: 'Ташкент', off: 5 }, { re: /баку/i, name: 'Баку', off: 4 }, { re: /ереван/i, name: 'Ереван', off: 4 }, { re: /тбилиси/i, name: 'Тбилиси', off: 4 }
+      ];
+      for (var tzi = 0; tzi < tzCities.length; tzi++) {
+        if (tzCities[tzi].re.test(t)) {
+          var tzC = tzCities[tzi], userOff = -now.getTimezoneOffset() / 60;
+          var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+          var tzDate = new Date(utcMs + tzC.off * 3600000);
+          var tzH = tzDate.getUTCHours(), tzM = tzDate.getUTCMinutes();
+          var tzClock = (tzH < 10 ? '0' : '') + tzH + ':' + (tzM < 10 ? '0' : '') + tzM;
+          var tzDay = '';
+          try { tzDay = tzDate.toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' }); } catch (e) {}
+          function tzFmtOff(o) { var a = Math.abs(o), hh = Math.floor(a), mm = Math.round((a - hh) * 60); return (o < 0 ? '−' : '+') + hh + (mm ? ':' + (mm < 10 ? '0' : '') + mm : ''); }
+          var tzDiff = tzC.off - userOff;
+          var tzDiffTxt = Math.abs(tzDiff) < 0.01 ? 'такое же, как у вас' : ('время ' + (tzDiff > 0 ? 'впереди' : 'позади') + ' на ' + (Math.abs(tzDiff) % 1 ? String(Math.abs(tzDiff)).replace('.', ',') : Math.abs(tzDiff)) + ' ' + pluralRu(Math.abs(tzDiff), 'час', 'часа', 'часов'));
+          return { text: 'Сейчас в «' + tzC.name + '» — **' + tzClock + '**' + (tzDay ? ' (' + tzDay + ')' : '') + ', UTC' + tzFmtOff(tzC.off) + '.\n\nНа вашем устройстве сейчас ' + tstr + ' (UTC' + tzFmtOff(userOff) + '); разница: ' + tzDiffTxt + '. Указано стандартное время; в странах с летним временем возможен сдвиг на 1 час.', tools: ['chat', 'timezone'] };
+        }
+      }
       var yearNow = now.getFullYear();
       if (/(?:^|\s)год(?:\s|$|[?!.])/.test(t) && !/(?:^|\s)день(?:\s|$)/.test(t)) {
         return { text: 'Сейчас **' + yearNow + ' год**. По времени вашего устройства сегодня ' + dstr, tools: ['chat', 'clock'] };
