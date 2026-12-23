@@ -6291,6 +6291,24 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
   ]);
 })();
 </script>
+<script>// LUMINA — база знаний: Солнце
+(function () {
+  'use strict';
+  if (!window.LuminaKnowledge || !window.LuminaKnowledge.add) return;
+  window.LuminaKnowledge.add([
+    {
+      id: 'sun', title: 'Солнце: звезда в центре Солнечной системы',
+      keys: ['солнце', 'что такое солнце', 'звезда солнце', 'какая звезда ближе всего', 'как устроено солнце', 'температура солнца', 'солнце это звезда', 'желтый карлик'],
+      body: `**Солнце** — звезда класса жёлтый карлик (G2V), вокруг которой обращаются Земля и другие планеты. Это раскалённый шар из водорода и гелия диаметром около 1,39 млн км — примерно в 109 раз больше Земли.
+
+- **Расстояние до Земли:** около 150 млн км; солнечный свет идёт до нас примерно 8 минут 20 секунд.
+- **Температура:** на поверхности около 5500 °C, в ядре — около 15 млн °C. В ядре идёт термоядерный синтез: водород превращается в гелий и выделяется энергия.
+- **Возраст и масса:** Солнцу около 4,6 млрд лет, на него приходится примерно 99,86% массы Солнечной системы.
+- **Значение:** Солнце даёт Земле свет и тепло, управляет климатом и погодой, поддерживает фотосинтез и жизнь. Оно проживёт ещё около 5 млрд лет, после чего превратится в красного гиганта, а затем — в белого карлика.`
+    }
+  ]);
+})();
+</script>
 <script>// LUMINA — гибридный поиск: синонимы, транслит, исправление опечаток, кэш
 (function () {
   'use strict';
@@ -15880,6 +15898,55 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     return { reply: '**В ' + now.getFullYear() + ' году вам исполняется ' + ageNow + ' лет**\n\nЕсли день рождения в этом году уже был — вам ' + ageNow + ', если ещё впереди — ' + (ageNow - 1) + '. Укажите точную дату рождения (например, «15 марта ' + bYear + '»), и я посчитаю точный возраст.', tools: ['chat', 'age'] };
   }
 
+  function tryPhysicsTool(raw, t) {
+    var s = String(raw || '').toLowerCase().replace(/ё/g, 'е').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 220) return null;
+    function nAfter(re) { var m = s.match(re); return m ? smartNum(m[1]) : NaN; }
+    var massV = nAfter(/(?:масса|массой|массу)\s*(?:[=:]|равна|равно|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var accV = nAfter(/(?:ускорение|ускорением|с ускорением)\s*(?:[=:]|равно|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var voltV = nAfter(/(?:напряжение|напряжением|напряжения|при напряжении)\s*(?:[=:]|равно|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var ampV = nAfter(/(?:сила\s+тока|ток|током)\s*(?:[=:]|равен|равна|равно|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var resV = nAfter(/(?:сопротивление|сопротивлением|сопротивления)\s*(?:[=:]|равно|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var densM = nAfter(/(?:масса|массой)\s*(?:[=:]|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var volV = nAfter(/(?:объем|объемом|объема|объёме)\s*(?:[=:]|равен|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var forceV = nAfter(/(?:сила|силой)\s*(?:[=:]|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    var areaV = nAfter(/(?:площадь|площадью|площади)\s*(?:[=:]|равна|составляет)?\s*(\d+(?:\.\d+)?)/i);
+    // сила F = m·a
+    if (/(^|\s)сил[ауы](?![а-яё])|чему равна сила|найти силу|рассчитать силу/i.test(s) && isFinite(massV) && isFinite(accV)) {
+      var fV = massV * accV;
+      return { reply: '**Сила F = ' + fmtSmartNum(fV) + ' Н**\n\nF = m · a = ' + fmtSmartNum(massV) + ' кг × ' + fmtSmartNum(accV) + ' м/с² = ' + fmtSmartNum(fV) + ' Н.', tools: ['physics', 'mechanics', 'formula'] };
+    }
+    // мощность P = U·I
+    if (/мощност/i.test(s) && isFinite(voltV) && isFinite(ampV)) {
+      var pV = voltV * ampV;
+      return { reply: '**Мощность P = ' + fmtSmartNum(pV) + ' Вт**\n\nP = U · I = ' + fmtSmartNum(voltV) + ' В × ' + fmtSmartNum(ampV) + ' А = ' + fmtSmartNum(pV) + ' Вт.', tools: ['physics', 'electricity', 'formula'] };
+    }
+    // закон Ома: R = U/I, I = U/R, U = I·R
+    if (/сопротивлени/i.test(s) && isFinite(voltV) && isFinite(ampV) && ampV !== 0) {
+      var rV = voltV / ampV;
+      return { reply: '**Сопротивление R = ' + fmtSmartNum(rV) + ' Ом**\n\nЗакон Ома: R = U ÷ I = ' + fmtSmartNum(voltV) + ' В ÷ ' + fmtSmartNum(ampV) + ' А = ' + fmtSmartNum(rV) + ' Ом.', tools: ['physics', 'electricity', 'formula'] };
+    }
+    if (/(сила\s+тока|найти\s+ток|какой\s+ток|чему\s+равен\s+ток)/i.test(s) && isFinite(voltV) && isFinite(resV) && resV !== 0) {
+      var iV = voltV / resV;
+      return { reply: '**Сила тока I = ' + fmtSmartNum(iV) + ' А**\n\nЗакон Ома: I = U ÷ R = ' + fmtSmartNum(voltV) + ' В ÷ ' + fmtSmartNum(resV) + ' Ом = ' + fmtSmartNum(iV) + ' А.', tools: ['physics', 'electricity', 'formula'] };
+    }
+    if (/напряжени/i.test(s) && /найти|какое|чему|рассчитать|определить/i.test(s) && isFinite(ampV) && isFinite(resV)) {
+      var uV = ampV * resV;
+      return { reply: '**Напряжение U = ' + fmtSmartNum(uV) + ' В**\n\nЗакон Ома: U = I · R = ' + fmtSmartNum(ampV) + ' А × ' + fmtSmartNum(resV) + ' Ом = ' + fmtSmartNum(uV) + ' В.', tools: ['physics', 'electricity', 'formula'] };
+    }
+    // плотность ρ = m/V
+    if (/плотност/i.test(s) && isFinite(densM) && isFinite(volV) && volV !== 0) {
+      var rhoV = densM / volV;
+      return { reply: '**Плотность ρ = ' + fmtSmartNum(rhoV) + ' кг/м³**\n\nρ = m ÷ V = ' + fmtSmartNum(densM) + ' кг ÷ ' + fmtSmartNum(volV) + ' м³ = ' + fmtSmartNum(rhoV) + ' кг/м³.', tools: ['physics', 'mechanics', 'formula'] };
+    }
+    // давление p = F/S
+    if (/давлени/i.test(s) && isFinite(forceV) && isFinite(areaV) && areaV !== 0) {
+      var pressV = forceV / areaV;
+      return { reply: '**Давление p = ' + fmtSmartNum(pressV) + ' Па**\n\np = F ÷ S = ' + fmtSmartNum(forceV) + ' Н ÷ ' + fmtSmartNum(areaV) + ' м² = ' + fmtSmartNum(pressV) + ' Па.', tools: ['physics', 'mechanics', 'formula'] };
+    }
+    return null;
+  }
+
   function tryQuickFactsTool(raw, t) {
     var s = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!s || s.length > 180) return null;
@@ -15917,6 +15984,38 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
           var zSignName = zDay >= zStartDays[zMonth] ? zAfter[zMonth] : zBefore[zMonth];
           return { reply: '**' + zDay + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][zMonth] + ' — ' + zSignName + '**\n\nЗодиакальный период: ' + zPeriod[zSignName] + '. Даты зодиакальных знаков — астрономическая традиция; границы могут сдвигаться на день.', tools: ['knowledge', 'astrology', 'fact'] };
         }
+      }
+    }
+    if (/(вероятност|шанс)/i.test(s) && /(кубик|кость|игральн)/i.test(s)) {
+      var diceFav = -1, diceDesc = '';
+      if (/четн/i.test(s)) { diceFav = 3; diceDesc = 'чётное число (2, 4, 6)'; }
+      else if (/нечетн|нечётн/i.test(s)) { diceFav = 3; diceDesc = 'нечётное число (1, 3, 5)'; }
+      else {
+        var dMore = s.match(/больше\s+(\d)/), dLess = s.match(/меньше\s+(\d)/), dExact = s.match(/(?:выпаден|выпадет|выпасть)\D{0,12}(\d)/);
+        if (dMore) { var dmN = parseInt(dMore[1], 10); diceFav = 6 - dmN; diceDesc = 'число больше ' + dmN; }
+        else if (dLess) { var dlN = parseInt(dLess[1], 10); diceFav = dlN - 1; diceDesc = 'число меньше ' + dlN; }
+        else if (dExact) { diceFav = 1; diceDesc = 'выпадение ' + dExact[1]; }
+      }
+      if (diceFav >= 0 && diceFav <= 6) {
+        var diceP = diceFav / 6;
+        return { reply: '**Вероятность: ' + diceFav + '/6 ≈ ' + fmtSmartNum(Math.round(diceP * 1000) / 10) + '%**\n\n' + (diceDesc ? 'Событие: ' + diceDesc + '. ' : '') + 'У кубика 6 равновозможных исходов, благоприятных — ' + diceFav + '.', tools: ['math', 'probability'] };
+      }
+    }
+    if (/(вероятност|шанс)/i.test(s) && /(монет|орел|решк)/i.test(s)) {
+      return { reply: '**Вероятность 1/2 = 50%**\n\nУ монеты два равновозможных исхода: орёл и решка — шанс каждого 1/2 или 50%.', tools: ['math', 'probability'] };
+    }
+    if (/(сколько\s+способов\s+выбрать|число\s+сочетаний|сколько\s+сочетаний)/i.test(s)) {
+      var ch1 = s.match(/(\d+)\s*(?:из|по)\s*(\d+)/i);
+      var ch2 = s.match(/из\s*(\d+)\s*(?:по|выбрать)\s*(\d+)/i);
+      var chK = null, chN = null;
+      if (ch1 && /выбрать\s+\d+\s+из/i.test(s)) { chK = parseInt(ch1[1], 10); chN = parseInt(ch1[2], 10); }
+      else if (ch2) { chN = parseInt(ch2[1], 10); chK = parseInt(ch2[2], 10); }
+      else if (ch1) { chN = parseInt(ch1[1], 10); chK = parseInt(ch1[2], 10); }
+      if (chN && chK && chN >= 1 && chN <= 20 && chK >= 0 && chK <= chN) {
+        function factSmall(x) { var r = 1; for (var fi = 2; fi <= x; fi++) r *= fi; return r; }
+        var combVal = Math.round(factSmall(chN) / (factSmall(chK) * factSmall(chN - chK)));
+        var permVal = Math.round(factSmall(chN) / factSmall(chN - chK));
+        return { reply: '**Способов выбрать ' + chK + ' из ' + chN + ': ' + combVal + '**\n\nПорядок не важен: C(' + chN + ', ' + chK + ') = ' + chN + '! ÷ (' + chK + '! × ' + (chN - chK) + '!) = ' + combVal + '. Если порядок важен (размещения): ' + permVal + '.', tools: ['math', 'combinatorics'] };
       }
     }
     var combM = s.match(/(\d{1,2})\s*(?:цифр|чисел|символ)/i);
@@ -16139,6 +16238,102 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
           var upPer = upTotal / upQty;
           var upUnit = upAsk ? ('1 ' + upAsk[1]) : ('1 ' + upM[2]);
           return { reply: '**' + upUnit + ' стоит ' + fmtSmartNum(upPer) + '**\n\n' + fmtSmartNum(upTotal) + ' ÷ ' + fmtSmartNum(upQty) + ' = ' + fmtSmartNum(upPer) + '.', tools: ['math', 'price', 'unit-price'] };
+        }
+      }
+    }
+    // НДФЛ / зарплата на руки
+    if (/(зарплат|оклад|доход|начислен|на руки|ндфл)/i.test(s) && /(ндфл|налог|13\s*%|на руки|после налог)/i.test(s) && /(сколько|на руки|после|остан|чист)/i.test(s)) {
+      var salM = s.match(/(?:зарплата|оклад|доход|начислено|начислена|сумма)\D{0,15}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d{4,}(?:[.,]\d+)?)/);
+      var ndflM = s.match(/(?:ндфл|налог)\D{0,10}(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:ндфл|налог)/i);
+      if (salM) {
+        var salGross = smartNum(salM[1]), ndflRate = ndflM ? smartNum(ndflM[1]) : 13;
+        if (isFinite(salGross) && isFinite(ndflRate) && salGross > 0 && ndflRate >= 0 && ndflRate <= 100) {
+          var ndflSum = salGross * ndflRate / 100, salNet = salGross - ndflSum;
+          return { reply: '**На руки: ' + fmtSmartNum(salNet) + '**\n\nНДФЛ ' + fmtSmartNum(ndflRate) + '% от ' + fmtSmartNum(salGross) + ' = ' + fmtSmartNum(ndflSum) + '; ' + fmtSmartNum(salGross) + ' − ' + fmtSmartNum(ndflSum) + ' = ' + fmtSmartNum(salNet) + '.', tools: ['math', 'finance', 'tax'] };
+        }
+      }
+    }
+    // НДС: выделить из суммы или начислить сверху
+    if (/(ндс|с\s+ндс|без\s+ндс)/i.test(s) && /(сколько|сумма|стоимость|выделить|начислить|посчитать|найти)/i.test(s)) {
+      var vatAmtM = s.match(/(?:сумма|стоимость|цена|от|из|на)\D{0,18}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d{3,}(?:[.,]\d+)?)/);
+      var vatRateM = s.match(/(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(?:ндс|ставк[а-яё]*)\D{0,8}(\d+(?:[.,]\d+)?)/i);
+      if (vatAmtM) {
+        var vatAmount = smartNum(vatAmtM[1]), vatRate = vatRateM ? smartNum(vatRateM[1]) : 20;
+        if (isFinite(vatAmount) && isFinite(vatRate) && vatAmount > 0 && vatRate > 0 && vatRate < 100) {
+          var asksWithout = /(сколько\s+без\s+ндс|без\s+ндс\s+сколько|сумм[а-яё]*\s+без\s+ндс|выделить\s+ндс|найти\s+без\s+ндс)/i.test(s);
+          if (asksWithout) {
+            var vatBase = vatAmount / (1 + vatRate / 100), vatOnly = vatAmount - vatBase;
+            return { reply: '**Без НДС: ' + fmtSmartNum(Math.round(vatBase * 100) / 100) + '**\n\n' + fmtSmartNum(vatAmount) + ' ÷ (1 + ' + fmtSmartNum(vatRate) + '/100) = ' + fmtSmartNum(Math.round(vatBase * 100) / 100) + '; НДС ' + fmtSmartNum(vatRate) + '% = ' + fmtSmartNum(Math.round(vatOnly * 100) / 100) + '.', tools: ['math', 'finance', 'vat'] };
+          }
+          if (/(с\s+ндс|начислить\s+ндс|добавить\s+ндс|ндс\s+сверху)/i.test(s) || /сколько\s+ндс/i.test(s)) {
+            var vatSum = vatAmount * vatRate / 100;
+            return { reply: '**НДС ' + fmtSmartNum(vatRate) + '% = ' + fmtSmartNum(vatSum) + ', сумма с НДС = ' + fmtSmartNum(vatAmount + vatSum) + '**\n\n' + fmtSmartNum(vatAmount) + ' × ' + fmtSmartNum(vatRate) + '% = ' + fmtSmartNum(vatSum) + '; ' + fmtSmartNum(vatAmount) + ' + ' + fmtSmartNum(vatSum) + ' = ' + fmtSmartNum(vatAmount + vatSum) + '.', tools: ['math', 'finance', 'vat'] };
+          }
+        }
+      }
+    }
+    // Чаевые: «счет 2500, чаевые 15%, сколько всего»
+    if (/(чаевые|чаевых|на чай)/i.test(s) && /%|процент/i.test(s)) {
+      var tipBillM = s.match(/(?:счет|счёт|сумма|чек|оплата)\D{0,15}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d+(?:[.,]\d+)?)/);
+      var tipPctM = s.match(/(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(?:чаевые|чаевых)\D{0,8}(\d+(?:[.,]\d+)?)/i);
+      if (tipBillM && tipPctM) {
+        var tipBill = smartNum(tipBillM[1]), tipPct = smartNum(tipPctM[1]);
+        if (isFinite(tipBill) && isFinite(tipPct) && tipBill > 0 && tipPct > 0) {
+          var tipSum = tipBill * tipPct / 100;
+          return { reply: '**Чаевые ' + fmtSmartNum(tipPct) + '% = ' + fmtSmartNum(tipSum) + ', всего ' + fmtSmartNum(tipBill + tipSum) + '**\n\n' + fmtSmartNum(tipBill) + ' × ' + fmtSmartNum(tipPct) + '% = ' + fmtSmartNum(tipSum) + '; ' + fmtSmartNum(tipBill) + ' + ' + fmtSmartNum(tipSum) + ' = ' + fmtSmartNum(tipBill + tipSum) + '.', tools: ['math', 'finance', 'tips'] };
+        }
+      }
+    }
+    // Разделить счёт на нескольких человек
+    if (/(раздели|подели|разделить|поделить)/i.test(s) && /(счет|счёт|сумм|чек|стоимост|расход)/i.test(s)) {
+      var splitTotalM = s.match(/(?:счет|счёт|сумм[а-яё]*|чек|стоимост[а-яё]*|расход[а-яё]*)\D{0,15}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d+(?:[.,]\d+)?)/);
+      var splitPplM = s.match(/на\s+(\d+)\s*(?:человек|чел|гост|друз|част)/i) || s.match(/(\d+)\s*(?:человек|чел|гост|друз)/i);
+      if (splitTotalM && splitPplM) {
+        var splitTotal = smartNum(splitTotalM[1]), splitPpl = parseInt(splitPplM[1], 10);
+        if (isFinite(splitTotal) && splitTotal > 0 && splitPpl > 0) {
+          var splitPer = splitTotal / splitPpl;
+          return { reply: '**Каждому по ' + fmtSmartNum(Math.round(splitPer * 100) / 100) + '**\n\n' + fmtSmartNum(splitTotal) + ' ÷ ' + splitPpl + ' = ' + fmtSmartNum(Math.round(splitPer * 100) / 100) + '.', tools: ['math', 'finance', 'split'] };
+        }
+      }
+    }
+    // Объём комнаты/помещения: «4 на 5 на 2.5»
+    if (/(объ[её]м|кубометр|кубическ)/i.test(s) && /(комнат|коробк|ящик|бассейн|помещен|шкаф)/i.test(s)) {
+      var dVol = s.match(/(\d+(?:[.,]\d+)?)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)?\s*(?:на|х|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)?\s*(?:на|х|×|\*)\s*(\d+(?:[.,]\d+)?)/i);
+      if (dVol) {
+        var va = smartNum(dVol[1]), vb = smartNum(dVol[2]), vc = smartNum(dVol[3]);
+        if (isFinite(va) && isFinite(vb) && isFinite(vc) && va > 0 && vb > 0 && vc > 0) {
+          var volV = va * vb * vc;
+          return { reply: '**Объём: ' + fmtSmartNum(volV) + ' м³**\n\n' + fmtSmartNum(va) + ' × ' + fmtSmartNum(vb) + ' × ' + fmtSmartNum(vc) + ' = ' + fmtSmartNum(volV) + ' м³.', tools: ['math', 'geometry', 'volume'] };
+        }
+      }
+    }
+    // Плитка на пол/стену: «комната 4 на 5 м, плитка 50 на 50 см»
+    if (/плитк/i.test(s) && /(пол|стен|комнат|ванн|уложить)/i.test(s)) {
+      var roomTileM = s.match(/(?:комнат[а-яё]*|пол[а-яё]*|стен[а-яё]*|ванн[а-яё]*)\D{0,20}(\d+(?:[.,]\d+)?)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)?\s*(?:на|х|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)?/i);
+      var tileKeyIdx = s.lastIndexOf('плитк');
+      var tileTail = tileKeyIdx >= 0 ? s.slice(tileKeyIdx) : s;
+      var tileM = tileTail.match(/плитк[а-яё]*\D{0,25}(\d+(?:[.,]\d+)?)\s*(?:см|мм|м(?![а-яёa-z]))?\s*(?:на|х|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(см|мм|м(?![а-яёa-z]))?/i);
+      if (roomTileM && tileM) {
+        var rA = smartNum(roomTileM[1]), rB = smartNum(roomTileM[2]), tA = smartNum(tileM[1]), tB = smartNum(tileM[2]);
+        var tileUnit = (tileM[3] || '').toLowerCase();
+        if (!tileUnit) tileUnit = (tA >= 20 || tB >= 20) ? 'см' : 'м';
+        var tileFactor = tileUnit === 'мм' ? 0.001 : (tileUnit === 'см' ? 0.01 : 1);
+        if (isFinite(rA) && isFinite(rB) && isFinite(tA) && isFinite(tB) && rA > 0 && rB > 0 && tA > 0 && tB > 0) {
+          var roomAreaT = rA * rB, tileAreaT = tA * tileFactor * tB * tileFactor;
+          var tilesCount = Math.ceil(roomAreaT / tileAreaT), tilesReserve = Math.ceil(tilesCount * 1.1);
+          return { reply: '**Нужно около ' + tilesCount + ' ' + (tilesCount % 10 === 1 && tilesCount % 100 !== 11 ? 'плитки' : 'плиток') + '** (с запасом 10% — ' + tilesReserve + ')\n\nПлощадь пола: ' + fmtSmartNum(rA) + ' × ' + fmtSmartNum(rB) + ' = ' + fmtSmartNum(roomAreaT) + ' м². Одна плитка: ' + fmtSmartNum(tA * tileFactor) + ' × ' + fmtSmartNum(tB * tileFactor) + ' = ' + fmtSmartNum(Math.round(tileAreaT * 10000) / 10000) + ' м². ' + fmtSmartNum(roomAreaT) + ' ÷ ' + fmtSmartNum(Math.round(tileAreaT * 10000) / 10000) + ' ≈ ' + fmtSmartNum(Math.round(roomAreaT / tileAreaT * 100) / 100) + ' → ' + tilesCount + ' плиток, с запасом на подрезку — ' + tilesReserve + '.', tools: ['math', 'repair', 'tiles'] };
+        }
+      }
+    }
+    // Если дано «1 кг — 250, сколько стоят 3 кг»
+    if (/(сколько\s+(?:стоят|стоит|нужно|надо|будет|обойд[её]тся)|стоимость)/i.test(s) && /(если|при)/i.test(s)) {
+      var askQtyM = s.match(/сколько\s+(?:стоят|стоит|нужно|надо|будет|обойд[её]тся)\D{0,18}(\d+(?:[.,]\d+)?)\s*(кг|килограмм[а-яё]*|шт[а-яё]*|штук[а-яё]*|литр[а-яё]*|л(?![а-яёa-z])|метр[а-яё]*|упаков[а-яё]*|пачк[а-яё]*|бутыл[а-яё]*|билет[а-яё]*|тетрад[а-яё]*|яблок[а-яё]*)/i);
+      var givenPriceM = s.match(/(?:если|при)\D{0,20}(\d+(?:[.,]\d+)?)\s*(кг|килограмм[а-яё]*|шт[а-яё]*|штук[а-яё]*|литр[а-яё]*|л(?![а-яёa-z])|метр[а-яё]*|упаков[а-яё]*|пачк[а-яё]*|бутыл[а-яё]*|билет[а-яё]*|тетрад[а-яё]*|яблок[а-яё]*)\D{0,20}?(?:стоят|стоит|по|за)?\D{0,6}(\d+(?:[.,]\d+)?)\s*(?:руб[а-яё]*|₽|р\.?|доллар[а-яё]*|евро)/i);
+      if (askQtyM && givenPriceM) {
+        var askQtyV = smartNum(askQtyM[1]), givQtyV = smartNum(givenPriceM[1]), givAmountV = smartNum(givenPriceM[3]);
+        if (isFinite(askQtyV) && isFinite(givQtyV) && isFinite(givAmountV) && askQtyV > 0 && givQtyV > 0) {
+          var perUnitV = givAmountV / givQtyV, totalV = perUnitV * askQtyV;
+          return { reply: '**' + askQtyM[1] + ' ' + askQtyM[2] + ' ' + (askQtyV === 1 ? 'стоит' : 'стоят') + ' ' + fmtSmartNum(totalV) + '**\n\n' + fmtSmartNum(givAmountV) + ' ÷ ' + fmtSmartNum(givQtyV) + ' = ' + fmtSmartNum(perUnitV) + ' за 1 ' + givenPriceM[2] + '; ' + fmtSmartNum(askQtyV) + ' × ' + fmtSmartNum(perUnitV) + ' = ' + fmtSmartNum(totalV) + '.', tools: ['math', 'price', 'proportion'] };
         }
       }
     }
@@ -17427,9 +17622,9 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var action = '';
     if (/палиндром/.test(t)) action = 'palindrome';
     else if (/(задом\s+напер[её]д|наоборот|в\s+обратном\s+порядке|переверн)/.test(t) && /(слово|фразу|текст|предложение|строку|имя|название|букв|записать|напиши|прочитай)/.test(t) && !/сколько/.test(t)) action = 'reverse';
-    else if (/(заглавными|большими\s+буквами|капсом|прописными)/.test(t) && /(напиши|сделай|переведи|напечатай|слово|фразу|текст)/.test(t)) action = 'upper';
-    else if (/(строчными|маленькими\s+буквами)/.test(t) && /(напиши|сделай|переведи|напечатай|слово|фразу|текст)/.test(t)) action = 'lower';
-    else if (/(сколько|посчитай|подсчитай)/.test(t) && /(букв|символ|знаков|слов|предложений)/.test(t)) action = 'count';
+    else if (/(заглавными|большими\s+буквами|капсом|прописными|верхн[а-яё]*\s+регистр|в\s+регистр\s+верхн)/.test(t) && /(напиши|сделай|переведи|напечатай|слово|фразу|текст)/.test(t)) action = 'upper';
+    else if (/(строчными|маленькими\s+буквами|нижн[а-яё]*\s+регистр|в\s+регистр\s+нижн)/.test(t) && /(напиши|сделай|переведи|напечатай|слово|фразу|текст)/.test(t)) action = 'lower';
+    else if (/(сколько|посчитай|подсчитай)/.test(t) && /(букв|символ|знаков|слов|предложений|гласн|согласн|слогов)/.test(t)) action = 'count';
     if (!action) return null;
     var operand = extractTextOperand(raw);
     if (operand) operand = cleanOperand(operand);
@@ -17447,10 +17642,12 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       return '«' + operand + '» задом наперёд: **' + operand.split('').reverse().join('') + '**.';
     }
     if (action === 'upper') {
+      if (operand) operand = operand.replace(/^(?:текст|слово|фразу|строку|предложение)\s+/i, '').replace(/^.*?(?:в\s+верхний\s+регистр|в\s+регистр\s+верхн[а-яё]*|заглавными\s+буквами|большими\s+буквами|капсом|прописными)\s*/i, '').trim();
       if (!operand) return 'Напишите слово или фразу, например: «Напиши слово привет заглавными буквами».';
       return '**' + operand.toUpperCase() + '**';
     }
     if (action === 'lower') {
+      if (operand) operand = operand.replace(/^(?:текст|слово|фразу|строку|предложение)\s+/i, '').replace(/^.*?(?:в\s+нижний\s+регистр|в\s+регистр\s+нижн[а-яё]*|строчными\s+буквами|маленькими\s+буквами)\s*/i, '').trim();
       if (!operand) return 'Напишите слово или фразу, например: «Напиши слово ПРИВЕТ строчными буквами».';
       return '**' + operand.toLowerCase() + '**';
     }
@@ -17465,6 +17662,16 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       var noSpace = operand.replace(/\s/g, '').length;
       var sentences = (operand.match(/[.!?…]+(?=\s|$)/g) || []).length;
       if (sentences === 0 && operand.trim()) sentences = 1;
+      if (/гласн/.test(t) && !/согласн/.test(t)) {
+        var vowelList = low.match(/[аеёиоуыэюяaeiouy]/g) || [];
+        return 'В ' + (words === 1 && !/\s/.test(operand) ? 'слове' : 'тексте') + ' «' + operand.slice(0, 80) + '»: **' + vowels + ' ' + pluralRu(vowels, 'гласная', 'гласные', 'гласных') + '** (согласных — ' + consonants + ', букв — ' + letters + ', слогов по гласным — ' + vowels + '). Гласные в записи: ' + (vowelList.length ? vowelList.join(', ') : '—') + '.';
+      }
+      if (/согласн/.test(t) && !/гласн/.test(t)) {
+        return 'В ' + (words === 1 && !/\s/.test(operand) ? 'слове' : 'тексте') + ' «' + operand.slice(0, 80) + '»: **' + consonants + ' ' + pluralRu(consonants, 'согласная', 'согласные', 'согласных') + '** (гласных — ' + vowels + ', букв — ' + letters + ').';
+      }
+      if (/слогов/.test(t) && !/гласн|согласн/.test(t)) {
+        return 'В ' + (words === 1 && !/\s/.test(operand) ? 'слове' : 'тексте') + ' «' + operand.slice(0, 80) + '»: **' + vowels + ' ' + pluralRu(vowels, 'слог', 'слога', 'слогов') + '** по числу гласных.';
+      }
       if (/слов/.test(t) && !/букв|символ|знаков/.test(t)) {
         return 'В тексте «' + operand.slice(0, 80) + (operand.length > 80 ? '…' : '') + '»: **' + words + ' ' + pluralRu(words, 'слово', 'слова', 'слов') + '**.\n\nСимволов: ' + chars + ' (без пробелов — ' + noSpace + ').';
       }
@@ -18465,6 +18672,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (r) return { text: voice(modelId, 'math', r.reply), tools: r.tools || ['math', 'word-problem'] };
     r = trySmartTimeArithmetic(raw);
     if (r) return { text: voice(modelId, 'math', r.reply), tools: r.tools || ['math', 'time'] };
+    r = tryPhysicsTool(raw, t);
+    if (r) return { text: voice(modelId, 'math', r.reply), tools: r.tools || ['physics', 'formula'] };
     r = tryQuickFactsTool(raw, t);
     if (r) return { text: voice(modelId, 'knowledge', r.reply), tools: r.tools || ['knowledge', 'fact'] };
     r = tryAgeTool(raw, t);
@@ -19091,6 +19300,38 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         if (!factCount && !corrCount) lines.push('', 'Чтобы научить меня чему-то новому, напишите: «запомни: ...» или «запомни, что ...». А ещё можно нажать «Обучить ИИ» в Настройках — я один час буду повторять базу знаний, проверять себя вопросами и усваивать сложные темы.');
         return { text: lines.join('\n'), tools: ['learn', 'memory'] };
       }
+      // забывание: «забудь: ...», «забудь всё»
+      var fg = raw.match(/^\s*(?:забудь|удали\s+из\s+памяти|сотри\s+из\s+памяти)\s*[:\-—]?\s*(.+)$/i);
+      if (fg) {
+        var ft = String(fg[1]).replace(/\s+/g, ' ').trim().replace(/[.!?]+$/g, '');
+        var ftKey = normKey(ft);
+        var removed = 0;
+        if (/^(всё|все|все знания|всё что я учил|всему)$/i.test(ft)) {
+          removed = Object.keys(db.facts).length + Object.keys(db.corrections).length;
+          db.facts = {}; db.corrections = {};
+          db.stats.facts = 0; db.stats.corrections = 0;
+          saveLearn();
+          return { text: 'Хорошо, забыла все выученные факты и исправления (' + removed + '). База знаний при этом осталась на месте.', tools: ['learn', 'forgotten'] };
+        }
+        if (ftKey.length >= 3) {
+          var ftToks = ftKey.split(' ').filter(function (w) { return w.length >= 4; });
+          Object.keys(db.facts).forEach(function (k) {
+            var it = db.facts[k] || {};
+            var hay = normKey(k + ' ' + (it.subject || '') + ' ' + (it.text || ''));
+            if (k === ftKey || hay.indexOf(ftKey) !== -1 || ftKey.indexOf(k) !== -1 || (ftToks.length && ftToks.every(function (w) { return hay.indexOf(w) !== -1; }))) { delete db.facts[k]; removed++; }
+          });
+          Object.keys(db.corrections).forEach(function (k) {
+            var it = db.corrections[k] || {};
+            var hay = normKey(k + ' ' + (it.text || ''));
+            if (k === ftKey || hay.indexOf(ftKey) !== -1 || ftKey.indexOf(k) !== -1 || (ftToks.length && ftToks.every(function (w) { return hay.indexOf(w) !== -1; }))) { delete db.corrections[k]; removed++; }
+          });
+        }
+        db.stats.facts = Object.keys(db.facts).length;
+        db.stats.corrections = Object.keys(db.corrections).length;
+        saveLearn();
+        return { text: removed ? 'Забыла («' + ft.slice(0, 120) + '»): удалено записей — ' + removed + '.' : 'В памяти нет записи «' + ft.slice(0, 120) + '» — забывать нечего.', tools: ['learn', removed ? 'forgotten' : 'memory'] };
+      }
+
       // явное обучение: «запомни: факт», «выучи: ...», «новое правило: ...»
       var m = raw.match(/^\s*(?:запомни|заучи|выучи|усвой|сохрани в память|новое правило|факт)\s*[:,\-—]?\s*(.+)$/i);
       if (m && m[1] && m[1].trim().length >= 3) {
