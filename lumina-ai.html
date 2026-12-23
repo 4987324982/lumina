@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>LUMINA — локальный ИИ без интернета</title>
 <meta name="description" content="LUMINA — локальный ИИ-ассистент: чат, генерация и обработка изображений, код на 18 языках. Полностью работает без интернета.">
 <meta name="theme-color" content="#06070b">
@@ -48,6 +48,10 @@ html,body{height:100%}
 body{margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:14.5px/1.5 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,textarea,select{font-family:inherit;color:inherit}
 button{cursor:pointer}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior:none}
+button,a,input,select,textarea,[role="button"]{-webkit-tap-highlight-color:rgba(139,124,255,.22)}
+button,.nav-item,.tab,.seg-btn,.lang-btn,.mini-chip,.suggest,.ds-ask,.profile-btn,.radio-card,.switch-row{touch-action:manipulation}
 a{color:var(--acc-2)}
 ::selection{background:rgba(var(--acc-rgb),.4)}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
@@ -492,7 +496,7 @@ kbd{font:10.5px var(--mono);padding:2px 6px;border:1px solid var(--line);border-
 
 /* overlays */
 .overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:rgba(4,5,9,.62);backdrop-filter:blur(10px);animation:fadeIn .2s ease}
-.modal-overlay{align-items:center;padding:16px}
+.modal-overlay{align-items:center;padding:16px;overflow-y:auto}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .palette-box{width:min(620px,100%);border-radius:20px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(20,23,38,.98),rgba(11,13,23,.98));box-shadow:0 40px 100px -20px rgba(0,0,0,.9);overflow:hidden;animation:paletteIn .25s var(--ease)}
 @keyframes paletteIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
@@ -508,7 +512,7 @@ kbd{font:10.5px var(--mono);padding:2px 6px;border:1px solid var(--line);border-
 .pal-item.sel,.pal-item:hover{background:rgba(var(--acc-rgb),.14);color:#fff}
 .pal-item.sel .ico{color:var(--acc-2)}
 .pal-empty{padding:20px;text-align:center;color:var(--text-3);font-size:12.5px}
-.modal-box{width:min(430px,100%);border-radius:22px;padding:24px;background:linear-gradient(180deg,rgba(22,25,40,.99),rgba(12,14,24,.99));border:1px solid var(--line-2);box-shadow:0 40px 100px -20px rgba(0,0,0,.9);animation:paletteIn .25s var(--ease)}
+.modal-box{width:min(430px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;border-radius:22px;padding:24px;background:linear-gradient(180deg,rgba(22,25,40,.99),rgba(12,14,24,.99));border:1px solid var(--line-2);box-shadow:0 40px 100px -20px rgba(0,0,0,.9);animation:paletteIn .25s var(--ease)}
 .modal-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,107,107,.12);color:#ff9b9b;margin-bottom:12px}
 .modal-box h3{margin:0 0 6px;font:650 17px var(--display)}
 .modal-box p{margin:0 0 18px;font-size:13px;color:var(--text-2);line-height:1.55}
@@ -588,9 +592,9 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
 }
 
 /* access gate */
-.gate{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(900px 620px at 20% -10%,rgba(139,124,255,.28),transparent 60%),radial-gradient(800px 600px at 100% 0,rgba(76,217,255,.14),transparent 55%),linear-gradient(180deg,#06070b,#0a0c16 60%,#06070b);overflow:auto}
+.gate{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:24px;background:radial-gradient(900px 620px at 20% -10%,rgba(139,124,255,.28),transparent 60%),radial-gradient(800px 600px at 100% 0,rgba(76,217,255,.14),transparent 55%),linear-gradient(180deg,#06070b,#0a0c16 60%,#06070b);overflow:auto}
 .gate[hidden]{display:none!important}
-.gate-card{width:100%;max-width:410px;padding:26px 24px 22px;border:1px solid rgba(255,255,255,.09);border-radius:22px;background:linear-gradient(170deg,rgba(21,25,40,.96),rgba(11,13,22,.97));box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(139,124,255,.06) inset}
+.gate-card{width:100%;max-width:410px;margin:auto;padding:26px 24px 22px;border:1px solid rgba(255,255,255,.09);border-radius:22px;background:linear-gradient(170deg,rgba(21,25,40,.96),rgba(11,13,22,.97));box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(139,124,255,.06) inset}
 .gate-brand{display:flex;align-items:center;gap:11px;margin-bottom:18px}
 .gate-brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#8b7cff,#4cd9ff);color:#08090f;box-shadow:0 10px 28px -8px rgba(139,124,255,.7);flex:none}
 .gate-brand-mark svg{width:22px;height:22px;fill:currentColor;stroke:none}
@@ -620,6 +624,94 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
 .gate .gate-foot{margin:16px 2px 0;font-size:11.5px;color:#6b7188;text-align:center;line-height:1.5}
 @media (max-width:480px){.gate-card{padding:22px 18px 18px}}
 
+/* адаптация под ПК, Android, iOS, планшеты и любые устройства */
+@media (max-width:900px){
+  .app,.main,.sidebar{height:var(--app-h,100dvh)}
+  .sidebar{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-left:calc(14px + env(safe-area-inset-left,0px))}
+  .sidebar .brand{padding-top:2px}
+  .recent{flex:0 0 auto;min-height:110px}
+  .recent-list{max-height:28vh}
+  .sidebar-foot{margin-top:8px}
+  .topbar{height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .composer-wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .page{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+  .toasts{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));align-items:stretch}
+  .toast{max-width:none;width:100%}
+  .gate{padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (max-width:680px){
+  .topbar{gap:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .model-switch{flex:1;min-width:0;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .model-switch::-webkit-scrollbar{display:none}
+  .ms-btn{flex:0 0 auto;min-height:38px;padding:8px 10px}
+  .cmd-btn{width:40px;height:40px}
+  .menu-btn.icon-btn,.topbar-actions .icon-btn{width:40px;height:40px}
+  #fs-btn{display:none}
+  .composer{padding:10px 10px 8px 12px}
+  .composer-input{font-size:16px}
+  .composer-tools{gap:4px}
+  .composer-tools .icon-btn{width:40px;height:40px}
+  .mini-chip{min-height:36px;padding:7px 11px;font-size:12px}
+  .send-btn{width:42px;height:42px}
+}
+@media (max-width:680px), (pointer:coarse){
+  .icon-btn{min-width:40px;min-height:40px}
+  .nav-item{min-height:46px;font-size:14px}
+  .tab{min-height:42px}
+  .seg-btn{min-height:42px}
+  .lang-btn{min-height:42px;font-size:12px}
+  .ds-ask{min-height:40px}
+  .link-btn{min-height:40px;display:inline-flex;align-items:center}
+  .btn-ghost,.btn-primary{min-height:42px}
+  .btn-sm{min-height:40px}
+  .input,select.input,input.input,textarea.input,.search-box input{font-size:16px}
+  .search-box{height:44px}
+  .gate input{font-size:16px}
+  .gate .gate-btn,.gate .gate-forgot,.gate .gate-skip{min-height:46px}
+  .palette-input input{font-size:16px}
+  .palette-box{max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+  .palette-list{max-height:calc(100dvh - 180px);-webkit-overflow-scrolling:touch}
+  .modal-box{max-height:calc(100dvh - 32px);overflow-y:auto}
+  .modal-actions .btn-ghost,.modal-actions .btn-danger{min-height:42px}
+  .slider-row input[type=range]{height:36px}
+  .switch-row{min-height:44px}
+  .check-row{min-height:40px}
+  .radio-card{padding:12px 14px}
+}
+@media (max-width:360px){
+  .ms-btn{padding:8px 7px;font-size:11px}
+  .hero-title{font-size:34px}
+  .composer{padding:8px 8px 6px 11px}
+  .mini-chip{padding:7px 8px;font-size:11px}
+  .btn-row{flex-wrap:wrap}
+}
+.train-progress{margin:10px 0 8px}
+.train-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-2);margin-bottom:6px}
+.train-line strong{font:12px var(--mono);color:var(--acc-2)}
+.train-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.train-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc-2));transition:width .35s ease}
+.train-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.train-stats .ts-item{padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:center}
+.train-stats strong{display:block;font:650 15px var(--display)}
+.train-stats span{font-size:10.5px;color:var(--text-3)}
+@media (max-height:480px) and (orientation:landscape){
+  .topbar{height:calc(48px + env(safe-area-inset-top,0px));min-height:48px}
+  .sidebar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  .brand-mark{width:32px;height:32px}
+  .chat-empty{padding-top:10px}
+  .hero-orb{display:none}
+  .hero-title{font-size:28px;margin-bottom:6px}
+  .suggest-grid{grid-template-columns:1fr 1fr}
+  .composer-foot{display:none}
+  .composer{padding:8px 10px 6px 13px}
+}
+@media (max-width:900px), (pointer:coarse){
+  .composer-tools .icon-btn{width:40px;height:40px}
+  .mini-chip{min-height:36px;padding:7px 11px;font-size:12px}
+  .task-chip{min-height:40px;display:inline-flex;align-items:center}
+  .composer-input{min-height:38px}
+  .search-box input{height:100%;align-self:stretch}
+}
 </style>
 </head>
 <body>
@@ -1094,6 +1186,25 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                   <button type="button" class="btn-danger" id="data-clear"><svg class="ico"><use href="#i-trash" /></svg>Очистить всё</button>
                 </div>
                 <p class="hint" id="storage-note"></p>
+              </section>
+              <section class="panel setting-card" id="train-card">
+                <h3>Обучение ИИ</h3>
+                <p class="setting-desc">Часовая самоподготовка без интернета: LUMINA повторяет базу знаний, задаёт себе проверочные вопросы, исправляет слабые места и сохраняет выученное в память устройства. Можно остановить в любой момент или продолжить позже.</p>
+                <div class="row-wrap">
+                  <button type="button" class="btn-primary btn-sm" id="train-start"><svg class="ico"><use href="#i-play" /></svg>Обучить ИИ (1 час)</button>
+                  <button type="button" class="btn-ghost btn-sm" id="train-stop" disabled><svg class="ico"><use href="#i-stop" /></svg>Остановить</button>
+                </div>
+                <div class="train-progress" id="train-progress" hidden>
+                  <div class="train-line"><span id="train-status">Готовлюсь…</span><strong id="train-percent">0%</strong></div>
+                  <div class="train-bar"><i id="train-bar-fill"></i></div>
+                  <p class="hint" id="train-log">Пройдено: 0 · выучено: 0 · исправлено: 0</p>
+                </div>
+                <div class="train-stats" id="train-stats"></div>
+                <div class="row-inline">
+                  <input class="input input-sm" id="train-fact" placeholder="Научить фактом: напишите знание, например «Байкал — самое глубокое озеро мира, 1642 м»" aria-label="Факт для обучения">
+                  <button type="button" class="btn-ghost btn-sm" id="train-fact-add">Запомнить</button>
+                </div>
+                <p class="hint">Тренажёр выполняется в этой вкладке; при большой нагрузке браузер может замедлить анимации. Если закроете вкладку, прогресс сохранится, а обучение продолжится с места остановки при следующем запуске.</p>
               </section>
               <section class="panel setting-card">
                 <h3>О приложении</h3>
@@ -18310,6 +18421,12 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       }
     }
 
+    // 0. обучение и память: команды «запомни», «исправь», вопросы о выученном
+    if (window.LuminaLearn && typeof window.LuminaLearn.answer === 'function') {
+      var learnedEarly = window.LuminaLearn.answer(promptRaw, t, modelId, false);
+      if (learnedEarly) return learnedEarly;
+    }
+
     // 0. составные вопросы из двух частей: «что такое X и как оно влияет на Y»
     if (!input || !input._noCompound) {
       var compReply = buildCompoundReply(promptRaw, t, modelId, input && input.history);
@@ -18635,6 +18752,12 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       return { text: voice(modelId, 'knowledge', offlineFact()), tools: ['chat', 'fact'] };
     }
 
+    // 8c. память обучения: пользовательские знания и правки, усвоенные LUMINA
+    if (window.LuminaLearn && typeof window.LuminaLearn.answer === 'function') {
+      var learned = window.LuminaLearn.answer(promptRaw, t, modelId);
+      if (learned) return learned;
+    }
+
     // 9. knowledge base
     if (window.LuminaKnowledge) {
       var datasetIntent = isDatasetQueryText(t) || isDatasetQueryText(promptRaw);
@@ -18786,6 +18909,10 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     }
 
     // 10. универсальный ответ на любой запрос (без тупиков)
+    if (window.LuminaLearn && typeof window.LuminaLearn.answer === 'function') {
+      var learnedFallback = window.LuminaLearn.answer(promptRaw, t, modelId, true);
+      if (learnedFallback) return learnedFallback;
+    }
     var shown = promptRaw.replace(/\s+/g, ' ').slice(0, 120);
     var suggestions = window.LuminaKnowledge ? window.LuminaKnowledge.suggest(promptRaw, 3) : [];
     if (suggestions.length && !isDatasetQueryText(promptRaw)) suggestions = suggestions.filter(function (s) { var a = articleById(s.id); return !a || !a.datasetRepo; });
@@ -18825,9 +18952,92 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     return { text: fallback, tools: ['offline-engine'].concat(suggestions.length ? ['suggest'] : []) };
   }
 
+  // ---------------- самообучение: память, правки и цикл тренажёра ----------------
+  (function () {
+    var LEARN_KEY = 'lumina.learn.v1';
+    var db = { facts: {}, corrections: {}, stats: { cycles: 0, tests: 0, passed: 0, failed: 0, facts: 0, corrections: 0 }, lastRun: 0, log: [] };
+    try { var raw = localStorage.getItem(LEARN_KEY); if (raw) { var parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') { db.facts = parsed.facts || {}; db.corrections = parsed.corrections || {}; db.stats = parsed.stats || db.stats; db.lastRun = parsed.lastRun || 0; db.log = parsed.log || []; } } } catch (e) {}
+    function saveLearn() { try { localStorage.setItem(LEARN_KEY, JSON.stringify(db)); } catch (e) {} }
+    function normKey(x, t) {
+      var y = String(t || x || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      return y;
+    }
+    function tokensOf(x) {
+      var stemFn = window.LuminaKnowledge && typeof window.LuminaKnowledge.stem === 'function' ? window.LuminaKnowledge.stem : function (w) { return w; };
+      return normKey(x).split(' ').filter(function (w) { return w.length >= 4 && !/^(что|как|это|такое|такой|какая|какой|почему|зачем|где|когда|кто|чем|для|про|или|этот|эта|эти|мне|тебя|меня|есть|нет|быть|может|можно|нужно|очень|ещё|еще|уже|все|его|она|они|при|над|под|без|через|после|перед|между|сколько)$/.test(w); }).map(function (w) { try { return stemFn(w); } catch (e) { return w; } });
+    }
+    function isLearnedQuestion(t) { return /(что ты (знаешь|выучил|запомнил)|чему ты научился|какие знания ты усвоил|покажи выученное|обучение ии|как проходит обучение)/i.test(t); }
+    function answer(raw, t, modelId, allowTraining) {
+      if (!raw || String(raw).length > 600) return null;
+      // вопросы о том, чему научилась модель
+      if (isLearnedQuestion(t)) {
+        var factCount = Object.keys(db.facts).length, corrCount = Object.keys(db.corrections).length;
+        var lines = ['### Чему я уже научилась', '', 'Всё обучение проходит локально в вашем браузере и хранится только на этом устройстве. Я не меняю нейросетевые веса — вместо этого дополняю память: факты, объяснения, исправления и пакет проверенных знаний.', '', '- **Выученных тем и фактов:** ' + factCount, '- **Исправлений ответов:** ' + corrCount, '- **Этапов самопроверки:** ' + (db.stats.cycles || 0) + ' (тестов пройдено: ' + (db.stats.passed || 0) + ' из ' + (db.stats.tests || 0) + ')', '- **Последнее обучение:** ' + (db.lastRun ? new Date(db.lastRun).toLocaleString('ru-RU') : 'ещё не запускалось')];
+        var recent = db.log.slice(-8).reverse();
+        if (recent.length) lines.push('', '**Журнал обучения:**', recent.map(function (x) { return '- ' + x; }).join('\n'));
+        if (!factCount && !corrCount) lines.push('', 'Чтобы научить меня чему-то новому, напишите: «запомни: ...» или «запомни, что ...». А ещё можно нажать «Обучить ИИ» в Настройках — я один час буду повторять базу знаний, проверять себя вопросами и усваивать сложные темы.');
+        return { text: lines.join('\n'), tools: ['learn', 'memory'] };
+      }
+      // явное обучение: «запомни: факт», «выучи: ...», «новое правило: ...»
+      var m = raw.match(/^\s*(?:запомни|заучи|выучи|усвой|сохрани в память|новое правило|факт)\s*[:,\-—]?\s*(.+)$/i);
+      if (m && m[1] && m[1].trim().length >= 3) {
+        var factText = String(m[1]).replace(/\s+/g, ' ').trim();
+        var subj = factText.replace(/^(?:что\s+)?/i, '').replace(/^(?:такое|это)\s+/i, '');
+        var key = normKey(subj);
+        if (key.length < 2) key = normKey(factText);
+        var lastWrite = 0;
+        try { lastWrite = localStorage.getItem(LEARN_KEY + '.w') ? parseInt(localStorage.getItem(LEARN_KEY + '.w'), 10) : 0; } catch (e) {}
+        if (Date.now() - lastWrite > 1500) {
+          db.facts[key] = { text: factText, subject: subj.slice(0, 120), ts: Date.now() };
+          db.stats.facts = Object.keys(db.facts).length;
+          saveLearn();
+          try { localStorage.setItem(LEARN_KEY + '.w', String(Date.now())); } catch (e) {}
+        }
+        return { text: 'Запомнила! **«' + factText.slice(0, 240) + '»**\n\nТеперь я буду использовать это знание при ответах на похожие вопросы. Хранится только в вашем браузере (Настройки → Данные → «Обучить ИИ» / «Экспорт данных»).', tools: ['learn', 'learned'] };
+      }
+      // исправление ответа: «не так, правильно: ...», «исправь: ...», «правильно: ...»
+      var c = raw.match(/^\s*(?:исправь|на самом деле|правильно|запомни иначе|не так)[,:]?\s+(.+)$/i);
+      if (c && c[1] && c[1].trim().length >= 3) {
+        var corrText = String(c[1]).replace(/\s+/g, ' ').trim();
+        var subjC = corrText.replace(/^(?:что|это)\s+/i, '');
+        var keyC = normKey(subjC.slice(0, 90));
+        db.corrections[keyC] = { text: corrText, ts: Date.now() };
+        db.stats.corrections = Object.keys(db.corrections).length;
+        saveLearn();
+        return { text: 'Учла исправление: **«' + corrText.slice(0, 240) + '»**\n\nТеперь по этому вопросу буду отвечать именно так.', tools: ['learn', 'corrected'] };
+      }
+      // поиск по выученному
+      var qKey = normKey(raw);
+      var candidates = [];
+      Object.keys(db.facts).forEach(function (k) { var it = db.facts[k]; if (!allowTraining && it && /^train/.test(String(it.source || ''))) return; candidates.push({ key: k, item: it, type: 'fact' }); });
+      Object.keys(db.corrections).forEach(function (k) { var it = db.corrections[k]; if (!allowTraining && it && /^train/.test(String(it.source || ''))) return; candidates.push({ key: k, item: it, type: 'corr' }); });
+      if (!candidates.length) return null;
+      var qt = tokensOf(raw);
+      var best = null, bestScore = 0;
+      for (var i = 0; i < candidates.length; i++) {
+        var cand = candidates[i];
+        var score = 0;
+        if (qKey === cand.key) score = 100;
+        else if (cand.key && (qKey.indexOf(cand.key) !== -1 || cand.key.indexOf(qKey) !== -1)) score = 80;
+        else {
+          var ct = tokensOf(cand.key + ' ' + (cand.item.subject || ''));
+          for (var j = 0; j < qt.length; j++) if (ct.indexOf(qt[j]) !== -1) score += 12;
+        }
+        if (score > bestScore) { bestScore = score; best = cand; }
+      }
+      if (best && bestScore >= 12) {
+        var label = best.type === 'corr' ? 'По вашему исправлению' : 'Из выученного';
+        return { text: '### ' + label + '\n\n**' + best.item.text + '**', tools: ['learn', best.type === 'corr' ? 'corrected' : 'learned'] };
+      }
+      return null;
+    }
+    window.LuminaLearn = { answer: answer, isLearnedQuestion: isLearnedQuestion, db: db, save: saveLearn };
+  })();
+
   window.LuminaEngine = {
     MODELS: MODELS,
     isFollowUpText: isFollowUpText,
+    isLearnedQuestion: window.LuminaLearn ? window.LuminaLearn.isLearnedQuestion : function () { return false; },
     MODEL_ORDER: MODEL_ORDER,
     generate: generate,
     renderMarkdown: renderMarkdown,
@@ -18855,6 +19065,18 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function syncMobileViewport() {
+    try {
+      var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      if (h && h > 200) document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+    } catch (e) {}
+  }
+  syncMobileViewport();
+  window.addEventListener('resize', syncMobileViewport);
+  window.addEventListener('orientationchange', function () { setTimeout(syncMobileViewport, 250); });
+  if (window.visualViewport) {
+    try { window.visualViewport.addEventListener('resize', syncMobileViewport); window.visualViewport.addEventListener('scroll', syncMobileViewport); } catch (e) {}
+  }
   function fmtTime(ts) { try { return new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
   function fmtDate(ts) {
     var d = new Date(ts), n = new Date();
@@ -20022,6 +20244,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       if (e.key === 'Escape' && ui.busy) { e.preventDefault(); stopGeneration(); }
     });
     input.addEventListener('input', function () { autoGrow(input); });
+    input.addEventListener('focus', function () { setTimeout(function () { try { syncMobileViewport(); scrollBottom(true); } catch (e) {} }, 280); });
     $('#attach-btn').addEventListener('click', function () { $('#chat-file').click(); });
     $('#chat-file').addEventListener('change', function () {
       if (this.files && this.files[0]) handleChatFile(this.files[0]);
@@ -20890,7 +21113,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     btn.disabled = false;
   }
   function exportAllData() {
-    var payload = { app: 'LUMINA', version: 1, exportedAt: new Date().toISOString(), state: state };
+    var payload = { app: 'LUMINA', version: 1, exportedAt: new Date().toISOString(), state: state, learn: window.LuminaLearn ? window.LuminaLearn.db : null };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     downloadUrl(url, 'lumina-data-' + new Date().toISOString().slice(0, 10) + '.json');
@@ -20905,6 +21128,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         var loaded = parsed && parsed.state ? parsed.state : parsed;
         if (!loaded || !Array.isArray(loaded.chats)) throw new Error('неверный формат');
         state = mergeState(defaultState(), loaded);
+        if (parsed && parsed.learn && window.LuminaLearn && window.LuminaLearn.db) { window.LuminaLearn.db.facts = parsed.learn.facts || {}; window.LuminaLearn.db.corrections = parsed.learn.corrections || {}; window.LuminaLearn.db.stats = parsed.learn.stats || {}; window.LuminaLearn.save(); }
         if (!state.activeChatId) state.activeChatId = null;
         saveNow();
         ui.codeLang = state.code.lang || 'python';
@@ -20925,7 +21149,9 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     var ok = await askConfirm('Очистить все данные?', 'Будут удалены все диалоги, настройки и черновик кода в этом браузере. Действие необратимо.', 'Очистить всё');
     if (!ok) return;
     state = defaultState();
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { mem = {}; }
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('lumina.learn.v1'); localStorage.removeItem('lumina.train.v1'); } catch (e) { mem = {}; }
+    try { if (train.running) trainStop('user'); if (window.LuminaLearn) { window.LuminaLearn.db.facts = {}; window.LuminaLearn.db.corrections = {}; window.LuminaLearn.db.stats = { cycles: 0, tests: 0, passed: 0, failed: 0, facts: 0, corrections: 0 }; window.LuminaLearn.db.log = []; window.LuminaLearn.save(); } } catch (e) {}
+    train.doneSteps = 0; train.totalSteps = 0; renderTrainStats(); renderTrainPanel();
     try { if (typeof caches !== 'undefined') { var cnames = await caches.keys(); for (var ci = 0; ci < cnames.length; ci++) { if (cnames[ci] === 'lumina-cloud-models-v1') await caches.delete(cnames[ci]); } } } catch (e) {}
     var init = C.generate('python', 'Привет, мир');
     state.code = { lang: 'python', task: '', code: init.code, filename: init.filename, langName: init.langName };
@@ -21145,6 +21371,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     cmds.push({ icon: 'fullscreen', label: isFullscreen() ? 'Выйти из полного экрана' : 'Полный экран', hint: '', run: toggleFullscreen });
     cmds.push({ icon: 'download', label: 'Экспортировать диалог в Markdown', hint: '', run: exportActiveChatMarkdown });
     cmds.push({ icon: 'menu', label: 'Свернуть или показать меню', hint: 'Ctrl B', run: toggleMenu });
+    cmds.push({ icon: 'play', label: 'Обучить ИИ (1 час)', hint: '', run: function () { setView('settings'); setTimeout(startTraining, 80); } });
     cmds.push({ icon: 'trash', label: 'Очистить все данные', hint: '', run: clearAllData });
     return cmds;
   }
@@ -21196,6 +21423,268 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     $('#palette-list').addEventListener('click', function (e) {
       var b = e.target.closest('.pal-item'); if (b) runPalette(parseInt(b.dataset.pal, 10));
     });
+  }
+
+  // ---------------- самообучение LUMINA (1 час) ----------------
+  var train = {
+    running: false, timer: null, cycleTimer: null, startedAt: 0, duration: 60 * 60 * 1000,
+    totalSteps: 0, doneSteps: 0, testIndex: 0, corpus: null, tests: [], current: null,
+    learned: [], corrected: [],
+    state: null
+  };
+  var TRAIN_KEY = 'lumina.train.v1';
+  function trainCfg() { return { durationMin: 60, minutes: 60, cycleMinutes: 1 }; }
+  function loadTrainState() {
+    try { var raw = localStorage.getItem(TRAIN_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') return o; } } catch (e) {}
+    return { startedAt: 0, until: 0, done: 0, total: 0, passed: 0, failed: 0, learned: [], corrected: [], last: 0, completed: false };
+  }
+  function saveTrainState() {
+    try { localStorage.setItem(TRAIN_KEY, JSON.stringify(train.state)); } catch (e) {}
+  }
+  function learnDb() { return window.LuminaLearn ? window.LuminaLearn.db : null; }
+  function learnSave() { if (window.LuminaLearn && window.LuminaLearn.save) window.LuminaLearn.save(); }
+  function buildTrainingCorpus() {
+    var arts = (window.LuminaKnowledge && window.LuminaKnowledge.articles) || [];
+    var list = [];
+    arts.forEach(function (a) {
+      if (!a || !a.id || a.datasetRepo || !a.body) return;
+      var body = String(a.body).replace(/\r/g, '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+      if (body.length < 80) return;
+      var first = body.split(/(?<=[.!?…])\s+/).filter(function (x) { return x.length >= 35; })[0] || body.slice(0, 220);
+      var key = String(a.keys && a.keys[0] ? a.keys[0] : a.title).toLowerCase();
+      list.push({ id: a.id, title: a.title, key: key, body: body, first: first, query: key });
+    });
+    return list;
+  }
+  function trainingFactsFromArticle(a) {
+    var b = String(a.body || '').replace(/\r/g, '').replace(/\*\*/g, '').replace(/`/g, '');
+    var sents = b.split(/(?<=[.!?…])\s+|\n+/).map(function (x) { return x.replace(/^\s*[-–•*\d.)]+\s*/, '').replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x.length >= 45 && x.length <= 280; });
+    if (!sents.length) return [a.first];
+    return sents.slice(0, 3);
+  }
+  function normalizeForTest(x) {
+    return String(x || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function looksLikeGoodAnswer(ans) {
+    if (!ans || !ans.text) return false;
+    var t = String(ans.text);
+    if (t.length < 25) return false;
+    if (/^(не нашлось|точн|в офлайн-словаре нет|вы спросили|понимаю ваш запрос|генерация остановлена|не удалось)/i.test(t)) return false;
+    return true;
+  }
+  function answerForTraining(query) {
+    try { return E.generate({ prompt: query, modelId: state.model, history: [] }); }
+    catch (e) { return { text: '', tools: ['error'] }; }
+  }
+  function addLearnedFact(subject, text, sourceId) {
+    var db = learnDb(); if (!db) return false;
+    var key = normalizeForTest(subject).slice(0, 90);
+    if (!key || key.length < 2) return false;
+    if (db.facts[key] && db.facts[key].text === text) return false;
+    db.facts[key] = { text: text, subject: subject.slice(0, 120), ts: Date.now(), source: sourceId || 'train' };
+    db.stats.facts = Object.keys(db.facts).length;
+    learnSave();
+    return true;
+  }
+  function recordTrainProgress(extra) {
+    if (!train.state) train.state = loadTrainState();
+    train.state.done = train.doneSteps;
+    train.state.total = train.totalSteps;
+    train.state.passed = train.passed || 0;
+    train.state.failed = train.failed || 0;
+    train.state.last = Date.now();
+    if (extra) { if (extra.learned) train.state.learned.push(extra.learned); if (extra.corrected) train.state.corrected.push(extra.corrected); }
+    if (train.state.learned.length > 200) train.state.learned = train.state.learned.slice(-200);
+    if (train.state.corrected.length > 200) train.state.corrected = train.state.corrected.slice(-200);
+    saveTrainState();
+  }
+  function renderTrainStats() {
+    var box = $('#train-stats'); if (!box) return;
+    var db = learnDb() || { stats: {}, facts: {}, corrections: {} };
+    var st = train.state || loadTrainState();
+    var cyc = (db.stats && db.stats.cycles) || 0, pass = (db.stats && db.stats.passed) || 0, fail = (db.stats && db.stats.failed) || 0;
+    var facts = Object.keys(db.facts || {}).length, corr = Object.keys(db.corrections || {}).length;
+    box.innerHTML = '<div class="ts-item"><strong>' + cyc + '</strong><span>этапов</span></div>' +
+      '<div class="ts-item"><strong>' + facts + '</strong><span>фактов выучено</span></div>' +
+      '<div class="ts-item"><strong>' + corr + '</strong><span>исправлений</span></div>' +
+      '<div class="ts-item"><strong>' + pass + '/' + (pass + fail) + '</strong><span>тестов пройдено</span></div>';
+  }
+  function renderTrainPanel() {
+    var fill = $('#train-bar-fill'), pct = $('#train-percent'), status = $('#train-status'), log = $('#train-log'), prog = $('#train-progress');
+    if (!fill || !pct || !status || !log || !prog) return;
+    var st = train.state || loadTrainState();
+    var running = train.running;
+    var total = Math.max(1, st.total || train.totalSteps || 360);
+    var done = Math.min(total, st.done || 0);
+    var p = Math.round(done / total * 100);
+    fill.style.width = p + '%';
+    pct.textContent = p + '%';
+    var remainMin = 0;
+    if (running && st.until) remainMin = Math.max(0, Math.ceil((st.until - Date.now()) / 60000));
+    else if (!running && st.until && st.until > Date.now()) remainMin = Math.ceil((st.until - Date.now()) / 60000);
+    var phase = train.current || 'Готовлюсь…';
+    if (running) status.textContent = phase + (remainMin ? ' · осталось ~' + remainMin + ' мин' : '');
+    else if (st.completed) status.textContent = 'Обучение завершено — можно повторить';
+    else if (st.done && st.total) status.textContent = 'Пауза · продолжу с места остановки';
+    else status.textContent = 'Готово к запуску';
+    log.textContent = 'Пройдено: ' + done + ' из ' + total + ' · проверок: ' + (st.passed || 0) + ' пройдено, ' + (st.failed || 0) + ' слабых мест';
+    prog.hidden = !(running || st.done > 0 || st.completed);
+  }
+  function trainStop(reason) {
+    train.running = false;
+    if (train.timer) { clearInterval(train.timer); train.timer = null; }
+    if (train.cycleTimer) { clearTimeout(train.cycleTimer); train.cycleTimer = null; }
+    var st = train.state || loadTrainState(); st.done = train.doneSteps; st.total = train.totalSteps; st.passed = train.passes; st.failed = train.fails; st.last = Date.now();
+    if (reason === 'done') st.completed = true;
+    train.state = st; saveTrainState();
+    $('#train-stop').disabled = true;
+    $('#train-start').disabled = false;
+    $('#train-start').innerHTML = '<svg class="ico"><use href="#i-play"></use></svg>' + (reason === 'done' ? 'Обучить ещё час' : (st.done && st.total && st.done < st.total ? 'Продолжить обучение' : 'Обучить ИИ (1 час)'));
+    renderTrainPanel(); renderTrainStats();
+    if (reason === 'done') { toast('Час обучения завершён: усвоено фактов ' + Object.keys((learnDb() || {}).facts || {}).length, 'ok'); try { addTrainLog('Обучение завершено'); } catch (e) {} }
+    else if (reason === 'user') { toast('Обучение остановлено — прогресс сохранён', 'info'); try { addTrainLog('Пауза: пройдено ' + st.done + ' из ' + st.total); } catch (e) {} }
+  }
+  function addTrainLog(text) {
+    var db = learnDb(); if (!db) return;
+    db.stats = db.stats || {}; db.stats.cycles++;
+    db.lastRun = Date.now();
+    db.log = db.log || [];
+    db.log.push(new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · ' + text);
+    if (db.log.length > 40) db.log = db.log.slice(-40);
+    learnSave();
+  }
+  function trainingStep() {
+    if (!train.running) return;
+    if (!train.tests.length) train.tests = buildTrainingTests();
+    var step = train.doneSteps;
+    var item = train.tests[step % train.tests.length];
+    train.current = 'Самопроверка · ' + (step + 1) + ' / ' + train.totalSteps + ' · «' + String(item.title).slice(0, 34) + '»';
+    var ans = answerForTraining(item.q);
+    var ok = looksLikeGoodAnswer(ans);
+    if (ok) {
+      var core = String(ans.text).replace(/^#+\s*/gm, '').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+      // ответ по теме должен упоминать заголовок или ключевой термин
+      var normAns = normalizeForTest(core);
+      var normTitle = normalizeForTest(item.title);
+      var firstWord = normTitle.split(' ').filter(function (w) { return w.length >= 4; })[0] || normTitle;
+      var onTopic = normAns.indexOf(firstWord) !== -1 || normAns.indexOf(normalizeForTest(item.key)) !== -1;
+      if (onTopic) {
+        train.passes++;
+        addLearnedFact(item.key, item.fact, item.id);
+      } else {
+        train.fails++;
+        // слабое место: сохранить факт по теме и исправить формулировку
+        addLearnedFact(item.key, item.fact, item.id + ':fix');
+        var db = learnDb(); if (db) { db.corrections[normalizeForTest(item.key)] = { text: item.fact, ts: Date.now(), source: 'train' }; db.stats.corrections = Object.keys(db.corrections).length; learnSave(); }
+        train.corrected.push(item.key);
+      }
+    } else {
+      train.fails++;
+      addLearnedFact(item.key, item.fact, item.id + ':fix');
+    }
+    train.doneSteps++;
+    var st = train.state || loadTrainState();
+    st.done = train.doneSteps; st.total = train.totalSteps; st.passed = train.passes; st.failed = train.fails; st.last = Date.now();
+    var db2 = learnDb();
+    if (db2) { db2.stats.tests = (db2.stats.tests || 0) + 1; if (ok) db2.stats.passed = (db2.stats.passed || 0) + 1; else db2.stats.failed = (db2.stats.failed || 0) + 1; learnSave(); }
+    train.state = st; saveTrainState();
+    renderTrainPanel(); renderTrainStats();
+    if (train.doneSteps % Math.max(1, Math.floor(train.totalSteps / 12)) === 0 || train.doneSteps === 1) {
+      try { addTrainLog('Пройдено ' + train.doneSteps + '/' + train.totalSteps + ' · проверок: ' + train.passes + ', слабых мест: ' + train.fails); } catch (e) {}
+    }
+    if (train.doneSteps >= train.totalSteps) { trainStop('done'); return; }
+    var remainingSteps = train.totalSteps - train.doneSteps;
+    var delay = remainingSteps > 0 ? Math.round((train.state.until - Date.now()) / remainingSteps) : 0;
+    if (!isFinite(delay) || delay < 25) delay = 25;
+    if (delay > 15000) delay = 15000;
+    train.cycleTimer = setTimeout(trainingStep, delay);
+  }
+  function buildTrainingTests() {
+    var corpus = buildTrainingCorpus();
+    var tests = [];
+    corpus.forEach(function (a) {
+      var qs = ['что такое ' + a.key, 'что такое ' + a.key + ' простыми словами', 'объясни ' + a.key];
+      var q = qs[tests.length % qs.length];
+      tests.push({ id: a.id, title: a.title, key: a.key, q: q, fact: a.first });
+    });
+    // добавить проверку выученных актуальных фактов по несколько штук
+    var db = learnDb();
+    if (db && db.facts) {
+      Object.keys(db.facts).slice(0, 60).forEach(function (k) {
+        var f = db.facts[k];
+        if (f && f.text && f.text.length >= 25) tests.push({ id: 'fact:' + k, title: f.subject || k, key: k, q: 'что такое ' + (f.subject || k), fact: f.text });
+      });
+    }
+    // перемешать детерминированно по id
+    tests.sort(function (x, y) { return String(x.id).localeCompare(String(y.id)); });
+    return tests;
+  }
+  function startTraining() {
+    if (train.running) return;
+    var st = loadTrainState();
+    var cfg = trainCfg();
+    var resume = st.done && st.total && st.done < st.total && !st.completed;
+    train.tests = buildTrainingTests();
+    if (!train.tests.length) { toast('База знаний пуста — учить нечего', 'info'); return; }
+    // один полный проход по базе знаний за 60 минут: шаг = одна тема, темп 3600000 / N мс
+    train.totalSteps = train.tests.length;
+    if (resume) {
+      train.doneSteps = st.done;
+      if (train.doneSteps >= train.totalSteps) train.doneSteps = 0;
+    } else {
+      train.doneSteps = 0;
+      st.startedAt = Date.now();
+      st.completed = false;
+    }
+    train.passes = st.passed || 0; train.fails = st.failed || 0;
+    var perStepMs = 3600000 / Math.max(1, train.totalSteps);
+    var remainingSteps = train.totalSteps - train.doneSteps;
+    var alreadyEnd = st.until && st.until > Date.now() && st.total === train.totalSteps;
+    st.until = alreadyEnd ? st.until : Date.now() + Math.ceil(remainingSteps * perStepMs);
+    st.total = train.totalSteps; st.done = train.doneSteps;
+    train.state = st; saveTrainState();
+    train.running = true;
+    $('#train-start').disabled = true;
+    $('#train-stop').disabled = false;
+    $('#train-progress').hidden = false;
+    if (train.timer) clearInterval(train.timer);
+    train.timer = setInterval(function () {
+      if (!train.running) return;
+      if (Date.now() >= train.state.until) trainStop('done');
+      else renderTrainPanel();
+    }, 1000);
+    renderTrainPanel(); renderTrainStats();
+    toast('Начинаю часовое обучение: ' + train.totalSteps + ' шагов', 'ok');
+    setTimeout(trainingStep, 50);
+  }
+  function bindTraining() {
+    if (!$('#train-start')) return;
+    $('#train-start').addEventListener('click', startTraining);
+    $('#train-stop').addEventListener('click', function () { if (train.running) trainStop('user'); });
+    var add = $('#train-fact-add'), inp = $('#train-fact');
+    if (add && inp) {
+      add.addEventListener('click', function () {
+        var v = (inp.value || '').trim();
+        if (v.length < 3) { toast('Напишите факт длиннее 3 символов', 'info'); return; }
+        var r = E.generate({ prompt: 'запомни: ' + v, modelId: state.model, history: [] });
+        var subj = v.replace(/^(?:что\s+)?(?:такое\s+|это\s+)/i, '').slice(0, 80);
+        addLearnedFact(subj, v, 'manual');
+        inp.value = '';
+        renderTrainStats(); renderTrainPanel();
+        toast('Знание добавлено в память', 'ok');
+      });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add.click(); } });
+    }
+    train.state = loadTrainState();
+    train.doneSteps = train.state.done || 0; train.totalSteps = train.state.total || 0; train.passes = train.state.passed || 0; train.fails = train.state.failed || 0;
+    if (train.state.done && train.state.total && train.state.done < train.state.total && !train.state.completed && train.state.until && train.state.until > Date.now()) {
+      // продолжить с места остановки, если время не истекло
+      train.running = true; $('#train-start').disabled = true; $('#train-stop').disabled = false; $('#train-progress').hidden = false;
+      train.tests = buildTrainingTests();
+      setTimeout(trainingStep, 500);
+      train.timer = setInterval(function () { if (!train.running) return; if (Date.now() >= train.state.until) trainStop('done'); else renderTrainPanel(); }, 1000);
+    }
+    renderTrainPanel(); renderTrainStats();
   }
 
   // ---------------- global events ----------------
@@ -21261,6 +21750,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     bindHistory();
     bindDatasets();
     bindSettings();
+    bindTraining();
     bindPalette();
     bindGlobal();
     applyModel(state.model);
