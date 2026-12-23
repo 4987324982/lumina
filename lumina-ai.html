@@ -6382,6 +6382,15 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
   if (!window.LuminaKnowledge || !window.LuminaKnowledge.add) return;
   window.LuminaKnowledge.add([
     {
+      id: 'calorie_deficit', title: 'Сколько калорий нужно в день, чтобы похудеть',
+      keys: ['сколько калорий в день чтобы похудеть', 'сколько калорий нужно чтобы похудеть', 'дефицит калорий', 'калории для похудения', 'сколько есть чтобы похудеть', 'норма калорий для похудения'],
+      body: `Единой цифры «для всех» нет: норма зависит от пола, роста, веса, возраста и активности. Безопасный темп похудения — **0,25–0,5 кг в неделю**, для этого обычно достаточно дефицита **300–500 ккал в день** от вашей поддерживающей калорийности.
+
+- **Как оценить поддержку:** формула Миффлина — Сан Жеора: для женщин 10 × вес (кг) + 6,25 × рост (см) − 5 × возраст − 161; для мужчин 10 × вес + 6,25 × рост − 5 × возраст + 5. Полученное число × 1,2 (малоподвижный образ), 1,375 (лёгкая активность) или 1,55 (умеренная).
+- **Пример:** женщина 30 лет, 170 см, 70 кг: обмен покоя ≈ 1452 ккал; при лёгкой активности поддержка ≈ 1996 ккал; для похудения ≈ 1500–1700 ккал в день.
+- **Важно:** не опускайтесь ниже примерно 1200 ккал (женщины) и 1500 ккал (мужчины) без наблюдения врача; сохраняйте белок (1,2–1,6 г/кг), овощи и движение. При хронических болезнях, беременности или расстройствах пищевого поведения план питания согласуйте с врачом.`
+    },
+    {
       id: 'fire', title: 'Огонь: что это, как горит и почему опасен',
       keys: ['огонь', 'что такое огонь', 'пламя', 'горение', 'почему горит огонь', 'костер', 'пожар безопасность'],
       body: `**Огонь** — процесс горения, при котором вещество быстро соединяется с кислородом и выделяет тепло и свет. Пламя — светящаяся область раскалённых газов.
@@ -16634,7 +16643,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       }
     }
     // Объём комнаты/помещения: «4 на 5 на 2.5»
-    if (/(объ[её]м|кубометр|кубическ)/i.test(s) && /(комнат|коробк|ящик|бассейн|аквариум|помещен|шкаф|контейнер|ванн)/i.test(s)) {
+    if (/(объ[её]м|кубометр|кубическ|кубов|куб(?![а-яёa-z]))/i.test(s) && /(комнат|коробк|ящик|бассейн|аквариум|помещен|шкаф|контейнер|ванн|фундамент|бетон|стяжк|плит[а-яё]*\s+пол)/i.test(s)) {
       var dVol = s.match(/(\d+(?:[.,]\d+)?)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)?\s*(?:на|х|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(?:м(?![а-яёa-z])|метр[а-яё]*)?\s*(?:на|х|×|\*)\s*(\d+(?:[.,]\d+)?)/i);
       if (dVol) {
         var va = smartNum(dVol[1]), vb = smartNum(dVol[2]), vc = smartNum(dVol[3]);
@@ -16651,6 +16660,10 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
             return { reply: '**Объём: ' + fmtSmartNum(Math.round(volLiters * 100) / 100) + ' л (' + fmtRu(volM3, 3) + ' м³)**\n\n' + fmtSmartNum(va) + ' × ' + fmtSmartNum(vb) + ' × ' + fmtSmartNum(vc) + ' ' + volU + ' = ' + fmtSmartNum(Math.round(volCm3 * 100) / 100) + ' см³ = ' + fmtSmartNum(Math.round(volLiters * 100) / 100) + ' л (1 л = 1000 см³; 1 м³ = 1000 л).', tools: ['math', 'geometry', 'volume'] };
           }
           var volV = va * vb * vc;
+          if (/(бетон|фундамент|стяжк)/i.test(s)) {
+            var volReserve = Math.round(volV * 1.05 * 100) / 100;
+            return { reply: '**Нужно около ' + fmtSmartNum(volV) + ' м³ бетона** (с запасом 5% — ' + fmtSmartNum(volReserve) + ' м³)\n\n' + fmtSmartNum(va) + ' × ' + fmtSmartNum(vb) + ' × ' + fmtSmartNum(vc) + ' = ' + fmtSmartNum(volV) + ' м³. Для фундамента или стяжки добавьте запас 5–10% на потери и неровности опалубки; точный объём уточняйте в проекте.', tools: ['math', 'repair', 'volume', 'concrete'] };
+          }
           return { reply: '**Объём: ' + fmtSmartNum(volV) + ' м³**\n\n' + fmtSmartNum(va) + ' × ' + fmtSmartNum(vb) + ' × ' + fmtSmartNum(vc) + ' = ' + fmtSmartNum(volV) + ' м³.', tools: ['math', 'geometry', 'volume'] };
         }
       }
@@ -16876,10 +16889,46 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         }
       }
     }
+    // Инфляция: будущая стоимость денег
+    if (/инфляц/i.test(s) && /(%|процент)/i.test(s) && /(сколько|будет|нужно|стоить|денег|сумма|через)/i.test(s)) {
+      var infPctM = s.match(/инфляц[а-яё]*\s*(?:в\s*)?(?:составля[а-яё]*\s*)?(\d+(?:[.,]\d+)?)\s*(?:%|процент[а-яё]*)/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(?:%|процент[а-яё]*)\s*(?:годов[а-яё]*\s*)?инфляц/i) || s.match(/(\d+(?:[.,]\d+)?)\s*(?:%|процент)/i);
+      var infAmtM = s.match(/(?:на|сумма|стоит|стоить|денег|нужно|вложен[а-яё]*)\D{0,18}(\d{4,}(?:[.,]\d+)?)/i) || s.match(/(\d{4,}(?:[.,]\d+)?)/);
+      var infYearsM = s.match(/(?:через|на|срок[а-яё]*)\s*(\d+(?:[.,]\d+)?)\s*(?:год[а-яё]*|лет)(?![а-яё])/i);
+      if (infPctM && infAmtM && infYearsM) {
+        var infPct = smartNum(infPctM[1]), infAmt = smartNum(infAmtM[1]), infYears = smartNum(infYearsM[1]);
+        if (isFinite(infPct) && isFinite(infAmt) && isFinite(infYears) && infAmt > 0 && infPct >= 0 && infPct < 100 && infYears > 0) {
+          var infFactor = Math.pow(1 + infPct / 100, infYears);
+          var infFuture = infAmt * infFactor, infReal = infAmt / infFactor;
+          return { reply: '**Чтобы сохранить покупательную способность ' + fmtSmartNum(infAmt) + ' ₽, через ' + fmtSmartNum(infYears) + ' г. понадобится ' + fmtSmartNum(Math.round(infFuture * 100) / 100) + ' ₽**\n\n' + fmtSmartNum(infAmt) + ' × (1 + ' + fmtSmartNum(infPct) + '/100)^' + fmtSmartNum(infYears) + ' = ' + fmtSmartNum(Math.round(infFuture * 100) / 100) + ' при инфляции ' + fmtSmartNum(infPct) + '% в год.\nОбратный счёт: ' + fmtSmartNum(infAmt) + ' ₽ через ' + fmtSmartNum(infYears) + ' г. будут стоить как ' + fmtSmartNum(Math.round(infReal * 100) / 100) + ' ₽ сегодня.', tools: ['math', 'finance', 'inflation'] };
+        }
+      }
+    }
+    // Доли развёрнутого/прямого/полного угла: «3/4 развёрнутого угла»
+    if (/угл[а-яё]*/i.test(s)) {
+      var angFrac = s.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)/);
+      if (angFrac) {
+        var an = smartNum(angFrac[1]), ad = smartNum(angFrac[2]);
+        var angBase = 0, angName = '';
+        if (/развернут|развёрнут/.test(s)) { angBase = 180; angName = 'развёрнутого угла'; }
+        else if (/полн(?:ый|ого|ом)|полного оборота/.test(s)) { angBase = 360; angName = 'полного круга'; }
+        else if (/прям(?:ой|ого|ом)/.test(s)) { angBase = 90; angName = 'прямого угла'; }
+        if (angBase && isFinite(an) && isFinite(ad) && ad > 0 && an > 0 && an <= ad) {
+          var angRes = angBase * an / ad;
+          return { reply: '**' + fmtSmartNum(an) + '/' + fmtSmartNum(ad) + ' ' + angName + ' = ' + fmtSmartNum(Math.round(angRes * 100) / 100) + '°**\n\n' + fmtSmartNum(angBase) + '° × ' + fmtSmartNum(an) + ' ÷ ' + fmtSmartNum(ad) + ' = ' + fmtSmartNum(Math.round(angRes * 100) / 100) + '°.', tools: ['math', 'geometry', 'angles'] };
+        }
+      }
+    }
+    // Правописание частых слов: «как пишется слово колледж»
+    var spellM = s.match(/(?:как\s+пишется|как\s+правильно\s+пишется|правописание)\s+(?:слово\s+|слова\s+)?([а-яё-]{3,})/i);
+    if (spellM) {
+      var spellMap = { 'колледж': 'колледж — с двумя «л»: ко-лле-дж (от англ. college)', 'терраса': 'терраса — с двумя «р»', 'аккуратно': 'аккуратно — с двумя «к»', 'комментарий': 'комментарий — с двумя «м»', 'суббота': 'суббота — с двумя «б»', 'территория': 'территория — с двумя «р»', 'миллион': 'миллион — с двумя «л»', 'одиннадцать': 'одиннадцать — с двумя «н»', 'деревянный': 'деревянный — с двумя «н»', 'стеклянный': 'стеклянный — с двумя «н» (исключение)', 'серебряный': 'серебряный — с одной «н»', 'юный': 'юный — с одной «н»', 'румяный': 'румяный — с одной «н»', 'ветреный': 'ветреный — с одной «н» (исключение; безветренный — с двумя)' };
+      var spellWord = spellMap[spellM[1].toLowerCase()];
+      if (spellWord) return { reply: '**Правильно: ' + spellWord + '.**\n\nПроверяйте такие слова по орфографическому словарю или запоминайте правило: удвоенные согласные в заимствованных словах сохраняются.', tools: ['russian', 'spelling', 'fact'] };
+    }
     // Вклады: простые и сложные проценты
-    if (/(вклад|депозит|годовых|процент[а-яё]*\s+годовых)/i.test(s) && /(сколько|какой|какая\s+сумма|что\s+будет|вырастет|доход|получ|накоп)/i.test(s) && /%|процент/i.test(s)) {
+    if (/(вклад|депозит|годовых|процент[а-яё]*\s+годовых)/i.test(s) && /(сколько|какой|какая\s+сумма|что\s+будет|вырастет|доход|получ|накоп|сложн|прост[оы]й\s+процент|итог)/i.test(s) && /%|процент/i.test(s)) {
       var depAmt = s.match(/(?:вклад|депозит|полож[а-яё]*|внес[а-яё]*|сумма|на\s+счет)\D{0,25}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d{4,}(?:[.,]\d+)?)/);
-      var depRateM = s.match(/под\s+(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(\d+(?:[.,]\d+)?)\s*%\s*годов/i);
+      var depRateM = s.match(/под\s+(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(\d+(?:[.,]\d+)?)\s*%\s*годов/i) || s.match(/под\s+(\d+(?:[.,]\d+)?)\s*процент/i) || s.match(/(\d+(?:[.,]\d+)?)\s*процент[а-яё]*\s*годов/i);
       var depYearsM = s.match(/(?:на|через|срок[а-яё]*)\s*(\d+(?:[.,]\d+)?)\s*(?:год[а-яё]*|лет)(?![а-яё])/i);
       if (depAmt && depRateM) {
         var depAmtV = smartNum(depAmt[1]), depRate = smartNum(depRateM[1]), depYears = depYearsM ? smartNum(depYearsM[1]) : 1;
@@ -17794,6 +17843,9 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       { id: 'lb', re: 'фунт[а-яё]*|pound[s]?|lb', factor: 0.45359237, label: 'фунт' }
     ]},
     { cat: 'volume', base: 'л', units: [
+      { id: 'cm3', re: 'см3|см³|кубическ[а-яё]*\\s+сантиметр[а-яё]*', factor: 0.001, label: 'см³' },
+      { id: 'dm3', re: 'дм3|дм³|кубическ[а-яё]*\\s+дециметр[а-яё]*', factor: 1, label: 'дм³' },
+      { id: 'm3', re: 'м3|м³|кубическ[а-яё]*\\s+метр[а-яё]*|кубометр[а-яё]*', factor: 1000, label: 'м³' },
       { id: 'ml', re: 'миллилитр[а-яё]*|мл', factor: 0.001, label: 'мл' },
       { id: 'l', re: 'литр[а-яё]*|л', factor: 1, label: 'л' },
       { id: 'gal_uk', re: 'английск[а-яё]*\\s+галлон[а-яё]*|галлон[а-яё]*\\s+англ[а-яё]*', factor: 4.54609, label: 'галлон (англ.)' },
@@ -17857,7 +17909,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   }
 
   var TEMP_CATS = [{ cat: 'temp', base: '°C', units: [
-    { id: 'C', re: 'градус[а-яё]*\\s+по\\s+цельси[а-яё]*|градус[а-яё]*\\s+цельси[а-яё]*|цельси[а-яё]*|°\\s*c|℃', factor: 1, label: '°C' },
+    { id: 'C', re: 'градус[а-яё]*\\s+по\\s+цельси[а-яё]*|градус[а-яё]*\\s+цельси[а-яё]*|цельси[а-яё]*|°\\s*c|℃|градус[а-яё]*', factor: 1, label: '°C' },
     { id: 'F', re: 'градус[а-яё]*\\s+по\\s+фаренгейт[а-яё]*|градус[а-яё]*\\s+фаренгейт[а-яё]*|фаренгейт[а-яё]*|°\\s*f|℉', factor: 1, label: '°F' },
     { id: 'K', re: 'кельвин[а-яё]*|°\\s*k', factor: 1, label: 'K' }
   ]}];
