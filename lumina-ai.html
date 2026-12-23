@@ -5680,7 +5680,7 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
     },
     {
       id: 'everyday_tech', title: 'Как работают повседневные технологии',
-      keys: ['телевизор', 'как работает телевизор', 'фотоаппарат', 'как работает фотоаппарат', 'штрихкод', 'банковская карта', 'gps', 'как работает gps', 'дрон', 'квадрокоптер', '3d печать', '3d принтер', '3д печать', '3д принтер', 'как работает смартфон', 'nfc'],
+      keys: ['телевизор', 'как работает телевизор', 'фотоаппарат', 'как работает фотоаппарат', 'штрихкод', 'банковская карта', 'дрон', 'квадрокоптер', '3d печать', '3d принтер', '3д печать', '3д принтер', 'как работает смартфон', 'nfc'],
       body: `**Телевизор** принимает радиосигнал или цифровой поток и показывает изображение на матрице из миллионов пикселей; современные ТВ — это экран с мини-компьютером.
 
 **Фотоаппарат** объективом собирает свет на матрицу (сенсор), которая превращает его в электрический сигнал; процессор формирует файл.
@@ -6148,6 +6148,34 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
 - **Извержение:** газы и давление выталкивают магму наружу; извержения бывают спокойными (лавовые потоки) и взрывными (пепел, обломки, пирокластические потоки).
 - **Опасности:** лавовые потоки, пепел, ядовитые газы, сход селей и цунами. Учёные наблюдают за вулканами сейсмостанциями и датчиками, но точный прогноз пока невозможен.
 - **Польза:** вулканические почвы очень плодородны, рядом с вулканами есть геотермальная энергия и ценные минералы. В России много действующих вулканов на Камчатке и Курильских островах.`
+    }
+  ]);
+})();
+</script>
+<script>// LUMINA — база знаний: мобильная связь 5G, спутниковая навигация GPS/ГЛОНАСС
+(function () {
+  'use strict';
+  if (!window.LuminaKnowledge || !window.LuminaKnowledge.add) return;
+  window.LuminaKnowledge.add([
+    {
+      id: 'mobile_5g', title: '5G: мобильная связь пятого поколения',
+      keys: ['5g', '5 г', '5g интернет', 'пятое поколение', 'мобильная связь 5g', '4g', 'lte', 'мобильный интернет', 'сотовая связь', 'поколения связи'],
+      body: `**5G** — пятое поколение мобильной связи: более высокая скорость передачи данных (в идеале до нескольких Гбит/с), малая задержка (единицы миллисекунд) и подключение большого числа устройств одновременно.
+
+- **Как работает:** территория покрывается небольшими сотами с базовыми станциями. Диапазоны бывают низкими и средними (шире покрытие) и высокими, включая mmWave (очень высокая скорость, но малая дальность и плохое прохождение через стены).
+- **Чем отличается от 4G LTE:** выше скорость и ниже задержка — это важно для видеосвязи, облачных игр, интернета вещей, беспилотников и умных городов. Для полного раскрытия нужны подходящие частоты и плотная сеть станций.
+- **Безопасность:** 5G использует неионизирующее радиоизлучение; научные обзоры при соблюдении санитарных норм не подтверждают вред для здоровья.
+- **В России:** сети 5G разворачиваются ограниченно, основная сеть — 4G/LTE.`
+    },
+    {
+      id: 'gps', title: 'GPS и ГЛОНАСС: как работает спутниковая навигация',
+      keys: ['gps', 'глонасс', 'спутниковая навигация', 'навигация', 'как работает gps', 'геолокация', 'определение местоположения', 'beidou', 'galileo'],
+      body: `**GPS** (США) и **ГЛОНАСС** (Россия) — спутниковые системы навигации. Спутники летают на высоте около 20 000 км и непрерывно передают сигнал с точным временем и своими координатами.
+
+- **Как определяется положение:** приёмник в телефоне ловит сигналы минимум четырёх спутников, измеряет задержку сигнала (она зависит от расстояния) и вычисляет широту, долготу, высоту и точное время.
+- **Точность:** у обычного GPS в смартфоне — примерно 3–10 метров; двухчастотный GPS и ГЛОНАСС, а также A-GPS (подсказка через интернет) ускоряют поиск и повышают точность.
+- **Почему не работает в помещении:** сигнал слабый и плохо проходит через бетон и металл; помогают Wi-Fi-сети и вышки сотовой связи.
+- **Применение:** навигаторы, карты, геотегирование фото, синхронизация времени, дроны, доставка и спасательные службы.`
     }
   ]);
 })();
@@ -15512,7 +15540,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       types: /(виды|типы|бывают|делятся|классифик|разновидност|категории|группы)/i,
       why: /(потому|поэтому|причин|так как|из-за|ведет|ведёт|связан|зависит|обусловлен|влияет|влиян|дает|даёт|помогает|образуются|образуется|выпадают|возникает|получается|в результате|следовательно|испаря|конденсир|охлажд|поднима|укрупня)/i,
       effect: /(влия|сказыва|отража|воздейств|последств|привод|ведет|ведёт|доход|зарплат|цен|ставк|спрос|предложен|инвестиц|сбереж|долг|рынок|экономик|бюджет|налог|работ|занят|кредит|экспорт|импорт|процент|обесцен)/i,
-      how: /(работает|устроен|механизм|принцип|этап|сначала|затем|потом|происходит|использует|состоит|подключается|переводит|устанавливает|отправляет|отвечает|маршрутизирует|выполняет)/i,
+      how: /(работает|устроен|механизм|принцип|этап|сначала|затем|потом|происходит|использует|состоит|подключается|переводит|устанавливает|отправляет|отвечает|маршрутизирует|выполняет|определя|вычисля|измеря|ловит|принимает|находит|передает|передаёт|получает|включает)/i,
       number: /(\d|цена|стоимость|руб|доллар|процент|срок|время|минут|час|год|сколько)/i
     };
     var re = patterns[aspect];
@@ -15683,9 +15711,66 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
       '\n\n' + fmtClock(h, m) + ' ' + opText + ' ' + dh + ':' + (dmin < 10 ? '0' : '') + dmin + ' = ' + fmtClock(nh, nm) + '.';
     return { reply: reply, tools: ['math', 'time'] };
   }
+  function tryAgeTool(raw, t) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!/(сколько\s+(?:мне\s+|ему\s+|ей\s+|человеку\s+)?лет|возраст|родил[а-яё]*|родивш[а-яё]*|день\s+рождения|дата\s+рождения|года?\s+рождения)/i.test(s)) return null;
+    if (!/(родил|родивш|рождения|лет(?![а-яё])|возраст)/i.test(s)) return null;
+    var now = new Date();
+    var monthsRu = { 'январ': 0, 'феврал': 1, 'март': 2, 'апрел': 3, 'мая': 4, 'май': 4, 'июн': 5, 'июл': 6, 'август': 7, 'сентябр': 8, 'октябр': 9, 'ноябр': 10, 'декабр': 11 };
+    var bYear = null, bMonth = null, bDay = null;
+    var dm = s.match(/(\d{1,2})\s+([а-яё]+)\s+(\d{4})/i);
+    if (dm) {
+      var mn = dm[2].toLowerCase().replace(/ё/g, 'е');
+      for (var mk in monthsRu) { if (mn.indexOf(mk) === 0) { bMonth = monthsRu[mk]; break; } }
+      if (bMonth !== null) { bDay = parseInt(dm[1], 10); bYear = parseInt(dm[3], 10); }
+    }
+    if (bYear === null) {
+      var nm = s.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+      if (nm) { bDay = parseInt(nm[1], 10); bMonth = parseInt(nm[2], 10) - 1; bYear = parseInt(nm[3], 10); }
+    }
+    if (bYear === null) {
+      var im = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (im) { bYear = parseInt(im[1], 10); bMonth = parseInt(im[2], 10) - 1; bDay = parseInt(im[3], 10); }
+    }
+    if (bYear === null) {
+      var ym = s.match(/(?:в|года?|родил[а-яё]*\s+в)?\s*(\d{4})\s*(?:год[а-яё]*|г\.?)(?!\d)/i) || s.match(/(?:19|20)\d{2}/);
+      if (ym) bYear = parseInt((ym[1] || ym[0]), 10);
+    }
+    if (bYear === null || bYear < 1900 || bYear > now.getFullYear()) return null;
+    if (bMonth !== null && bDay !== null && bMonth >= 0 && bMonth <= 11 && bDay >= 1 && bDay <= 31) {
+      var bd = new Date(bYear, bMonth, bDay);
+      if (bd.getMonth() !== bMonth || bd.getDate() !== bDay) { bMonth = null; bDay = null; }
+    }
+    if (bMonth !== null && bDay !== null) {
+      var age = now.getFullYear() - bYear;
+      var had = now.getMonth() > bMonth || (now.getMonth() === bMonth && now.getDate() >= bDay);
+      if (!had) age--;
+      var monthNames = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+      return { reply: '**Возраст: ' + age + ' лет**\n\nДата рождения: ' + bDay + ' ' + monthNames[bMonth] + ' ' + bYear + ' года. День рождения в ' + now.getFullYear() + ' году ' + (had ? 'уже прошёл' : 'ещё впереди') + '.', tools: ['chat', 'age'] };
+    }
+    var ageNow = now.getFullYear() - bYear;
+    return { reply: '**В ' + now.getFullYear() + ' году вам исполняется ' + ageNow + ' лет**\n\nЕсли день рождения в этом году уже был — вам ' + ageNow + ', если ещё впереди — ' + (ageNow - 1) + '. Укажите точную дату рождения (например, «15 марта ' + bYear + '»), и я посчитаю точный возраст.', tools: ['chat', 'age'] };
+  }
+
   function tryQuickFactsTool(raw, t) {
     var s = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!s || s.length > 180) return null;
+    var tblM = s.match(/таблиц[а-яё]*\s+умножения(?:\s+на\s+(\d{1,2}))?/i);
+    if (tblM) {
+      var tn = tblM[1] ? parseInt(tblM[1], 10) : null;
+      if (tn && tn >= 1 && tn <= 20) {
+        var rows = [];
+        for (var ti = 1; ti <= 10; ti++) rows.push(tn + ' × ' + ti + ' = ' + (tn * ti));
+        return { reply: '**Таблица умножения на ' + tn + '**\n\n' + rows.join('\n'), tools: ['math', 'table'] };
+      }
+      var grid = [];
+      for (var gr = 1; gr <= 9; gr++) {
+        var line = [];
+        for (var gc = 2; gc <= 9; gc++) line.push(gr + '×' + gc + '=' + (gr * gc));
+        grid.push(line.join('  '));
+      }
+      return { reply: '**Таблица умножения (от 2 до 9)**\n\n' + grid.join('\n'), tools: ['math', 'table'] };
+    }
     if (/(самая\s+длинная\s+река|какая\s+река\s+самая\s+длинная|самые\s+длинные\s+реки)/i.test(s)) {
       return { reply: '**Самая длинная река мира — Нил** (около 6650 км).\n\nАмазонка почти не уступает по длине (около 6400–7000 км; по некоторым измерениям считается длиннее) и при этом самая полноводная река планеты. Длина зависит от того, где считать исток.', tools: ['knowledge', 'geography', 'fact'] };
     }
@@ -15853,13 +15938,29 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     }
     // Стоимость нескольких единиц: «сколько стоят 3 кг, если 1 кг 250 рублей»
     if (/(сколько|стоимост|стоят|стоит|обойд|заплат)/i.test(s)) {
-      var qm = s.match(/(\d+(?:[.,]\d+)?)\s*(кг|килограмм[а-яё]*|шт[а-яё]*|штук[а-яё]*|литр[а-яё]*|л(?![а-яёa-z])|метр[а-яё]*|м(?![а-яёa-z])|упаков[а-яё]*|пачк[а-яё]*|бутыл[а-яё]*)/i);
-      var pm = s.match(/(\d+(?:[.,]\d+)?)\s*(?:руб[а-яё]*|₽|р\.?|доллар[а-яё]*|евро)/i);
+      var qm = s.match(/(\d+(?:[.,]\d+)?)\s*(кг|килограмм[а-яё]*|шт[а-яё]*|штук[а-яё]*|литр[а-яё]*|л(?![а-яёa-z])|метр[а-яё]*|м(?![а-яёa-z])|упаков[а-яё]*|пачк[а-яё]*|бутыл[а-яё]*|билет[а-яё]*|тетрад[а-яё]*|книг[а-яё]*|ручк[а-яё]*|карандаш[а-яё]*|коробк[а-яё]*|пакет[а-яё]*|банк[а-яё]*|буханк[а-яё]*|яблок[а-яё]*|апельсин[а-яё]*|пирож[а-яё]*|конфет[а-яё]*)/i);
+      var pm = s.match(/(\d+(?:[.,]\d+)?)\s*(?:руб[а-яё]*|₽|р\.?|доллар[а-яё]*|евро)/i) || s.match(/(?:^|\s)по\s*(\d+(?:[.,]\d+)?)/i);
       if (qm && pm && /(если|по|при|за\s+1|1\s*(?:кг|шт|л))/i.test(s)) {
         var qty = smartNum(qm[1]), price = smartNum(pm[1]);
         if (isFinite(qty) && isFinite(price) && qty > 0 && price > 0) {
           var total = qty * price;
           return { reply: '**Стоимость: ' + fmtSmartNum(total) + '**\n\n' + fmtSmartNum(qty) + ' × ' + fmtSmartNum(price) + ' = ' + fmtSmartNum(total) + '.', tools: ['math', 'price'] };
+        }
+      }
+    }
+    // Вклады: простые и сложные проценты
+    if (/(вклад|депозит|годовых|процент[а-яё]*\s+годовых)/i.test(s) && /(сколько|какой|какая\s+сумма|что\s+будет|вырастет|доход|получ|накоп)/i.test(s) && /%|процент/i.test(s)) {
+      var depAmt = s.match(/(?:вклад|депозит|полож[а-яё]*|внес[а-яё]*|сумма|на\s+счет)\D{0,25}(\d+(?:[.,]\d+)?)/i) || s.match(/(\d{4,}(?:[.,]\d+)?)/);
+      var depRateM = s.match(/под\s+(\d+(?:[.,]\d+)?)\s*%/) || s.match(/(\d+(?:[.,]\d+)?)\s*%\s*годов/i);
+      var depYearsM = s.match(/(?:на|через|срок[а-яё]*)\s*(\d+(?:[.,]\d+)?)\s*(?:год[а-яё]*|лет)(?![а-яё])/i);
+      if (depAmt && depRateM) {
+        var depAmtV = smartNum(depAmt[1]), depRate = smartNum(depRateM[1]), depYears = depYearsM ? smartNum(depYearsM[1]) : 1;
+        if (isFinite(depAmtV) && isFinite(depRate) && isFinite(depYears) && depAmtV > 0 && depRate >= 0 && depYears > 0) {
+          var depSimple = depAmtV * (1 + depRate / 100 * depYears);
+          var depComp = depAmtV * Math.pow(1 + depRate / 100, depYears);
+          var depIncome = depComp - depAmtV;
+          var depReply = '**Через ' + fmtSmartNum(depYears) + ' г. на вкладе будет ' + fmtSmartNum(Math.round(depComp * 100) / 100) + '**\n\nСложный процент: ' + fmtSmartNum(depAmtV) + ' × (1 + ' + fmtSmartNum(depRate) + '/100)^' + fmtSmartNum(depYears) + ' = ' + fmtSmartNum(Math.round(depComp * 100) / 100) + ' (доход ' + fmtSmartNum(Math.round(depIncome * 100) / 100) + ').\nПри простом проценте: ' + fmtSmartNum(depAmtV) + ' + ' + fmtSmartNum(depRate) + '% × ' + fmtSmartNum(depYears) + ' = ' + fmtSmartNum(Math.round(depSimple * 100) / 100) + '.';
+          return { reply: depReply, tools: ['math', 'finance', 'interest'] };
         }
       }
     }
@@ -17820,8 +17921,40 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     return out.join(' · ');
   }
 
+  function intToRoman(num) {
+    var table = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    var out = '';
+    for (var i = 0; i < table.length; i++) { while (num >= table[i][0]) { out += table[i][1]; num -= table[i][0]; } }
+    return out;
+  }
+  function romanToInt(str) {
+    var r = String(str || '').toUpperCase();
+    if (!/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(r) || !r) return 0;
+    var vals = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+    var total = 0;
+    for (var i = 0; i < r.length; i++) {
+      var v = vals[r[i]], next = vals[r[i + 1]] || 0;
+      if (v < next) total -= v; else total += v;
+    }
+    return total;
+  }
   function tryNumberTool(raw, t) {
     var s = raw.toLowerCase().replace(/ё/g, 'е').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    // римские цифры
+    var rr0 = raw.match(/(?:^|[^A-Za-z])([IVXLCDMivxlcdm]{2,15})(?![A-Za-z])/);
+    if (/римск/i.test(s) || (rr0 && /(переведи|перевести|переведите|конвертируй|перевод)/i.test(s) && /(число|цифр|обычн|арабск)/i.test(s))) {
+      var rn = raw.match(/(?:^|[^0-9A-Za-z])(\d{1,4})(?![0-9A-Za-z])/);
+      if (rn) {
+        var rnum = parseInt(rn[1], 10);
+        if (rnum >= 1 && rnum <= 3999) return '**' + rnum + ' = ' + intToRoman(rnum) + '**\n\nЗапись римскими цифрами (I=1, V=5, X=10, L=50, C=100, D=500, M=1000).';
+      }
+      var rr = raw.match(/(?:^|[^A-Za-z])([IVXLCDMivxlcdm]{1,15})(?![A-Za-z])/);
+      if (rr) {
+        var rval = romanToInt(rr[1]);
+        if (rval > 0) return '**' + rr[1].toUpperCase() + ' = ' + rval + '**\n\nРимская запись переведена в обычное число.';
+        return 'Запись «' + rr[1].toUpperCase() + '» не является корректным римским числом. Примеры: 2026 = MMXXVI, 49 = XLIX.';
+      }
+    }
     // системы счисления
     if (/(переведи|перевести|переведите|конвертируй|перевод)\s+(?:число\s+|числа\s+)?|в\s+(двоичн|восьмеричн|шестнадцатеричн|десятичн)|из\s+(двоичн|восьмеричн|шестнадцатеричн|десятичн)|систем[аы] счисления|двоичн|шестнадцатеричн|восьмеричн/.test(s) && /[0-9a-f]/i.test(s)) {
       var baseMap = { 'двоичн': 2, 'восьмеричн': 8, 'десятичн': 10, 'шестнадцатеричн': 16 };
@@ -17917,6 +18050,24 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
           }
           var pf = factorNum(n);
           return '**' + n + ' = ' + factorExpr(pf) + '**\n\nРазложение на простые множители' + (pf.length === 1 ? ' (число простое).' : '.');
+        }
+      }
+    }
+    // делители числа
+    if (/(сколько\s+делител|найди\s+делител|все\s+делител|число\s+делителей|делители\s+числа)/.test(s)) {
+      var dnM = s.match(/\b(\d{1,10})\b/);
+      if (dnM) {
+        var dnum = parseInt(dnM[1], 10);
+        if (dnum > 0 && dnum <= 1e9) {
+          var divs = [];
+          for (var di = 1; di * di <= dnum; di++) {
+            if (dnum % di === 0) { divs.push(di); if (di * di !== dnum) divs.push(dnum / di); }
+          }
+          divs.sort(function (a, b) { return a - b; });
+          var dcnt = divs.length;
+          var dword = dcnt % 10 === 1 && dcnt % 100 !== 11 ? 'делитель' : (dcnt % 10 >= 2 && dcnt % 10 <= 4 && (dcnt % 100 < 12 || dcnt % 100 > 14) ? 'делителя' : 'делителей');
+          var shownDivs = divs.slice(0, 60).join(', ') + (divs.length > 60 ? ', …' : '');
+          return '**У числа ' + dnum + ' — ' + dcnt + ' ' + dword + '**\n\nДелители: ' + shownDivs + '.';
         }
       }
     }
@@ -18092,6 +18243,8 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (r) return { text: voice(modelId, 'math', r.reply), tools: r.tools || ['math', 'time'] };
     r = tryQuickFactsTool(raw, t);
     if (r) return { text: voice(modelId, 'knowledge', r.reply), tools: r.tools || ['knowledge', 'fact'] };
+    r = tryAgeTool(raw, t);
+    if (r) return { text: voice(modelId, 'knowledge', r.reply), tools: r.tools || ['chat', 'age'] };
     r = tryDateTool(raw, t);
     if (r) return { text: voice(modelId, 'knowledge', r), tools: ['chat', 'date'] };
     r = tryGeometryTool(raw, t);
@@ -18435,13 +18588,32 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (/^(а\s+)?(кто|назови(те)?)\s+(сейчас\s+)?президент(ом)?\s+(рф|россии|российской федерации)|^кто\s+президент\s+(рф|россии|российской федерации)/.test(t)) {
       return { text: 'Президент Российской Федерации — **Владимир Владимирович Путин**. Он вступил в должность 7 мая 2024 года по итогам выборов и занимает этот пост до 2030 года. Президент является главой государства; его полномочия и порядок избрания определены Конституцией РФ.', tools: ['knowledge', 'state'] };
     }
-    if (/(который (сейчас )?час|сколько (сейчас )?времени|какое (сегодня )?(число|сегодняшнее число)|какая (сегодня )?дата|какой сегодня день|сегодняшняя дата)/.test(t)) {
+    if (/(который (сейчас )?час|сколько (сейчас )?времени|какое (сегодня )?(число|сегодняшнее число)|какая (сегодня )?дата|какой (сегодня |сейчас )?(день|день недели|месяц|год)|какое (сейчас |сегодня )?время года|сегодняшняя дата)/.test(t)) {
       var now = new Date();
       var dstr = '', tstr = '';
       try {
         dstr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         tstr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       } catch (e) { dstr = String(now); tstr = ''; }
+      var yearNow = now.getFullYear();
+      if (/(?:^|\s)год(?:\s|$|[?!.])/.test(t) && !/(?:^|\s)день(?:\s|$)/.test(t)) {
+        return { text: 'Сейчас **' + yearNow + ' год**. По времени вашего устройства сегодня ' + dstr, tools: ['chat', 'clock'] };
+      }
+      if (/(?:^|\s)месяц(?:\s|$|[?!.])/.test(t)) {
+        var monthNow = '';
+        try { monthNow = now.toLocaleDateString('ru-RU', { month: 'long' }); } catch (e) { monthNow = ''; }
+        return { text: 'Сейчас **' + monthNow + ' ' + yearNow + ' года**. Сегодня ' + dstr, tools: ['chat', 'clock'] };
+      }
+      if (/время года/.test(t)) {
+        var mo = now.getMonth();
+        var season = mo <= 1 || mo === 11 ? 'зима' : mo <= 4 ? 'весна' : mo <= 7 ? 'лето' : 'осень';
+        return { text: 'Сейчас **' + season + '** (' + yearNow + ' год). Сегодня ' + dstr, tools: ['chat', 'clock'] };
+      }
+      if (/день недели/.test(t)) {
+        var wdNow = '';
+        try { wdNow = now.toLocaleDateString('ru-RU', { weekday: 'long' }); } catch (e) { wdNow = ''; }
+        return { text: 'Сегодня **' + wdNow + '**, ' + dstr, tools: ['chat', 'clock'] };
+      }
       return { text: 'По времени вашего устройства сейчас **' + tstr + '**, дата — **' + dstr + '**. Я офлайн-программа и беру время из системы компьютера.', tools: ['chat', 'clock'] };
     }
     if (/(какая (сейчас|сегодня) погода|погода (сейчас|сегодня|на завтра)|прогноз погоды|погода в\s+[а-яёa-z-]+|будет ли дождь|будет ли снег|сколько градусов на улице|температура на улице)/.test(t)) {
