@@ -1132,7 +1132,7 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
             <div class="settings-col">
               <section class="panel setting-card">
                 <h3>Модель и движок</h3>
-                <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите онлайн-LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ) — они один раз скачиваются с Hugging Face и сохраняются в кэше браузера. На компьютере также доступна Ollama.</p>
+                <p class="setting-desc">По умолчанию работает встроенный офлайн-движок LUMINA. Для свободного диалога на любые темы подключите онлайн-LLM: пять моделей Qwen2.5 — 14B, Coder 7B, 7B, 3B и 1.5B (всего ≈27,9 ГБ) — они один раз скачиваются с Hugging Face и сохраняются в кэше браузера. На компьютере также доступна Ollama. А новая ИИ — <strong>DeepSeek</strong> — подключается через бесплатный OpenAI-совместимый мост <a href="https://github.com/vetmolol/DeepSeek-Api-Free" target="_blank" rel="noopener">DeepSeek-Api-Free</a>.</p>
                 <label class="radio-card"><input type="radio" name="provider" value="builtin" checked><span class="rc-body"><strong>Встроенный офлайн-движок</strong><small>Код, изображения, база знаний, математика. Ноль сетевых запросов.</small></span></label>
                 <label class="radio-card"><input type="radio" name="provider" value="cloud"><span class="rc-body"><strong>Онлайн-LLM · все 5 моделей Qwen2.5 (≈27,9 ГБ) в браузере</strong><small>Пять моделей Qwen2.5 14B / Coder 7B / 7B / 3B / 1.5B (всего 27,84 ГБ) загружаются с Hugging Face по требованию. Один раз выбранная модель сохраняется в постоянный кэш браузера (Cache Storage) и при следующих заходах загружается за 1–3 секунды, без повторного скачивания и без интернета. По умолчанию на всех устройствах выбрана самая быстрая Qwen2.5 0.5B Q2_K — 0,34 ГБ (15–60 секунд) и 1.5B Q4_K_M — 0,99 ГБ (≈1–2 минуты); 3B Q2_K — 1,27 ГБ и 3B Q5_K_M — 2,2 ГБ. На любом устройстве можно выбрать любую из моделей, включая 7B, Coder 7B и 14B (их скачивание дольше — 6–12 ГБ, а для работы нужно 8–16 ГБ ОЗУ: на устройстве с небольшим объёмом ОЗУ может не хватить памяти).</small></span></label>
                 <div class="ollama-box" id="wllama-box" hidden>
@@ -1163,6 +1163,22 @@ html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-dura
                   <label class="field-label" for="ollama-model">Модель</label>
                   <select class="input" id="ollama-model"><option value="">— сначала проверьте соединение —</option></select>
                   <p class="hint">Запустите Ollama и один раз загрузите модель: <code>ollama pull llama3.2</code>. Если LUMINA открыта как локальный файл и браузер блокирует запрос, разрешите источник: <code>OLLAMA_ORIGINS=*</code>.</p>
+                </div>
+                <label class="radio-card"><input type="radio" name="provider" value="deepseek"><span class="rc-body"><strong>DeepSeek · новая ИИ через бесплатный API-мост</strong><small>OpenAI-совместимый мост DeepSeek-Api-Free поверх chat.deepseek.com: режимы deepseek-chat, deepseek-think (DeepThink), deepseek-search (веб-поиск) и deepseek-think-search.</small></span></label>
+                <div class="ollama-box" id="deepseek-box" hidden>
+                  <label class="field-label" for="deepseek-url">Адрес API моста</label>
+                  <input class="input" id="deepseek-url" type="url" value="http://localhost:8000/v1" spellcheck="false" placeholder="http://localhost:8000/v1">
+                  <label class="field-label" for="deepseek-key">API-ключ (если задан API_KEY в .env моста)</label>
+                  <input class="input" id="deepseek-key" type="password" value="" spellcheck="false" autocomplete="off" placeholder="необязательно">
+                  <div class="row-inline"><button type="button" class="btn-ghost btn-sm" id="deepseek-check">Проверить соединение</button><span class="ollama-status" id="deepseek-status">Не проверено</span></div>
+                  <label class="field-label" for="deepseek-model">Модель / режим DeepSeek</label>
+                  <select class="input" id="deepseek-model">
+                    <option value="deepseek-chat">deepseek-chat — обычный чат</option>
+                    <option value="deepseek-think">deepseek-think — DeepThink (рассуждения)</option>
+                    <option value="deepseek-search">deepseek-search — веб-поиск</option>
+                    <option value="deepseek-think-search">deepseek-think-search — DeepThink + поиск</option>
+                  </select>
+                  <p class="hint">Новая ИИ — <strong>DeepSeek</strong>. Запустите бесплатный мост <a href="https://github.com/vetmolol/DeepSeek-Api-Free" target="_blank" rel="noopener">vetmolol/DeepSeek-Api-Free</a> (<code>start.bat</code> или <code>./start.sh</code>), при первом запуске войдите в свой аккаунт chat.deepseek.com. По умолчанию мост слушает <code>http://127.0.0.1:8000</code>. В <code>.env</code> моста укажите <code>ALLOWED_ORIGINS=https://4987324982.github.io</code> (или <code>*</code>) и при необходимости <code>API_KEY</code>. LUMINA не получает ваш пароль DeepSeek — запросы идут через ваш локальный мост.</p>
                 </div>
               </section>
               <section class="panel setting-card">
@@ -7250,6 +7266,17 @@ XX век: **Михаил Булгаков** («Мастер и Маргарит
 - **Кампус:** главное здание на Воробьёвых горах (построено в 1949–1953 годах) — одно из высотных зданий Москвы; в нём находятся учебные аудитории, музей и общежития; рядом — Ботанический сад.
 - **Поступление:** в основном по результатам ЕГЭ, также действуют олимпиады для школьников, вступительные испытания для отдельных категорий и программы магистратуры; на некоторые направления есть дополнительные испытания (например, ДВИ по математике или обществознанию).
 - **Обучение и наука:** университет ведёт фундаментальные и прикладные исследования, имеет научные лаборатории, обсерваторию, ботанический сад и научную библиотеку; выпускники работают в науке, образовании, ИТ и бизнесе.`
+    },
+    {
+      id: 'deepseek_bridge', title: 'DeepSeek — новая ИИ в LUMINA: бесплатный API через DeepSeek-Api-Free',
+      keys: ['deepseek', 'дипсик', 'deep seek', 'deepseek api', 'deepseek api free', 'новая ии deepseek', 'новая ии - deepseek', 'как подключить deepseek', 'deepseek-chat', 'deepseek-think', 'deepseek-search', 'deepseek-think-search'],
+      body: `**DeepSeek — новая ИИ в LUMINA.** Её можно подключить бесплатно через открытый проект [vetmolol/DeepSeek-Api-Free](https://github.com/vetmolol/DeepSeek-Api-Free) — **DeepSeek Chat UI Bridge**: микросервис-обёртку над веб-интерфейсом chat.deepseek.com с OpenAI-совместимым API.
+
+- **Режимы DeepSeek:** \`deepseek-chat\` — обычный чат; \`deepseek-think\` — DeepThink с цепочкой рассуждений; \`deepseek-search\` — веб-поиск; \`deepseek-think-search\` — DeepThink и поиск одновременно. В LUMINA они выбираются в Настройках → «Модель и движок» → «DeepSeek · новая ИИ через бесплатный API-мост».
+- **Что умеет мост:** эндпоинт \`POST /v1/chat/completions\` (потоковый и обычный ответ), \`GET /v1/models\`, \`reasoning_content\`, \`conversation_id\`, история и переключение чатов, системный промпт, веб-цитаты, \`/healthz\`, встроенный веб-чат \`/ui\`.
+- **Как запустить:** установите Python, скачайте репозиторий и запустите \`start.bat\` (Windows) или \`./start.sh\` (Linux/macOS). Для первого входа выберите видимое окно браузера и войдите в свой аккаунт chat.deepseek.com; дальше мост работает в фоне (\`HEADLESS=true\`), а сессия сохраняется в \`data/sessions.sqlite3\`. По умолчанию сервер доступен на \`http://127.0.0.1:8000\`, проверка — \`/healthz\`.
+- **Как подключить в LUMINA:** в настройках моста \`.env\` разрешите источник \`ALLOWED_ORIGINS=https://4987324982.github.io\` (или \`*\` для локальной проверки), при желании задайте \`API_KEY\`. В LUMINA укажите адрес \`http://localhost:8000/v1\` (или \`http://127.0.0.1:8000/v1\`), ключ \`API_KEY\` и нажмите «Проверить соединение», затем выберите режим DeepSeek.
+- **Важно:** это неофициальный мост, который управляет вашим браузерным аккаунтом DeepSeek; он требует интернет, может ломаться при изменении интерфейса chat.deepseek.com и рассчитан на личное использование. Не открывайте мост в публичный доступ без \`API_KEY\` и ограничения источников, соблюдайте правила DeepSeek. LUMINA не получает ваш пароль — вход выполняется в браузере моста, а запросы идут через ваш локальный сервер.`
     },
     {
       id: 'fire', title: 'Огонь: что это, как горит и почему опасен',
@@ -21639,7 +21666,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
   function defaultState() {
     return {
       chats: [], activeChatId: null, model: 'astra', view: 'chat',
-      settings: { motion: true, modelAccent: true, provider: 'builtin', ollamaUrl: 'http://localhost:11434', ollamaModel: '', llmModel: '', fastDefault: false, llmOptIn: false },
+      settings: { motion: true, modelAccent: true, provider: 'builtin', ollamaUrl: 'http://localhost:11434', ollamaModel: '', deepseekUrl: 'http://localhost:8000/v1', deepseekKey: '', deepseekModel: 'deepseek-chat', llmModel: '', fastDefault: false, llmOptIn: false },
       code: { lang: 'python', task: '', code: '', filename: 'main.py', langName: 'Python' }
     };
   }
@@ -22279,6 +22306,114 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     });
   }
 
+  var DEEPSEEK_MODELS = {
+    'deepseek-chat': 'DeepSeek Chat — обычный чат',
+    'deepseek-think': 'DeepSeek DeepThink — рассуждения',
+    'deepseek-search': 'DeepSeek Web-Search — веб-поиск',
+    'deepseek-think-search': 'DeepSeek DeepThink + Web-Search'
+  };
+  function deepSeekBaseUrl() {
+    var u = String(state.settings.deepseekUrl || 'http://localhost:8000/v1').trim().replace(/\/+$/, '');
+    if (!/\/v1$/i.test(u)) u += '/v1';
+    return u;
+  }
+  function deepSeekHeaders(extra) {
+    var h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    var key = String(state.settings.deepseekKey || '').trim();
+    if (key) h['Authorization'] = 'Bearer ' + key;
+    return h;
+  }
+  function setDeepSeekStatus(text, cls) {
+    var el = $('#deepseek-status');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'ollama-status' + (cls ? ' ' + cls : '');
+  }
+  function ensureDeepSeekOption(sel, id) {
+    if (!sel || !id) return;
+    if (!$$('option', sel).some(function (o) { return o.value === id; })) {
+      var opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = DEEPSEEK_MODELS[id] ? (id + ' — ' + DEEPSEEK_MODELS[id]) : id;
+      sel.appendChild(opt);
+    }
+  }
+  async function checkDeepSeek() {
+    var url = deepSeekBaseUrl();
+    state.settings.deepseekUrl = url;
+    saveState();
+    setDeepSeekStatus('Проверяю…', '');
+    var btn = $('#deepseek-check'); if (btn) btn.disabled = true;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 6000);
+    try {
+      var res = await fetch(url + '/models', { method: 'GET', headers: deepSeekHeaders(), cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      var models = ((data && data.data) || []).map(function (m) { return m && (m.id || m.name); }).filter(Boolean);
+      var known = Object.keys(DEEPSEEK_MODELS);
+      var all = known.concat(models.filter(function (m) { return known.indexOf(m) === -1; }));
+      var sel = $('#deepseek-model');
+      if (sel && all.length) {
+        sel.innerHTML = all.map(function (id) { return '<option value="' + esc(id) + '">' + esc(DEEPSEEK_MODELS[id] ? (id + ' — ' + DEEPSEEK_MODELS[id]) : id) + '</option>'; }).join('');
+        var chosen = state.settings.deepseekModel && all.indexOf(state.settings.deepseekModel) !== -1 ? state.settings.deepseekModel : all[0];
+        sel.value = chosen;
+        state.settings.deepseekModel = chosen;
+        saveState();
+      }
+      setDeepSeekStatus('Подключено · новая ИИ DeepSeek · режимов: ' + all.length, 'ok');
+      toast('DeepSeek подключена: доступно режимов ' + all.length, 'ok');
+    } catch (err) {
+      clearTimeout(timer);
+      setDeepSeekStatus('Нет соединения. Запустите DeepSeek-Api-Free (start.bat) и проверьте адрес моста.', 'err');
+    }
+    if (btn) btn.disabled = false;
+  }
+  function askDeepSeek(chat) {
+    var base = deepSeekBaseUrl();
+    var dsModel = String(state.settings.deepseekModel || 'deepseek-chat').trim() || 'deepseek-chat';
+    var m = E.MODELS[state.model] || E.MODELS.astra;
+    var lastUser = '', prevUserD = '';
+    for (var qi = chat.messages.length - 1; qi >= 0; qi--) {
+      if (chat.messages[qi].role === 'user' && chat.messages[qi].text) {
+        if (!lastUser) lastUser = chat.messages[qi].text;
+        else { prevUserD = chat.messages[qi].text; break; }
+      }
+    }
+    var kbQueryD = (prevUserD && E.isFollowUpText && E.isFollowUpText(lastUser)) ? (prevUserD + ' ' + lastUser) : lastUser;
+    var dsSys = 'Ты — DeepSeek, новая ИИ-модель, подключённая в LUMINA через бесплатный OpenAI-совместимый мост DeepSeek-Api-Free (режим ' + dsModel + '). Отвечай на языке пользователя, по делу и без выдуманных фактов. Если спрашивают, кто ты, отвечай, что ты DeepSeek — новая ИИ, работающая в LUMINA через API-мост. Продолжай текущий диалог и учитывай предыдущие сообщения.' + kbContextFor(kbQueryD, 3000);
+    var msgs = [{ role: 'system', content: dsSys }];
+    chat.messages.slice(0, -1).filter(function (x) { return x.text && (x.role === 'user' || x.role === 'assistant') && !x.pending; }).slice(-12).forEach(function (x) {
+      msgs.push({ role: x.role, content: x.text });
+    });
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 180000);
+    return fetch(base + '/chat/completions', {
+      method: 'POST', headers: deepSeekHeaders(), body: JSON.stringify({ model: dsModel, messages: msgs, stream: false }), signal: ctrl.signal
+    }).then(function (r) {
+      clearTimeout(timer);
+      return r.json().catch(function () { return null; }).then(function (data) {
+        if (!r.ok) {
+          var em = data && data.error && (data.error.message || data.error.type);
+          throw new Error(em || ('HTTP ' + r.status));
+        }
+        return data;
+      });
+    }).then(function (data) {
+      if (data && data.error) throw new Error((data.error && data.error.message) || 'ошибка DeepSeek');
+      var choice = data && data.choices && data.choices[0];
+      var msgObj = choice && (choice.message || choice.delta);
+      var content = msgObj && (msgObj.content || msgObj.reasoning_content);
+      if (Array.isArray(content)) content = content.map(function (p) { return p && (p.text || p.content || ''); }).join('');
+      if (!content) throw new Error('пустой ответ DeepSeek');
+      return { text: String(content).trim(), tools: ['deepseek', dsModel] };
+    }, function (err) {
+      clearTimeout(timer);
+      throw new Error(err && err.name === 'AbortError' ? 'таймаут' : (err && err.message) || 'сеть недоступна');
+    });
+  }
   var LLM_MODELS = {
     '14b': { id: '14b', label: 'Qwen2.5 14B Q6_K', file: 'qwen2.5-14b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-14B-Instruct-GGUF/resolve/main/Qwen2.5-14B-Instruct-Q6_K.gguf', bytes: 12124684416, mb: 12125, n_ctx: 4096, n_threads: 8, max_tokens: 512, threadsCap: 8, temp: 0.4, mem: '≈14–16 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-14B-Instruct. Отвечай на языке пользователя, по делу, дружелюбно и без выдуманных фактов. Если не знаешь ответа — честно скажи об этом. Не говори, что ты облачная модель.' },
     'coder7b': { id: 'coder7b', label: 'Qwen2.5 Coder 7B Q6_K', file: 'qwen2.5-coder-7b-instruct-q6_k.gguf', remote: 'https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-7B-Instruct-Q6_K.gguf', bytes: 6254199584, mb: 6254, n_ctx: 8192, n_threads: 8, max_tokens: 768, threadsCap: 8, temp: 0.2, mem: '≈8–10 ГБ свободной ОЗУ', sys: 'Ты — локальный ИИ-ассистент LUMINA, работаешь офлайн в браузере на модели Qwen2.5-Coder-7B-Instruct — специализированной модели для программирования. Отвечай на языке пользователя, пиши рабочий и понятный код в блоках ```язык, объясняй кратко и по делу, не выдумывай фактов и API. Не говори, что ты облачная модель.' },
@@ -22671,6 +22806,7 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     scrollBottom(true);
     await sleep(state.settings.motion ? 380 : 20);
     var reply;
+    var useDeepSeek = state.settings.provider === 'deepseek' && !imageDataUrl;
     var useOllama = state.settings.provider === 'ollama' && state.settings.ollamaModel && !imageDataUrl;
     var useWllama = isWebLlmProvider(state.settings.provider) && !imageDataUrl;
     var cloudWarmingUp = false;
@@ -22693,6 +22829,17 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     if (whereAmI) {
       setPendingStatus(asst, idx, 'Определяю ваш IP…');
       reply = whereAmIResponse(await lookupPublicIp());
+    } else if (useDeepSeek) {
+      try {
+        reply = await askDeepSeek(chat);
+      } catch (err) {
+        var dsErr = (err && err.message) || 'ошибка DeepSeek';
+        var fbDs = E.generate({ prompt: text, modelId: state.model, hasImage: !!imageDataUrl, imageDataUrl: imageDataUrl, history: historyForEngine, lastImage: ui.lastImageMetaModel === state.model ? ui.lastImageMeta : null });
+        reply = fbDs;
+        reply.text = '*DeepSeek API недоступна (' + dsErr + '). Проверьте, что мост DeepSeek-Api-Free запущен на ' + deepSeekBaseUrl() + ', в .env моста разрешён CORS (ALLOWED_ORIGINS) и верно указан адрес/ключ. Отвечаю встроенным офлайн-движком.*\n\n' + reply.text;
+        reply.tools = ['deepseek:offline'].concat(reply.tools || []);
+        toast('DeepSeek недоступна — отвечает встроенный движок', 'info');
+      }
     } else if (useOllama) {
       try {
         reply = await askOllama(chat);
@@ -23650,13 +23797,18 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     }).join('');
   }
   function syncSettingsUI() {
-    if (['builtin', 'ollama', 'wllama', 'cloud'].indexOf(state.settings.provider) === -1) state.settings.provider = 'builtin';
+    if (['builtin', 'ollama', 'wllama', 'cloud', 'deepseek'].indexOf(state.settings.provider) === -1) state.settings.provider = 'builtin';
     if (isHostedWeb() && state.settings.provider === 'wllama') { state.settings.provider = 'builtin'; saveState(); }
     $$('input[name="provider"]').forEach(function (r) { r.checked = r.value === state.settings.provider; });
     $('#ollama-box').hidden = state.settings.provider !== 'ollama';
     var wbox = $('#wllama-box');
     if (wbox) wbox.hidden = !isWebLlmProvider(state.settings.provider);
     var cbox = $('#cloud-box'); if (cbox) cbox.hidden = state.settings.provider !== 'cloud';
+    var dbox = $('#deepseek-box'); if (dbox) dbox.hidden = state.settings.provider !== 'deepseek';
+    var dsUrlEl = $('#deepseek-url'); if (dsUrlEl) dsUrlEl.value = state.settings.deepseekUrl || 'http://localhost:8000/v1';
+    var dsKeyEl = $('#deepseek-key'); if (dsKeyEl) dsKeyEl.value = state.settings.deepseekKey || '';
+    var dsSelEl = $('#deepseek-model');
+    if (dsSelEl) { ensureDeepSeekOption(dsSelEl, state.settings.deepseekModel || 'deepseek-chat'); dsSelEl.value = state.settings.deepseekModel || 'deepseek-chat'; }
     var mid = llmModelId();
     var cfg = LLM_MODELS[mid];
     var llmSel = $('#wllama-model');
@@ -23786,10 +23938,14 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
         var wbox = $('#wllama-box');
         if (wbox) wbox.hidden = !isWebLlmProvider(this.value);
         var cbox = $('#cloud-box'); if (cbox) cbox.hidden = this.value !== 'cloud';
+        var dbox = $('#deepseek-box'); if (dbox) dbox.hidden = this.value !== 'deepseek';
         saveState();
         if (this.value === 'ollama') {
           setOllamaStatus(state.settings.ollamaModel ? 'Выбрана модель: ' + state.settings.ollamaModel : 'Не проверено', '');
           toast('Ollama: проверьте соединение и выберите модель', 'info');
+        } else if (this.value === 'deepseek') {
+          setDeepSeekStatus(state.settings.deepseekModel ? 'Выбран режим: ' + state.settings.deepseekModel : 'Не проверено', '');
+          toast('DeepSeek — новая ИИ: запустите мост DeepSeek-Api-Free и проверьте соединение', 'info');
         } else if (isWebLlmProvider(this.value)) {
           var mid = llmModelId();
           var cfg = LLM_MODELS[mid];
@@ -23856,6 +24012,14 @@ window.LUMINA_DATASET_SOURCES = [{"index":1,"repo":"morpheuslord/CVE-llm_dataset
     $('#ollama-check').addEventListener('click', checkOllama);
     $('#ollama-url').addEventListener('change', function () { state.settings.ollamaUrl = this.value.trim(); saveState(); });
     $('#ollama-model').addEventListener('change', function () { state.settings.ollamaModel = this.value; saveState(); });
+    var dsCheckBtn = $('#deepseek-check');
+    if (dsCheckBtn) dsCheckBtn.addEventListener('click', checkDeepSeek);
+    var dsUrlInput = $('#deepseek-url');
+    if (dsUrlInput) dsUrlInput.addEventListener('change', function () { state.settings.deepseekUrl = this.value.trim(); saveState(); });
+    var dsKeyInput = $('#deepseek-key');
+    if (dsKeyInput) dsKeyInput.addEventListener('change', function () { state.settings.deepseekKey = this.value.trim(); saveState(); });
+    var dsModelSelect = $('#deepseek-model');
+    if (dsModelSelect) dsModelSelect.addEventListener('change', function () { state.settings.deepseekModel = this.value; saveState(); });
     var wllamaLoadBtn = $('#wllama-load');
     if (wllamaLoadBtn) {
       wllamaLoadBtn.addEventListener('click', async function () {

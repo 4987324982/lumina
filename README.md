@@ -7,6 +7,7 @@ LUMINA 1.1 — локальный ИИ-ассистент без интерне�
 - **Лёгкая версия без LLM:** https://4987324982.github.io/lumina/lumina-ai.html
 - **Полная офлайн-сборка 30 ГБ (16 частей):** https://github.com/4987324982/lumina/releases/tag/v1.0-full-30gb
 - **Зеркало лёгкой версии:** https://neiromozhovay.netlify.app/
+- **Новая ИИ — DeepSeek:** подключается в онлайн-версии (Настройки → «Модель и движок» → «DeepSeek · новая ИИ через бесплатный API-мост») через бесплатный OpenAI-совместимый мост [vetmolol/DeepSeek-Api-Free](https://github.com/vetmolol/DeepSeek-Api-Free): `POST /v1/chat/completions`, режимы `deepseek-chat`, `deepseek-think`, `deepseek-search`, `deepseek-think-search`. Мост запускается локально (`http://127.0.0.1:8000`), в его `.env` нужно разрешить источник `ALLOWED_ORIGINS=https://4987324982.github.io`.
 
 ## Что где лежит
 
